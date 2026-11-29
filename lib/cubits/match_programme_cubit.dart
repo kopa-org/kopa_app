@@ -5,10 +5,44 @@ import 'package:kopa/model/event_type.dart';
 import 'package:kopa/model/season_details.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/team_season_repository.dart';
+import 'package:kopa/state/app_data_changes.dart';
 import 'package:kopa/utils/app_analytics.dart';
 
 class MatchProgrammeCubit extends Cubit<MatchProgrammeState> {
-  MatchProgrammeCubit() : super(const MatchProgrammeState());
+  late final AppDataChangeSubscription _dataChanges;
+  int? _teamId;
+
+  /// Bumped per fetch, so a slow older response never overwrites a newer one.
+  int _matchesGeneration = 0;
+
+  /// [dataChanges] (by default every write in the app) reloads the schedule
+  /// when events, results or seasons change anywhere.
+  MatchProgrammeCubit({Stream<AppDataChange>? dataChanges})
+      : super(const MatchProgrammeState()) {
+    _dataChanges = AppDataChangeSubscription(
+      kinds: const {
+        AppDataChange.events,
+        AppDataChange.results,
+        AppDataChange.seasons,
+      },
+      changes: dataChanges,
+      onChange: _refreshAfterDataChange,
+    );
+  }
+
+  void _refreshAfterDataChange() {
+    if (isClosed) return;
+    loadMatches(showLoading: false, forceRefresh: true);
+    // A change elsewhere may have started a new season.
+    final teamId = _teamId;
+    if (teamId != null) loadSeasons(teamId);
+  }
+
+  @override
+  Future<void> close() async {
+    await _dataChanges.cancel();
+    return super.close();
+  }
 
   Future<void> loadMatches({
     bool showLoading = true,
@@ -22,20 +56,28 @@ class MatchProgrammeCubit extends Cubit<MatchProgrammeState> {
     }
 
     final seasonId = state.selectedSeasonId;
+    final generation = ++_matchesGeneration;
+    // Drop results for a season the user has already switched away from, or
+    // that a newer fetch has replaced.
+    bool isStale() =>
+        isClosed ||
+        state.selectedSeasonId != seasonId ||
+        generation != _matchesGeneration;
     try {
       final matches = await MatchRepository.getMatchSummaries(
         forceRefresh: forceRefresh,
         seasonId: seasonId,
       );
-      // Drop results for a season the user has already switched away from.
-      if (isClosed || state.selectedSeasonId != seasonId) return;
+      if (isStale()) return;
       emit(state.copyWith(
         status: MatchProgrammeStatus.loaded,
         matches: matches,
         errorMessage: null,
       ));
     } catch (e) {
-      if (isClosed || state.selectedSeasonId != seasonId) return;
+      if (isStale()) return;
+      // A quiet refresh that fails keeps the schedule already on screen.
+      if (!showLoading && state.status == MatchProgrammeStatus.loaded) return;
       emit(state.copyWith(
         status: MatchProgrammeStatus.failure,
         errorMessage: currentL10n.uiCouldNotFetchTheMatchSchedule,
@@ -48,6 +90,7 @@ class MatchProgrammeCubit extends Cubit<MatchProgrammeState> {
   /// A failure leaves the list empty, which hides the selector, so the match
   /// schedule itself keeps working.
   Future<void> loadSeasons(int teamId) async {
+    _teamId = teamId;
     try {
       final seasons = await TeamSeasonRepository.getSeasons(teamId);
       if (isClosed) return;
@@ -141,7 +184,6 @@ class MatchProgrammeCubit extends Cubit<MatchProgrammeState> {
       AppAnalytics.logEvent(
         type == KopaEventType.training ? 'training_created' : 'match_created',
       );
-      MatchRepository.invalidateMatchSummaries();
       await loadMatches(forceRefresh: true);
       return true;
     } catch (e) {

@@ -27,7 +27,6 @@ import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/state/user_votes_state.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
@@ -1392,19 +1391,12 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         match.isTraining ? l10n.eventDeleteTraining : l10n.matchDelete;
     if (!await _confirmDeletion(title)) return;
     if (!mounted) return;
-    final refreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
     try {
       await MatchRepository.deleteMatch(match.id);
-      if (!mounted) {
-        refreshNotifier.notifyMatchesChanged();
-        return;
-      }
+      if (!mounted) return;
 
       final navigator = Navigator.of(context);
       final hasPopTarget = navigator.canPop();
-      if (widget.showBottomNavigationBar || !hasPopTarget) {
-        refreshNotifier.notifyMatchesChanged();
-      }
 
       if (hasPopTarget) {
         navigator.pop(true);
@@ -1420,10 +1412,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     if (!await _confirmDeletion(l10n.matchEventDelete)) return;
     if (!mounted) return;
-    final refreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
     try {
       await MatchRepository.deleteMatchEvent(id);
-      refreshNotifier.notifyMatchesChanged();
       if (mounted) await _refreshMatchAndSquad();
     } catch (_) {
       await _showDeletionError(l10n.matchDeleteFailed);
@@ -1431,11 +1421,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   }
 
   Future<void> _reorderMatchEvents(List<int> matchEventIds) async {
-    final refreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
     await MatchRepository.reorderMatchEvents(widget.matchId, matchEventIds);
     if (!mounted) return;
 
-    refreshNotifier.notifyMatchesChanged();
     try {
       await _refreshMatchAndSquad();
     } catch (error, stack) {
@@ -1447,10 +1435,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     if (!await _confirmDeletion(l10n.externalPlayerDelete)) return;
     if (!mounted) return;
-    final refreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
     try {
       await MatchRepository.deleteExternalPlayer(id);
-      refreshNotifier.notifyMatchesChanged();
       if (mounted) await _refreshMatchAndSquad();
     } on StateError {
       await _showDeletionError(l10n.externalPlayerDeleteInUse);

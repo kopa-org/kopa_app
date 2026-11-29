@@ -16,9 +16,7 @@ import 'package:kopa/navigation/app_router.dart';
 import 'package:kopa/page/match/create_match_page.dart';
 import 'package:kopa/page/profile/dbu_calendar_import_flow.dart';
 import 'package:kopa/page/profile/dbu_webview_page.dart';
-import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
@@ -172,9 +170,9 @@ class _SeasonSettingsViewState extends State<_SeasonSettingsView> {
     );
   }
 
+  /// The repositories publish the change to the app's tabs; this page's
+  /// own overview is not subscribed, so it reloads here.
   void _onMatchesChanged() {
-    MatchRepository.invalidateMatchSummaries();
-    context.read<MatchProgrammeRefreshNotifier>().notifyMatchesChanged();
     context.read<SeasonOverviewCubit>().load();
   }
 

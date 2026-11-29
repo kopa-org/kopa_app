@@ -19,7 +19,6 @@ import 'package:kopa/page/match/match_score_sheet.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/season/season_selector.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/spacing.dart';
 import 'package:kopa/utils/app_analytics.dart';
@@ -105,9 +104,7 @@ class _MatchProgrammePageState extends State<MatchProgrammePage> {
                   );
                 },
               ),
-        body: const _MatchProgrammeRefreshListener(
-          child: _MatchList(),
-        ),
+        body: const _MatchList(),
       ),
     );
   }
@@ -140,48 +137,6 @@ Future<void> showCreateEvent(
       ),
     ),
   );
-}
-
-class _MatchProgrammeRefreshListener extends StatefulWidget {
-  final Widget child;
-
-  const _MatchProgrammeRefreshListener({required this.child});
-
-  @override
-  State<_MatchProgrammeRefreshListener> createState() =>
-      _MatchProgrammeRefreshListenerState();
-}
-
-class _MatchProgrammeRefreshListenerState
-    extends State<_MatchProgrammeRefreshListener> {
-  late final MatchProgrammeRefreshNotifier _matchRefreshNotifier;
-
-  @override
-  void initState() {
-    super.initState();
-    _matchRefreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
-    _matchRefreshNotifier.addListener(_refreshMatchesAfterChange);
-  }
-
-  @override
-  void dispose() {
-    _matchRefreshNotifier.removeListener(_refreshMatchesAfterChange);
-    super.dispose();
-  }
-
-  void _refreshMatchesAfterChange() {
-    final cubit = context.read<MatchProgrammeCubit>();
-    cubit.loadMatches(
-      showLoading: false,
-      forceRefresh: true,
-    );
-    // A change elsewhere may have started a new season.
-    final teamId = context.read<AuthCubit>().state.user?.teamDetails?.id;
-    if (teamId != null) cubit.loadSeasons(teamId);
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 class _MatchList extends StatefulWidget {
@@ -392,13 +347,10 @@ class _MatchListState extends State<_MatchList> {
       onSave: (home, away) =>
           MatchRepository.updateMatchScore(match.id, home, away),
     );
-    if (score == null || !context.mounted) return;
+    if (score == null) return;
 
+    // Saving publishes the result; every listening cubit refreshes.
     AppAnalytics.logEvent('match_score_updated');
-    await context.read<MatchProgrammeCubit>().loadMatches(
-          showLoading: false,
-          forceRefresh: true,
-        );
   }
 
   Future<void> _openMatch(

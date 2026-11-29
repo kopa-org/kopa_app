@@ -7,9 +7,7 @@ import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/theme/app_theme.dart';
-import 'package:provider/provider.dart';
 
 void main() {
   final ready = DbuSeasonOutlook(
@@ -134,25 +132,22 @@ Future<void> _pump(
   double textScale = 1,
 }) async {
   await tester.pumpWidget(
-    ChangeNotifierProvider(
-      create: (_) => MatchProgrammeRefreshNotifier(),
-      child: BlocProvider(
-        create: (_) => HomeCubit(),
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          locale: const Locale('da'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MediaQuery(
-            data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-            child: Scaffold(
-              body: SingleChildScrollView(
-                child: SeasonOverHero(
-                  matches: matches,
-                  currentUser: _user(canManage),
-                  outlook: outlook,
-                  isChecking: outlook == null,
-                ),
+    BlocProvider(
+      create: (_) => HomeCubit(),
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('da'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: SeasonOverHero(
+                matches: matches,
+                currentUser: _user(canManage),
+                outlook: outlook,
+                isChecking: outlook == null,
               ),
             ),
           ),

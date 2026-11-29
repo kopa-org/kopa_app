@@ -14,20 +14,16 @@ import 'package:kopa/cubits/auth_state.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repositories/auth_repository.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/tab/home_tab.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_theme.dart';
-import 'package:provider/provider.dart';
 
 void main() {
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('Home follows background changes on $platform', (tester) async {
       FlutterSecureStorage.setMockInitialValues({});
       final auth = _AuthenticatedCubit();
-      final refresh = MatchProgrammeRefreshNotifier();
       addTearDown(auth.close);
-      addTearDown(refresh.dispose);
       final background = ValueNotifier(const Color(0xFF9B34C8));
       addTearDown(background.dispose);
 
@@ -41,10 +37,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<AuthCubit>.value(
             value: auth,
-            child: ChangeNotifierProvider.value(
-              value: refresh,
-              child: const HomeTab(),
-            ),
+            child: const HomeTab(),
           ),
         ),
       ));

@@ -15,6 +15,7 @@ import 'package:kopa/repository/statistics_repository.dart';
 import 'package:kopa/repository/season_wrapped_repository.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
 import 'package:kopa/services/secure_storage_service.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   /// Whether the signed-in user can approve join requests (team owner).
@@ -22,15 +23,23 @@ class HomeCubit extends Cubit<HomeState> {
   final Future<int> Function(int teamId) _countJoinRequests;
   StreamSubscription<Map<String, dynamic>>? _pushSubscription;
   AppLifecycleListener? _lifecycleListener;
+  late final AppDataChangeSubscription _dataChanges;
   int? _teamId;
+
+  /// Bumped per dashboard fetch, so a slow older response never overwrites
+  /// a newer one.
+  int _dashboardGeneration = 0;
 
   /// [pushMessages] is the data of incoming push notifications: a join
   /// request push refreshes the badge right away. [watchAppLifecycle] also
-  /// refreshes it whenever the app returns to the foreground.
+  /// refreshes it whenever the app returns to the foreground. [dataChanges]
+  /// (by default every write in the app) refreshes the dashboard, which shows
+  /// matches, results, polls, fines and the season state.
   HomeCubit({
     bool Function()? canApproveJoinRequests,
     Future<int> Function(int teamId)? countJoinRequests,
     Stream<Map<String, dynamic>>? pushMessages,
+    Stream<AppDataChange>? dataChanges,
     bool watchAppLifecycle = false,
   })  : _canApproveJoinRequests = canApproveJoinRequests ?? (() => false),
         _countJoinRequests = countJoinRequests ??
@@ -41,6 +50,21 @@ class HomeCubit extends Cubit<HomeState> {
     if (watchAppLifecycle) {
       _lifecycleListener = AppLifecycleListener(onResume: _refreshBadge);
     }
+    _dataChanges = AppDataChangeSubscription(
+      kinds: AppDataChange.values.toSet(),
+      changes: dataChanges,
+      onChange: _refreshAfterDataChange,
+    );
+  }
+
+  void _refreshAfterDataChange() {
+    final teamId = _teamId;
+    if (isClosed || teamId == null) return;
+    unawaited(fetchDashboardData(
+      teamId,
+      showLoading: false,
+      forceRefresh: true,
+    ));
   }
 
   void _onPushMessage(Map<String, dynamic> data) {
@@ -58,6 +82,7 @@ class HomeCubit extends Cubit<HomeState> {
   @override
   Future<void> close() async {
     await _pushSubscription?.cancel();
+    await _dataChanges.cancel();
     _lifecycleListener?.dispose();
     return super.close();
   }
@@ -85,6 +110,10 @@ class HomeCubit extends Cubit<HomeState> {
     bool showLoading = true,
     bool forceRefresh = false,
   }) async {
+    _teamId = teamId;
+    final generation = ++_dashboardGeneration;
+    bool isStale() => isClosed || generation != _dashboardGeneration;
+
     if (showLoading || state.status == HomeStatus.initial) {
       emit(state.copyWith(status: HomeStatus.loading));
     }
@@ -135,6 +164,7 @@ class HomeCubit extends Cubit<HomeState> {
         }
       }
 
+      if (isStale()) return;
       emit(state.copyWith(
         status: HomeStatus.loaded,
         nextMatch: nextMatch,
@@ -161,6 +191,12 @@ class HomeCubit extends Cubit<HomeState> {
         unawaited(loadSeasonWrapped(teamId));
       }
     } catch (e) {
+      if (isStale()) return;
+      // A quiet refresh that fails keeps the dashboard already on screen.
+      if (!showLoading && state.status == HomeStatus.loaded) {
+        emit(state.copyWith(isRegisteringForNextMatch: false));
+        return;
+      }
       emit(state.copyWith(
         status: HomeStatus.failure,
         errorMessage: e.toString(),
@@ -289,8 +325,8 @@ class HomeCubit extends Cubit<HomeState> {
 
     try {
       await MatchRepository.registerForMatch(matchId);
-      MatchRepository.invalidateMatchSummaries();
-      await fetchDashboardData(teamId, showLoading: false);
+      // The repository publishes the change, which refreshes the dashboard.
+      if (!isClosed) emit(state.copyWith(isRegisteringForNextMatch: false));
     } catch (e) {
       emit(state.copyWith(
         isRegisteringForNextMatch: false,
@@ -325,8 +361,8 @@ class HomeCubit extends Cubit<HomeState> {
 
     try {
       await MatchRepository.unregisterFromMatch(matchId);
-      MatchRepository.invalidateMatchSummaries();
-      await fetchDashboardData(teamId, showLoading: false);
+      // The repository publishes the change, which refreshes the dashboard.
+      if (!isClosed) emit(state.copyWith(isRegisteringForNextMatch: false));
     } catch (e) {
       emit(state.copyWith(
         isRegisteringForNextMatch: false,

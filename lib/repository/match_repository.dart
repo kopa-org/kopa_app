@@ -8,11 +8,13 @@ import 'package:kopa/model/register_for_unregister_from_match_command.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/update_match_score_command.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class MatchRepository {
   static final _apiClient = ApiClient.shared;
   static Future<List<MatchDetails>>? _summaryRequest;
   static List<MatchDetails>? _summaryCache;
+  static int _summaryGeneration = 0;
 
   static Future<List<MatchDetails>> getMatches({int? seasonId}) async {
     final url = _withSeason(Uri.parse('${ApiConfig.baseUrl}/match'), seasonId);
@@ -48,19 +50,35 @@ class MatchRepository {
       return Future.value(cached);
     }
 
-    final request = _fetchMatchSummaries();
-    _summaryRequest = request;
-
-    return request.then((matches) {
-      _summaryCache = List.unmodifiable(matches);
-      return _summaryCache!;
-    }).whenComplete(() {
-      _summaryRequest = null;
+    final generation = _summaryGeneration;
+    final request = _fetchMatchSummaries().then((matches) {
+      final summaries = List<MatchDetails>.unmodifiable(matches);
+      // A write since this request started makes its answer stale.
+      if (generation == _summaryGeneration) _summaryCache = summaries;
+      return summaries;
     });
+    _summaryRequest = request;
+    request.whenComplete(() {
+      if (identical(_summaryRequest, request)) _summaryRequest = null;
+    }).ignore();
+
+    return request;
   }
 
+  /// Drops the cached summaries, and any request already in flight, which
+  /// may have been answered before the write landed.
   static void invalidateMatchSummaries() {
+    _summaryGeneration++;
     _summaryCache = null;
+    _summaryRequest = null;
+  }
+
+  /// Invalidates the cache and tells every listening cubit about [changes].
+  static void _changed(List<AppDataChange> changes) {
+    invalidateMatchSummaries();
+    for (final change in changes) {
+      AppDataChanges.notify(change);
+    }
   }
 
   static Uri _withSeason(Uri url, int? seasonId) {
@@ -163,7 +181,7 @@ class MatchRepository {
     }
 
     final decodedJson = jsonDecode(response.body);
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
 
     return decodedJson['id'] ?? decodedJson['match']['id'];
   }
@@ -185,7 +203,7 @@ class MatchRepository {
     );
 
     if (response.statusCode == 200) {
-      invalidateMatchSummaries();
+      _changed([AppDataChange.events]);
       return;
     } else if (response.statusCode == 401) {
       throw Exception('Unauthorized. Please log in again.');
@@ -199,7 +217,7 @@ class MatchRepository {
     final response = await _apiClient.delete(url);
 
     if (response.statusCode == 200) {
-      invalidateMatchSummaries();
+      _changed([AppDataChange.events, AppDataChange.results]);
       return;
     } else if (response.statusCode == 401) {
       throw Exception('Unauthorized. Please log in again.');
@@ -241,7 +259,7 @@ class MatchRepository {
       throw Exception('Failed to register for match');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
     return;
   }
 
@@ -263,7 +281,7 @@ class MatchRepository {
       throw Exception('Failed to unregister from match');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
     return;
   }
 
@@ -288,7 +306,7 @@ class MatchRepository {
       throw Exception('Failed to upodate match score');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.results]);
   }
 
   static Future<void> updateMatchFormation(
@@ -309,7 +327,7 @@ class MatchRepository {
       throw Exception('Failed to update match formation');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
   }
 
   static Future<MatchDetails> updateMatchLineup(
@@ -339,7 +357,7 @@ class MatchRepository {
       throw Exception('Updated match was not returned');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
     return MatchDetails.fromJson(updatedMatch);
   }
 
@@ -368,7 +386,7 @@ class MatchRepository {
       throw Exception('Updated match was not returned');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
     return MatchDetails.fromJson(updatedMatch);
   }
 
@@ -394,7 +412,7 @@ class MatchRepository {
       throw Exception('Failed to update attendance selection');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
   }
 
   static Future<ExternalPlayerDetails> createExternalPlayer(
@@ -421,7 +439,7 @@ class MatchRepository {
       throw Exception('External player was not returned');
     }
 
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
     return ExternalPlayerDetails.fromJson(json);
   }
 
@@ -435,7 +453,7 @@ class MatchRepository {
     if (response.statusCode != 200) {
       throw Exception('Failed to delete external player');
     }
-    invalidateMatchSummaries();
+    _changed([AppDataChange.events]);
   }
 
   static Future<List<int>> createMatchEvents(
@@ -452,6 +470,7 @@ class MatchRepository {
     }
 
     var jsonDecoded = jsonDecode(response.body);
+    _changed([AppDataChange.results]);
 
     return _parseIds(jsonDecoded);
   }
@@ -470,7 +489,7 @@ class MatchRepository {
     );
 
     if (response.statusCode == 200) {
-      invalidateMatchSummaries();
+      _changed([AppDataChange.results]);
       return;
     } else if (response.statusCode == 401) {
       throw Exception('Unauthorized. Please log in again.');
@@ -485,7 +504,7 @@ class MatchRepository {
     final response = await _apiClient.delete(url);
 
     if (response.statusCode == 200) {
-      invalidateMatchSummaries();
+      _changed([AppDataChange.results]);
       return true;
     } else if (response.statusCode == 401) {
       throw Exception('Unauthorized. Please log in again.');

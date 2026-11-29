@@ -6,6 +6,7 @@ import 'package:kopa/model/match_poll_details.dart';
 
 import 'package:kopa/model/user_vote.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class MatchPollsRepository {
   static final _apiClient = ApiClient.shared;
@@ -63,6 +64,7 @@ class MatchPollsRepository {
     }
 
     var json = jsonDecode(response.body);
+    AppDataChanges.notify(AppDataChange.polls);
 
     return json['id'];
   }
@@ -104,6 +106,7 @@ class MatchPollsRepository {
       throw Exception('Updated match poll was not returned');
     }
 
+    AppDataChanges.notify(AppDataChange.polls);
     return MatchPollDetails.fromJson(Map<String, dynamic>.from(poll));
   }
 }

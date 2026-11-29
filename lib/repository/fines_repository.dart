@@ -8,6 +8,7 @@ import 'package:kopa/model/deposit_amount_to_fine_box_command.dart';
 import 'package:kopa/model/fine_box_details.dart';
 import 'package:kopa/model/fine_type_details.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class FinesRepository {
   static final _apiClient = ApiClient.shared;
@@ -54,6 +55,7 @@ class FinesRepository {
       throw Exception('Failed to update MobilePay Box');
     }
 
+    AppDataChanges.notify(AppDataChange.fines);
     return true;
   }
 
@@ -73,6 +75,7 @@ class FinesRepository {
     }
 
     Iterable json = jsonDecode(response.body);
+    AppDataChanges.notify(AppDataChange.fines);
 
     return json.map((content) => content as int).toList();
   }
@@ -95,6 +98,7 @@ class FinesRepository {
       throw Exception('Failed to deposit amount to fine box');
     }
 
+    AppDataChanges.notify(AppDataChange.fines);
     return true;
   }
 
@@ -108,6 +112,7 @@ class FinesRepository {
     );
 
     if (response.statusCode == 201) {
+      AppDataChanges.notify(AppDataChange.fines);
       return;
     }
 
@@ -134,6 +139,7 @@ class FinesRepository {
       throw Exception('Failed to create fine type');
     }
 
+    AppDataChanges.notify(AppDataChange.fines);
     return true;
   }
 
@@ -145,6 +151,7 @@ class FinesRepository {
     if (response.statusCode != 200) {
       throw Exception('Failed to delete fine');
     }
+    AppDataChanges.notify(AppDataChange.fines);
   }
 
   /// Marks other players' fines as paid (fine admins only); the amounts go
@@ -160,6 +167,7 @@ class FinesRepository {
     if (response.statusCode != 200) {
       throw Exception('Failed to mark fines as paid');
     }
+    AppDataChanges.notify(AppDataChange.fines);
   }
 
   static Future<void> deleteFineType(int fineTypeId) async {
@@ -168,6 +176,7 @@ class FinesRepository {
     final response = await _apiClient.delete(url);
 
     if (response.statusCode == 200) {
+      AppDataChanges.notify(AppDataChange.fines);
       return;
     }
 

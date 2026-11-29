@@ -277,8 +277,7 @@ MatchResultStatus? _resultStatus(
     return null;
   }
 
-  final currentTeamName = currentUser.teamDetails?.title.toLowerCase();
-  final isHome = match.homeTeam?.toLowerCase() == currentTeamName;
+  final isHome = _isOwnTeamHome(match, currentUser.teamDetails?.title);
   final currentScore = isHome ? match.homeTeamScore! : match.awayTeamScore!;
   final opponentScore = isHome ? match.awayTeamScore! : match.homeTeamScore!;
 
@@ -287,3 +286,26 @@ MatchResultStatus? _resultStatus(
     opponentScore: opponentScore,
   );
 }
+
+/// Which side the team played on, decided as the backend's `TeamSide` does:
+/// by the team's name when only one side contains it (so "Kopa IF (1)" still
+/// counts as "Kopa IF"), otherwise, as in a club derby, by the stored flag.
+bool _isOwnTeamHome(MatchDetails match, String? ownTeamName) {
+  final ownName = _compactTeamName(ownTeamName);
+  if (ownName.isNotEmpty) {
+    final home = _containsTeamName(match.homeTeam, ownName);
+    final away = _containsTeamName(match.awayTeam, ownName);
+    if (home && !away) return true;
+    if (away && !home) return false;
+  }
+  return match.isHomeTeam ?? true;
+}
+
+bool _containsTeamName(String? fixtureName, String ownName) {
+  final name = _compactTeamName(fixtureName);
+  return name.isNotEmpty && (name.contains(ownName) || ownName.contains(name));
+}
+
+String _compactTeamName(String? name) => (name ?? '')
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '');

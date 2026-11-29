@@ -39,7 +39,6 @@ import 'package:kopa/page/profile/profile_settings_page.dart';
 import 'package:kopa/page/wrapped/season_wrapped_page.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/services/push_notifications_service.dart';
-import 'package:kopa/state/match_programme_refresh_notifier.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
@@ -78,32 +77,6 @@ class _HomeTabView extends StatefulWidget {
 }
 
 class _HomeTabViewState extends State<_HomeTabView> {
-  late final MatchProgrammeRefreshNotifier _matchRefreshNotifier;
-
-  @override
-  void initState() {
-    super.initState();
-    _matchRefreshNotifier = context.read<MatchProgrammeRefreshNotifier>();
-    _matchRefreshNotifier.addListener(_refreshDashboardAfterChange);
-  }
-
-  @override
-  void dispose() {
-    _matchRefreshNotifier.removeListener(_refreshDashboardAfterChange);
-    super.dispose();
-  }
-
-  void _refreshDashboardAfterChange() {
-    final teamId = context.read<AuthCubit>().state.user?.teamDetails?.id;
-    if (teamId == null) return;
-
-    context.read<HomeCubit>().fetchDashboardData(
-          teamId,
-          showLoading: false,
-          forceRefresh: true,
-        );
-  }
-
   @override
   Widget build(BuildContext context) {
     final appColors =
@@ -1790,17 +1763,10 @@ Future<void> _enterHomeMatchResult(
         MatchRepository.updateMatchScore(match.id, home, away),
   );
 
-  if (score == null || !context.mounted) return;
+  if (score == null) return;
 
+  // Saving publishes the result; the home and statistics cubits refresh.
   AppAnalytics.logEvent('match_score_updated');
-  final teamId = context.read<AuthCubit>().state.user?.teamDetails?.id;
-  if (teamId == null) return;
-
-  await context.read<HomeCubit>().fetchDashboardData(
-        teamId,
-        showLoading: false,
-        forceRefresh: true,
-      );
 }
 
 String _matchDate(DateTime date) {

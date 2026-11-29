@@ -6,6 +6,8 @@ import 'package:kopa/model/player_profile.dart';
 import 'package:kopa/model/team_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/repository/match_repository.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class UsersRepository {
   static final _apiClient = ApiClient.shared;
@@ -107,6 +109,9 @@ class UsersRepository {
     if (response.statusCode != 200) {
       throw Exception('Failed to update DBU match program');
     }
+
+    MatchRepository.invalidateMatchSummaries();
+    AppDataChanges.notify(AppDataChange.seasons);
   }
 
   static Future<TeamDetails> updateTeamSettings({

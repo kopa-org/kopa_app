@@ -8,10 +8,13 @@ import 'package:kopa/component/button/mobile_pay_button.dart';
 import 'package:kopa/component/button/expandable_fab.dart';
 import 'package:kopa/component/button/full_width_button.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
+import 'package:kopa/component/error_message.dart';
 import 'package:kopa/component/future_handler.dart';
+import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/segment/expanding_segmented_control.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
+import 'package:kopa/cubits/fine_box_cubit.dart';
 import 'package:kopa/cubits/pending_mobile_payment_cubit.dart';
 import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -58,8 +61,8 @@ class TeamFinesPage extends StatefulWidget {
 }
 
 class _TeamFinesPageState extends State<TeamFinesPage> {
-  late Future<FineBoxDetails> fineBoxDetails;
-  late Future<List<FineTypeDetails>> fineTypeDetails;
+  /// Owns the fine box data and keeps it current when fines change anywhere.
+  late final FineBoxCubit _fineBox;
   late Future<UserDetails> currentUserData;
 
   /// Null until the user picks a tab; see [_segmentsFor] for the default.
@@ -70,8 +73,7 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
   void initState() {
     super.initState();
     if (widget.showBackButton) TeamFinesPage.logOpened();
-    fineBoxDetails = FinesRepository.getFineBox();
-    fineTypeDetails = FinesRepository.getFineTypes();
+    _fineBox = FineBoxCubit()..load();
     final user = context.read<AuthCubit>().state.user;
     if (user == null) {
       currentUserData = Future.error(
@@ -82,17 +84,61 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
     }
   }
 
+  @override
+  void dispose() {
+    _fineBox.close();
+    super.dispose();
+  }
+
   Future<void> _refreshFineBox() async {
-    setState(() {
-      _selectedPersonalFineIds.clear();
-      fineBoxDetails = FinesRepository.getFineBox();
-    });
+    setState(_selectedPersonalFineIds.clear);
+    await _fineBox.loadFineBox(showLoading: false);
   }
 
   Future<void> _refreshFineTypes() async {
-    setState(() {
-      fineTypeDetails = FinesRepository.getFineTypes();
-    });
+    await _fineBox.loadFineTypes(showLoading: false);
+  }
+
+  Widget _withFineBox(
+    Widget Function(BuildContext context, FineBoxDetails fineBox) builder,
+  ) {
+    return BlocBuilder<FineBoxCubit, FineBoxState>(
+      bloc: _fineBox,
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.fineBox != current.fineBox,
+      builder: (context, state) {
+        final fineBox = state.fineBox;
+        if (fineBox != null) return builder(context, fineBox);
+        if (state.status == FineBoxStatus.failure) {
+          return ErrorMessage(
+            message: AppLocalizations.of(context)!
+                .uiSomethingWentWrongPleaseTryAgain,
+          );
+        }
+        return LoadingIndicator();
+      },
+    );
+  }
+
+  Widget _withFineTypes(
+    Widget Function(BuildContext context, List<FineTypeDetails> fineTypes)
+        builder,
+  ) {
+    return BlocBuilder<FineBoxCubit, FineBoxState>(
+      bloc: _fineBox,
+      buildWhen: (previous, current) =>
+          previous.fineTypesStatus != current.fineTypesStatus ||
+          previous.fineTypes != current.fineTypes,
+      builder: (context, state) => switch (state.fineTypesStatus) {
+        FineBoxStatus.loaded => builder(context, state.fineTypes),
+        FineBoxStatus.failure => ErrorMessage(
+            message: AppLocalizations.of(context)!
+                .uiSomethingWentWrongPleaseTryAgain,
+          ),
+        _ => LoadingIndicator(),
+      },
+    );
   }
 
   void _selectSegment(TeamOwnerFinesSegments value) {
@@ -121,83 +167,80 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
             ? selected
             : segments.first;
 
-        return FutureHandler<FineBoxDetails>(
-          future: fineBoxDetails,
-          onSuccess: (context, fineBox) {
-            return RefreshIndicator(
-              color: appColors.grass,
-              onRefresh: _refreshFineBox,
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: _FineHeader(
-                      title: segment == TeamOwnerFinesSegments.personal
-                          ? l10n.fineBoxMyFines
-                          : l10n.fineBoxTitle,
-                      subtitle: _teamSubtitle(user),
-                      showBackButton: widget.showBackButton,
-                      trailing: usesNavBarAddButton(context) &&
-                              user.canManageFines &&
-                              segment == TeamOwnerFinesSegments.fineTypes
-                          ? NavBarAddButton(
-                              key: const ValueKey('create-fine-type-fab'),
-                              label: l10n.fineBoxCreateFineType,
-                              actions: [
-                                AddAction(
-                                  label: l10n.fineBoxCreateFineType,
-                                  icon: CupertinoIcons.add,
-                                  onPressed: () async => _openCreateFineType(
-                                    await fineTypeDetails,
-                                  ),
+        return _withFineBox((context, fineBox) {
+          return RefreshIndicator(
+            color: appColors.grass,
+            onRefresh: _refreshFineBox,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: _FineHeader(
+                    title: segment == TeamOwnerFinesSegments.personal
+                        ? l10n.fineBoxMyFines
+                        : l10n.fineBoxTitle,
+                    subtitle: _teamSubtitle(user),
+                    showBackButton: widget.showBackButton,
+                    trailing: usesNavBarAddButton(context) &&
+                            user.canManageFines &&
+                            segment == TeamOwnerFinesSegments.fineTypes
+                        ? NavBarAddButton(
+                            key: const ValueKey('create-fine-type-fab'),
+                            label: l10n.fineBoxCreateFineType,
+                            actions: [
+                              AddAction(
+                                label: l10n.fineBoxCreateFineType,
+                                icon: CupertinoIcons.add,
+                                onPressed: () async => _openCreateFineType(
+                                  _fineBox.state.fineTypes,
                                 ),
-                              ],
-                            )
-                          : null,
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: _SegmentTabs(
+                    segments: segments,
+                    selectedSegment: segment,
+                    onChanged: _selectSegment,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 160),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    // The default layout centers both children, so the
+                    // shorter one jumps to the top when the other leaves.
+                    layoutBuilder: (currentChild, previousChildren) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        ...previousChildren,
+                        if (currentChild != null) currentChild,
+                      ],
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(segment),
+                      child: switch (segment) {
+                        TeamOwnerFinesSegments.overview =>
+                          _buildOverview(fineBox, user),
+                        TeamOwnerFinesSegments.fineTypes => _buildFineTypes(),
+                        TeamOwnerFinesSegments.personal =>
+                          _buildPersonal(fineBox, user),
+                      },
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: _SegmentTabs(
-                      segments: segments,
-                      selectedSegment: segment,
-                      onChanged: _selectSegment,
-                    ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: mainTabBottomContentPadding(context) + Spacing.lg,
                   ),
-                  SliverToBoxAdapter(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 160),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      // The default layout centers both children, so the
-                      // shorter one jumps to the top when the other leaves.
-                      layoutBuilder: (currentChild, previousChildren) => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [
-                          ...previousChildren,
-                          if (currentChild != null) currentChild,
-                        ],
-                      ),
-                      child: KeyedSubtree(
-                        key: ValueKey(segment),
-                        child: switch (segment) {
-                          TeamOwnerFinesSegments.overview =>
-                            _buildOverview(fineBox, user),
-                          TeamOwnerFinesSegments.fineTypes => _buildFineTypes(),
-                          TeamOwnerFinesSegments.personal =>
-                            _buildPersonal(fineBox, user),
-                        },
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: mainTabBottomContentPadding(context) + Spacing.lg,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
+                ),
+              ],
+            ),
+          );
+        });
       },
     );
 
@@ -352,37 +395,33 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
   Widget _buildFineTypes() {
     final l10n = AppLocalizations.of(context)!;
 
-    return FutureHandler<List<FineTypeDetails>>(
-      future: fineTypeDetails,
-      allowEmpty: true,
-      onSuccess: (context, fineTypes) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (fineTypes.isEmpty)
-                _MascotMessage(
-                  text: l10n.fineBoxCatalogEmpty,
-                  mascot: _flagMascot,
-                  color: AppColors.of(context).lightSky65,
-                )
-              else
-                _GroupedPanel(
-                  children: fineTypes
-                      .map(
-                        (fineType) => _FineTypeRow(
-                          fineType: fineType,
-                          onDeleted: _refreshFineTypes,
-                        ),
-                      )
-                      .toList(),
-                ),
-            ],
-          ),
-        );
-      },
-    );
+    return _withFineTypes((context, fineTypes) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (fineTypes.isEmpty)
+              _MascotMessage(
+                text: l10n.fineBoxCatalogEmpty,
+                mascot: _flagMascot,
+                color: AppColors.of(context).lightSky65,
+              )
+            else
+              _GroupedPanel(
+                children: fineTypes
+                    .map(
+                      (fineType) => _FineTypeRow(
+                        fineType: fineType,
+                        onDeleted: _refreshFineTypes,
+                      ),
+                    )
+                    .toList(),
+              ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildPersonal(FineBoxDetails fineBox, UserDetails user) {
@@ -616,7 +655,7 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
               foregroundColor: colors.grass,
               onPressed: () async {
                 fabKey.currentState?.close();
-                _openCreateFineType(await fineTypeDetails);
+                _openCreateFineType(_fineBox.state.fineTypes);
               },
               icon: const Icon(CupertinoIcons.plus, size: 24),
               label: Text(l10n.fineBoxCreateFineType),

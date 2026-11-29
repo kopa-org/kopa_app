@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:kopa/helpers/api_config.dart';
 import 'package:kopa/model/season_details.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/repository/match_repository.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class TeamSeasonRepository {
   static final _apiClient = ApiClient.shared;
@@ -51,7 +53,10 @@ class TeamSeasonRepository {
       throw Exception(error.message);
     }
 
-    return SeasonDetails.fromJson(jsonDecode(response.body)['season']);
+    final season = SeasonDetails.fromJson(jsonDecode(response.body)['season']);
+    MatchRepository.invalidateMatchSummaries();
+    AppDataChanges.notify(AppDataChange.seasons);
+    return season;
   }
 
   static String _dateOnly(DateTime date) {

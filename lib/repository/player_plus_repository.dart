@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:kopa/helpers/api_config.dart';
 import 'package:kopa/model/player_plus.dart';
 import 'package:kopa/services/api_client.dart';
+import 'package:kopa/state/app_data_changes.dart';
 
 class PlayerPlusRepository {
   static final _apiClient = ApiClient.shared;
@@ -55,6 +56,7 @@ class PlayerPlusRepository {
       'rating': rating,
       if (award != null) 'award': award,
     });
+    AppDataChanges.notify(AppDataChange.polls);
   }
 
   static Future<Map<String, dynamic>> _get(
