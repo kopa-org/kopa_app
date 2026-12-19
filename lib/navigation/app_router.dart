@@ -14,6 +14,7 @@ import 'package:kopa/page/in_form/in_form_page.dart';
 import 'package:kopa/page/match/match_details_page.dart';
 import 'package:kopa/page/match/match_programme.dart';
 import 'package:kopa/page/player_plus/player_plus_page.dart';
+import 'package:kopa/page/debug/dbu_import_simulation.dart';
 import 'package:kopa/page/profile/dbu_webview_page.dart';
 import 'package:kopa/page/profile/profile_settings_page.dart';
 import 'package:kopa/page/team/team_join_requests_page.dart';
@@ -120,6 +121,9 @@ abstract final class AppRouter {
             operation: state.extra is DbuWebviewOperation
                 ? state.extra! as DbuWebviewOperation
                 : DbuWebviewOperation.fullImport,
+            fixture: state.extra is DbuWebviewFixture
+                ? state.extra! as DbuWebviewFixture
+                : null,
           ),
         ),
         GoRoute(

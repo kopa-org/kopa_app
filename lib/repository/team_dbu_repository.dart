@@ -31,6 +31,61 @@ abstract final class TeamDbuRepository {
     throw Exception(decoded['error'] ?? 'Kunne ikke finde DBU-holdet.');
   }
 
+  /// DBU clubs matching [query], for finding a team by hand.
+  static Future<List<DbuPublicClub>> searchPublicClubs(String query) async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/dbu/public/clubs')
+        .replace(queryParameters: {'q': query.trim()});
+    final decoded = await _getPublicJson(uri);
+    final clubs = decoded['clubs'];
+    return clubs is List<dynamic>
+        ? clubs
+            .whereType<Map<String, dynamic>>()
+            .map(DbuPublicClub.fromJson)
+            .where((club) => club.clubId > 0)
+            .toList(growable: false)
+        : const [];
+  }
+
+  /// The club's current DBU pools (without leaders, which cost one request
+  /// per pool; see [getPublicPoolTeam]).
+  static Future<List<DbuPublicPool>> getPublicClubPools(int clubId) async {
+    final decoded = await _getPublicJson(
+      Uri.parse('${ApiConfig.baseUrl}/dbu/public/clubs/$clubId/pools'),
+    );
+    final pools = decoded['pools'];
+    return pools is List<dynamic>
+        ? pools
+            .whereType<Map<String, dynamic>>()
+            .map(DbuPublicPool.fromJson)
+            .toList(growable: false)
+        : const [];
+  }
+
+  /// The club team's name in the pool (e.g. "Skjold (7)") and its leaders.
+  static Future<DbuPublicPoolTeam> getPublicPoolTeam({
+    required int dbuTeamId,
+    required int dbuPoolId,
+  }) async {
+    final decoded = await _getPublicJson(
+      Uri.parse(
+        '${ApiConfig.baseUrl}/dbu/public/teams/$dbuTeamId/pools/$dbuPoolId',
+      ),
+    );
+    return DbuPublicPoolTeam.fromJson(decoded);
+  }
+
+  static Future<Map<String, dynamic>> _getPublicJson(Uri uri) async {
+    final response = await _apiClient.get(uri);
+    final decoded = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return decoded;
+    }
+
+    throw Exception(decoded['error'] ?? 'Kunne ikke hente data fra DBU.');
+  }
+
   /// Suggests the DBU pool to import for a new season, based on the pool the
   /// team just played. Returns an empty list when nothing could be found, so
   /// callers can fall back to the manual DBU import.
@@ -218,6 +273,59 @@ class DbuPublicClubTeam {
       matchScore: _intFromJson(json['matchScore']) ?? 0,
       leaderMatchScore: _intFromJson(json['leaderMatchScore']) ?? 0,
       combinedScore: _intFromJson(json['combinedScore']) ?? 0,
+    );
+  }
+}
+
+class DbuPublicClub {
+  final int clubId;
+  final String name;
+
+  const DbuPublicClub({required this.clubId, required this.name});
+
+  factory DbuPublicClub.fromJson(Map<String, dynamic> json) => DbuPublicClub(
+        clubId: _intFromJson(json['clubId']) ?? 0,
+        name: json['name']?.toString() ?? '',
+      );
+}
+
+class DbuPublicPool {
+  final int dbuTeamId;
+  final int dbuPoolId;
+  final String seriesName;
+  final String poolLabel;
+
+  const DbuPublicPool({
+    required this.dbuTeamId,
+    required this.dbuPoolId,
+    required this.seriesName,
+    required this.poolLabel,
+  });
+
+  factory DbuPublicPool.fromJson(Map<String, dynamic> json) => DbuPublicPool(
+        dbuTeamId: _intFromJson(json['dbuTeamId']) ?? 0,
+        dbuPoolId: _intFromJson(json['dbuPoolId']) ?? 0,
+        seriesName: json['seriesName']?.toString() ?? '',
+        poolLabel: json['poolLabel']?.toString() ?? '',
+      );
+}
+
+class DbuPublicPoolTeam {
+  final String? teamName;
+  final List<String> leaderNames;
+
+  const DbuPublicPoolTeam({required this.teamName, required this.leaderNames});
+
+  factory DbuPublicPoolTeam.fromJson(Map<String, dynamic> json) {
+    final teamName = json['teamName']?.toString().trim();
+    return DbuPublicPoolTeam(
+      teamName: teamName == null || teamName.isEmpty ? null : teamName,
+      leaderNames: json['leaderNames'] is List<dynamic>
+          ? (json['leaderNames'] as List<dynamic>)
+              .map((value) => value.toString())
+              .where((value) => value.isNotEmpty)
+              .toList(growable: false)
+          : const [],
     );
   }
 }

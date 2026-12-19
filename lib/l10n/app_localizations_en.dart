@@ -1232,6 +1232,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiChooseDbuTeam => 'Choose DBU team';
 
   @override
+  String uiDbuNoCurrentProgram(String team) {
+    return 'We couldn\'t find a current match schedule for $team on DBU. It probably hasn\'t been published yet – try again once DBU has released it.';
+  }
+
+  @override
+  String get uiDbuIsThisYourTeam => 'Is this your team?';
+
+  @override
+  String get uiDbuImportThisTeam => 'Yes, import';
+
+  @override
+  String get uiDbuNotOurTeam => 'No, find the team myself';
+
+  @override
+  String get uiDbuTeamNotListed => 'Our team isn\'t listed';
+
+  @override
+  String get uiDbuFindTeamYourself => 'Find the team myself';
+
+  @override
+  String get uiDbuNoCurrentProgramTitle => 'No match schedule found';
+
+  @override
+  String get uiDbuTeamSearchTitle => 'Find your team';
+
+  @override
+  String get uiDbuClubSearchHint => 'Search for a club';
+
+  @override
+  String get uiDbuPoolFilterHint =>
+      'Search series, e.g. \"serie 3\" or \"U16\"';
+
+  @override
+  String get uiDbuChangeClub => 'Change club';
+
+  @override
+  String get uiDbuNoClubsFound => 'No clubs found';
+
+  @override
+  String get uiDbuNoPoolsMatch => 'No series match your search';
+
+  @override
+  String uiDbuClubHasNoPools(String club) {
+    return '$club has no current series on DBU.';
+  }
+
+  @override
+  String get uiDbuPoolSearchFooter =>
+      'If your team isn\'t here, DBU probably hasn\'t published its schedule yet.';
+
+  @override
+  String get uiDbuLookupFailed =>
+      'Couldn\'t load data from DBU. Please try again.';
+
+  @override
+  String get uiDbuRetry => 'Try again';
+
+  @override
   String get uiCancel => 'Cancel';
 
   @override

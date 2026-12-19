@@ -6,12 +6,25 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kopa/navigation/app_router.dart';
 import 'package:kopa/page/profile/dbu_next_season_dialog.dart';
+import 'package:kopa/page/profile/dbu_team_search_page.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
 import 'package:kopa/repository/team_season_repository.dart';
 import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/utils/app_analytics.dart';
 
 enum _CalendarImportMode { updateActiveSeason, startNewSeason }
+
+/// What the user answered about the suggested DBU pool(s).
+class _PublicChoice {
+  final DbuPublicClubTeam? team;
+  final bool searchManually;
+
+  const _PublicChoice.team(DbuPublicClubTeam this.team)
+      : searchManually = false;
+  const _PublicChoice.searchManually()
+      : team = null,
+        searchManually = true;
+}
 
 class DbuCalendarImportFlow {
   /// Imports a DBU match schedule, optionally as a new Kopa season.
@@ -78,7 +91,7 @@ class DbuCalendarImportFlow {
 
       resultData = _decodeResult(result);
       if (resultData['dbuTeamId'] == null || resultData['dbuPoolId'] == null) {
-        resultData = await _resolvePublicFallback(context, resultData);
+        resultData = await resolvePublicFallback(context, resultData);
         if (!context.mounted || resultData.isEmpty) {
           return null;
         }
@@ -237,10 +250,14 @@ class DbuCalendarImportFlow {
     return {};
   }
 
-  static Future<Map<String, dynamic>> _resolvePublicFallback(
+  /// Resolves Mit DBU's club/team/leader labels to a public DBU pool, asking
+  /// the user when several match. [legacyCandidateTitles] renders the popup
+  /// as app versions before the fix did (debug import simulation only).
+  static Future<Map<String, dynamic>> resolvePublicFallback(
     BuildContext context,
-    Map<String, dynamic> resultData,
-  ) async {
+    Map<String, dynamic> resultData, {
+    bool legacyCandidateTitles = false,
+  }) async {
     if (resultData['publicFallback'] != true) {
       return {};
     }
@@ -271,20 +288,51 @@ class DbuCalendarImportFlow {
             .where((team) => team.matchScore > 0)
             .toList(growable: false);
     if (candidates.isEmpty) {
-      return {};
+      // DBU lists no pool for this team right now (e.g. a team between its
+      // autumn and spring season): say so, and let the user look themselves.
+      final searchManually =
+          await _offerManualSearchWhenNothingFound(context, teamLabel);
+      if (!searchManually || !context.mounted) return {};
+      return _manualSelection(context, resultData, clubName);
     }
 
-    final selected = candidates.length == 1
-        ? candidates.first
-        : await _choosePublicCandidate(
-            context,
-            candidates,
-            teamLabel: teamLabel,
-          );
-    if (selected == null) {
-      return {};
+    if (legacyCandidateTitles) {
+      // Debug import simulation: behave as app versions before the fix did.
+      final selected = candidates.length == 1
+          ? candidates.first
+          : (await _choosePublicCandidate(
+              context,
+              candidates,
+              legacyTitle: teamLabel,
+            ))
+              ?.team;
+      return selected == null ? {} : _resolvedFrom(resultData, selected);
     }
 
+    // Even a single suggestion is confirmed: a namesake pool (e.g. another
+    // age group) must not be imported without the user seeing it.
+    final _PublicChoice? choice;
+    if (candidates.length == 1) {
+      choice = await _confirmSingleCandidate(context, candidates.first);
+    } else {
+      choice = await _choosePublicCandidate(context, candidates);
+    }
+    if (choice == null || !context.mounted) return {};
+
+    final team = choice.team;
+    if (team != null) return _resolvedFrom(resultData, team);
+
+    AppAnalytics.logEvent(
+      'dbu_suggestion_rejected',
+      parameters: {'candidate_count': candidates.length},
+    );
+    return _manualSelection(context, resultData, clubName);
+  }
+
+  static Map<String, dynamic> _resolvedFrom(
+    Map<String, dynamic> resultData,
+    DbuPublicClubTeam selected,
+  ) {
     return {
       ...resultData,
       'dbuTeamId': selected.dbuTeamId,
@@ -297,10 +345,101 @@ class DbuCalendarImportFlow {
     };
   }
 
-  static Future<DbuPublicClubTeam?> _choosePublicCandidate(
-      BuildContext context, List<DbuPublicClubTeam> candidates,
-      {required String teamLabel}) {
-    return showDialog<DbuPublicClubTeam>(
+  /// Opens the manual team search; returns the import context of the pool the
+  /// user confirmed there, or `{}` when they left without picking one.
+  static Future<Map<String, dynamic>> _manualSelection(
+    BuildContext context,
+    Map<String, dynamic> resultData,
+    String clubName,
+  ) async {
+    final selection = await DbuTeamSearchPage.open(
+      context,
+      initialClubName: clubName,
+    );
+    if (selection == null) return {};
+
+    AppAnalytics.logEvent('dbu_manual_team_selected');
+    final pool = selection.pool;
+    return {
+      ...resultData,
+      'dbuTeamId': pool.dbuTeamId,
+      'dbuPoolId': pool.dbuPoolId,
+      'dbuTeamLabel': pool.seriesName,
+      'seriesName': pool.seriesName,
+      'poolLabel': pool.poolLabel,
+      'publicResolvedFromPlayerFallback': true,
+      'publicManuallySelected': true,
+      'publicLeaderNames': selection.team.leaderNames,
+    };
+  }
+
+  static Future<bool> _offerManualSearchWhenNothingFound(
+    BuildContext context,
+    String teamLabel,
+  ) async {
+    final searchManually = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext)!;
+        return AlertDialog(
+          title: Text(l10n.uiDbuNoCurrentProgramTitle),
+          content: Text(l10n.uiDbuNoCurrentProgram(teamLabel)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonOk),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.uiDbuFindTeamYourself),
+            ),
+          ],
+        );
+      },
+    );
+    return searchManually == true;
+  }
+
+  static Future<_PublicChoice?> _confirmSingleCandidate(
+    BuildContext context,
+    DbuPublicClubTeam candidate,
+  ) {
+    return showDialog<_PublicChoice>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext)!;
+        return AlertDialog(
+          title: Text(l10n.uiDbuIsThisYourTeam),
+          content: Text(
+            [
+              _seasonRowLabel(candidate),
+              if (candidate.leaderNames.isNotEmpty)
+                l10n.uiTeamLeaderNames(candidate.leaderNames.join(', ')),
+            ].join('\n'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(const _PublicChoice.searchManually()),
+              child: Text(l10n.uiDbuNotOurTeam),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(_PublicChoice.team(candidate)),
+              child: Text(l10n.uiDbuImportThisTeam),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  static Future<_PublicChoice?> _choosePublicCandidate(
+    BuildContext context,
+    List<DbuPublicClubTeam> candidates, {
+    String? legacyTitle,
+  }) {
+    return showDialog<_PublicChoice>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
@@ -312,18 +451,21 @@ class DbuCalendarImportFlow {
             separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final candidate = candidates[index];
+              final details = [
+                if (candidate.leaderNames.isNotEmpty)
+                  AppLocalizations.of(context)!.uiTeamLeaderNames(
+                    candidate.leaderNames.join(', '),
+                  ),
+                if (legacyTitle != null) _seasonRowLabel(candidate),
+              ];
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(teamLabel),
-                subtitle: Text(
-                  [
-                    if (candidate.leaderNames.isNotEmpty)
-                      AppLocalizations.of(context)!
-                          .uiTeamLeaderNames(candidate.leaderNames.join(', ')),
-                    _seasonRowLabel(candidate),
-                  ].join('\n'),
-                ),
-                onTap: () => Navigator.of(dialogContext).pop(candidate),
+                // Every candidate came from the same Mit DBU label, so show
+                // the DBU pool itself to tell them apart.
+                title: Text(legacyTitle ?? _seasonRowLabel(candidate)),
+                subtitle: details.isEmpty ? null : Text(details.join('\n')),
+                onTap: () => Navigator.of(dialogContext)
+                    .pop(_PublicChoice.team(candidate)),
               );
             },
           ),
@@ -333,6 +475,12 @@ class DbuCalendarImportFlow {
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
           ),
+          if (legacyTitle == null)
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(const _PublicChoice.searchManually()),
+              child: Text(AppLocalizations.of(context)!.uiDbuTeamNotListed),
+            ),
         ],
       ),
     );

@@ -1228,6 +1228,63 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiChooseDbuTeam => 'Vælg DBU-hold';
 
   @override
+  String uiDbuNoCurrentProgram(String team) {
+    return 'Vi kunne ikke finde et aktuelt kampprogram for $team hos DBU. Det er sandsynligvis ikke offentliggjort endnu – prøv igen, når DBU har lagt det ud.';
+  }
+
+  @override
+  String get uiDbuIsThisYourTeam => 'Er det jeres hold?';
+
+  @override
+  String get uiDbuImportThisTeam => 'Ja, importér';
+
+  @override
+  String get uiDbuNotOurTeam => 'Nej, find holdet selv';
+
+  @override
+  String get uiDbuTeamNotListed => 'Vores hold er ikke på listen';
+
+  @override
+  String get uiDbuFindTeamYourself => 'Find holdet selv';
+
+  @override
+  String get uiDbuNoCurrentProgramTitle => 'Intet kampprogram fundet';
+
+  @override
+  String get uiDbuTeamSearchTitle => 'Find jeres hold';
+
+  @override
+  String get uiDbuClubSearchHint => 'Søg efter klub';
+
+  @override
+  String get uiDbuPoolFilterHint =>
+      'Søg i rækker, fx \"serie 3\" eller \"U16\"';
+
+  @override
+  String get uiDbuChangeClub => 'Skift klub';
+
+  @override
+  String get uiDbuNoClubsFound => 'Ingen klubber fundet';
+
+  @override
+  String get uiDbuNoPoolsMatch => 'Ingen rækker matcher søgningen';
+
+  @override
+  String uiDbuClubHasNoPools(String club) {
+    return '$club har ingen aktuelle rækker hos DBU.';
+  }
+
+  @override
+  String get uiDbuPoolSearchFooter =>
+      'Kan I ikke finde jeres hold, har DBU sandsynligvis ikke offentliggjort programmet endnu.';
+
+  @override
+  String get uiDbuLookupFailed => 'Kunne ikke hente data fra DBU. Prøv igen.';
+
+  @override
+  String get uiDbuRetry => 'Prøv igen';
+
+  @override
   String get uiCancel => 'Annullér';
 
   @override

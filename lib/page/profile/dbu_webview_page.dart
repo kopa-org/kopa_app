@@ -5,6 +5,7 @@ import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kopa/page/debug/dbu_import_simulation.dart';
 import 'package:kopa/repository/scraper_repository.dart';
 import 'package:kopa/utils/app_analytics.dart';
 import 'package:kopa/theme/app_colors.dart';
@@ -21,9 +22,13 @@ enum DbuWebviewOperation {
 class DbuWebviewPage extends StatefulWidget {
   final DbuWebviewOperation operation;
 
+  /// Debug only: serve these pages instead of mit.dbu.dk.
+  final DbuWebviewFixture? fixture;
+
   const DbuWebviewPage({
     super.key,
     this.operation = DbuWebviewOperation.fullImport,
+    this.fixture,
   });
 
   @override
@@ -71,6 +76,12 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
             return;
           }
 
+          if (decoded['operation'] == 'choose_team' &&
+              widget.fixture?.simulateLegacyApp != true) {
+            await _chooseTeam(decoded['teams']);
+            return;
+          }
+
           if (decoded['operation'] == 'dbu_debug') {
             debugPrint('DBU scraper debug: ${jsonEncode(decoded)}');
             unawaited(
@@ -113,6 +124,15 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
           if (mounted) context.pop(rawJson);
         },
       )
+      ..addJavaScriptChannel(
+        'DbuFixtureChannel',
+        onMessageReceived: (JavaScriptMessage message) {
+          final page = widget.fixture?.teamPages[message.message];
+          if (page != null) {
+            controller.loadHtmlString(page.html, baseUrl: page.url);
+          }
+        },
+      )
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) async {
@@ -149,13 +169,7 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
                 return;
               }
 
-              final contextJson =
-                  jsonEncode(_poolSyncContext).replaceAll('</', r'<\/');
-              await controller.runJavaScript(
-                "window.KopaDbuOperation = '${widget.operation.wireValue}';"
-                'window.KopaDbuContext = $contextJson;\n'
-                '$script',
-              );
+              await _runScraper(script);
             } catch (e) {
               debugPrint('Error extracting DBU context: $e');
               if (mounted) {
@@ -169,7 +183,74 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
     _loadScraperAndOpenDbu();
   }
 
+  Future<void> _runScraper(String script, {int? teamIndex}) {
+    final contextJson = jsonEncode(_poolSyncContext).replaceAll('</', r'<\/');
+    return controller.runJavaScript(
+      "window.KopaDbuOperation = '${widget.operation.wireValue}';"
+      'window.KopaDbuContext = $contextJson;'
+      'window.KopaDbuTeamIndex = ${teamIndex ?? 'null'};\n'
+      '$script',
+    );
+  }
+
+  /// Mit DBU lists several teams (e.g. a player on Hold 1, 2 and 3): let the
+  /// user pick instead of importing the first one. Cancelling leaves the Mit
+  /// DBU page visible, where tapping a team works as well.
+  Future<void> _chooseTeam(Object? rawTeams) async {
+    final script = _scraperScript;
+    final teams = rawTeams is List<dynamic>
+        ? rawTeams.whereType<Map<String, dynamic>>().toList(growable: false)
+        : const <Map<String, dynamic>>[];
+    setState(() => _isScraping = false);
+    if (script == null || teams.isEmpty) return;
+
+    final index = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: teams.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (_, i) {
+              final team = teams[i];
+              final clubName = team['clubName']?.toString().trim() ?? '';
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(team['teamLabel']?.toString() ?? ''),
+                subtitle: clubName.isEmpty ? null : Text(clubName),
+                onTap: () => Navigator.of(dialogContext)
+                    .pop((team['index'] as num?)?.toInt() ?? i),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || index == null) return;
+
+    setState(() => _isScraping = true);
+    try {
+      await _runScraper(script, teamIndex: index);
+    } catch (e) {
+      debugPrint('Error opening chosen DBU team: $e');
+      if (mounted) setState(() => _isScraping = false);
+    }
+  }
+
   bool _shouldRunScraperOnUrl(String rawUrl) {
+    if (widget.fixture != null) {
+      return true;
+    }
+
     final url = Uri.tryParse(rawUrl);
     if (url == null) {
       return false;
@@ -203,6 +284,14 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
         _isLoadingScraper = false;
         _isScraping = false;
       });
+      final fixture = widget.fixture;
+      if (fixture != null) {
+        await controller.loadHtmlString(
+          fixture.startPage.html,
+          baseUrl: fixture.startPage.url,
+        );
+        return;
+      }
       await controller.loadRequest(
         Uri.parse('https://mit.dbu.dk/MyTeam/MyTeams.aspx#'),
       );

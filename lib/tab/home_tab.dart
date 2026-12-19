@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flip_counter_plus/flip_counter_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kopa/page/debug/dbu_import_simulation.dart';
 import 'package:kopa/component/avatar/team_badge_label.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/component/home/home_bento_card.dart';
@@ -243,6 +245,16 @@ class _HomeTabViewState extends State<_HomeTabView> {
                           fineBox: state.fineBox,
                         ),
                       ),
+                      if (kDebugMode)
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            Spacing.md,
+                            Spacing.md,
+                            Spacing.md,
+                            0,
+                          ),
+                          child: DbuImportSimulationButton(),
+                        ),
                     ],
                   ),
                 ),

@@ -83,6 +83,8 @@ abstract final class AnalyticsEvents {
     'dbu_pool_sync_completed',
     'dbu_pool_sync_failed',
     'dbu_next_season_used',
+    'dbu_suggestion_rejected',
+    'dbu_manual_team_selected',
     'season_over_import',
     'season_over_check_again',
     'season_end_result_entry_opened',

@@ -2312,6 +2312,108 @@ abstract class AppLocalizations {
   /// **'Choose DBU team'**
   String get uiChooseDbuTeam;
 
+  /// No description provided for @uiDbuNoCurrentProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find a current match schedule for {team} on DBU. It probably hasn\'t been published yet – try again once DBU has released it.'**
+  String uiDbuNoCurrentProgram(String team);
+
+  /// No description provided for @uiDbuIsThisYourTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this your team?'**
+  String get uiDbuIsThisYourTeam;
+
+  /// No description provided for @uiDbuImportThisTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, import'**
+  String get uiDbuImportThisTeam;
+
+  /// No description provided for @uiDbuNotOurTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'No, find the team myself'**
+  String get uiDbuNotOurTeam;
+
+  /// No description provided for @uiDbuTeamNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team isn\'t listed'**
+  String get uiDbuTeamNotListed;
+
+  /// No description provided for @uiDbuFindTeamYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the team myself'**
+  String get uiDbuFindTeamYourself;
+
+  /// No description provided for @uiDbuNoCurrentProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No match schedule found'**
+  String get uiDbuNoCurrentProgramTitle;
+
+  /// No description provided for @uiDbuTeamSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your team'**
+  String get uiDbuTeamSearchTitle;
+
+  /// No description provided for @uiDbuClubSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a club'**
+  String get uiDbuClubSearchHint;
+
+  /// No description provided for @uiDbuPoolFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search series, e.g. \"serie 3\" or \"U16\"'**
+  String get uiDbuPoolFilterHint;
+
+  /// No description provided for @uiDbuChangeClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Change club'**
+  String get uiDbuChangeClub;
+
+  /// No description provided for @uiDbuNoClubsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No clubs found'**
+  String get uiDbuNoClubsFound;
+
+  /// No description provided for @uiDbuNoPoolsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No series match your search'**
+  String get uiDbuNoPoolsMatch;
+
+  /// No description provided for @uiDbuClubHasNoPools.
+  ///
+  /// In en, this message translates to:
+  /// **'{club} has no current series on DBU.'**
+  String uiDbuClubHasNoPools(String club);
+
+  /// No description provided for @uiDbuPoolSearchFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'If your team isn\'t here, DBU probably hasn\'t published its schedule yet.'**
+  String get uiDbuPoolSearchFooter;
+
+  /// No description provided for @uiDbuLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data from DBU. Please try again.'**
+  String get uiDbuLookupFailed;
+
+  /// No description provided for @uiDbuRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get uiDbuRetry;
+
   /// No description provided for @uiCancel.
   ///
   /// In en, this message translates to:

@@ -532,6 +532,37 @@
   "navSquad": "Squad",
   "navFineBox": "Fine box",
   "uiChooseDbuTeam": "Choose DBU team",
+  "uiDbuNoCurrentProgram": "We couldn't find a current match schedule for {team} on DBU. It probably hasn't been published yet – try again once DBU has released it.",
+  "@uiDbuNoCurrentProgram": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDbuIsThisYourTeam": "Is this your team?",
+  "uiDbuImportThisTeam": "Yes, import",
+  "uiDbuNotOurTeam": "No, find the team myself",
+  "uiDbuTeamNotListed": "Our team isn't listed",
+  "uiDbuFindTeamYourself": "Find the team myself",
+  "uiDbuNoCurrentProgramTitle": "No match schedule found",
+  "uiDbuTeamSearchTitle": "Find your team",
+  "uiDbuClubSearchHint": "Search for a club",
+  "uiDbuPoolFilterHint": "Search series, e.g. \"serie 3\" or \"U16\"",
+  "uiDbuChangeClub": "Change club",
+  "uiDbuNoClubsFound": "No clubs found",
+  "uiDbuNoPoolsMatch": "No series match your search",
+  "uiDbuClubHasNoPools": "{club} has no current series on DBU.",
+  "@uiDbuClubHasNoPools": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDbuPoolSearchFooter": "If your team isn't here, DBU probably hasn't published its schedule yet.",
+  "uiDbuLookupFailed": "Couldn't load data from DBU. Please try again.",
+  "uiDbuRetry": "Try again",
   "uiCancel": "Cancel",
   "uiCouldNotFetchTheInviteLink": "Could not fetch the invite link.",
   "uiLinkCopied": "Link copied",
