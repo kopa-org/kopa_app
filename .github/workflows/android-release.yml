@@ -77,8 +77,8 @@ jobs:
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
-          test -s android/upload-keystore.jks
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          test -s android/app/upload-keystore.jks
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
             "$ANDROID_KEYSTORE_PASSWORD" \
             "$ANDROID_KEY_PASSWORD" \
@@ -92,7 +92,6 @@ jobs:
         run: |
           flutter build appbundle \
             --release \
-            --no-pub \
             --build-number "$BUILD_NUMBER"
 
       - name: Upload AAB artifact
