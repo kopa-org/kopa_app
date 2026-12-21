@@ -1,0 +1,106 @@
+{
+  "screen": "fine_box_overview",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Overblik Overblik",
+      "rect": [
+        16.0,
+        136.0,
+        107.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Bødetyper",
+      "rect": [
+        202.5,
+        136.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bøder",
+      "rect": [
+        329.0,
+        136.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "HOLDETS KASSE ### kr ##% af alle bøder er betalt Indsamlet ### kr Mangler ### kr Se alle spilleres bøder",
+      "rect": [
+        16.0,
+        196.0,
+        361.0,
+        273.0
+      ]
+    },
+    {
+      "label": "Giv bøde Til en eller flere",
+      "rect": [
+        16.0,
+        481.0,
+        189.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Indbetal",
+      "rect": [
+        213.0,
+        481.0,
+        78.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Hæv",
+      "rect": [
+        299.0,
+        481.0,
+        78.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Se alle",
+      "rect": [
+        307.0,
+        683.0,
+        70.0,
+        48.0
+      ]
+    },
+    {
+      "label": "MT Mads ## kr #",
+      "rect": [
+        28.0,
+        833.0,
+        107.0,
+        19.0
+      ]
+    },
+    {
+      "label": "AA Ahmed ### kr #",
+      "rect": [
+        143.0,
+        763.0,
+        107.0,
+        89.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        768.0,
+        353.0,
+        64.0
+      ]
+    }
+  ]
+}

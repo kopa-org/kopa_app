@@ -24,7 +24,8 @@ class MatchSettingsPage extends StatelessWidget {
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = context.watch<AuthCubit>().state.user?.isTeamOwner == true;
+    final canManage =
+        context.watch<AuthCubit>().state.user?.canManageTeam == true;
 
     return BlocConsumer<TeamSettingsCubit, TeamSettingsState>(
       listenWhen: (previous, current) =>
@@ -105,7 +106,7 @@ class MatchSettingsPage extends StatelessWidget {
                   onChanged: cubit.setMaxSignups,
                 ),
               ],
-              if (isOwner) ...[
+              if (canManage) ...[
                 const SizedBox(height: Spacing.lg),
                 SettingsSectionLabel(l10n.settingsMeetingTimeSection),
                 _MeetingTimeCard(

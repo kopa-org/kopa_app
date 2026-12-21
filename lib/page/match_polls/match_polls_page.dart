@@ -55,7 +55,7 @@ class _MatchPollsListView extends StatelessWidget {
               semanticLabel: AppLocalizations.of(context)!.uiBack,
             ),
           ),
-          trailing: user?.isTeamOwner == true
+          trailing: user?.canManageTeam == true
               ? CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => _showCreateMatchPoll(context),

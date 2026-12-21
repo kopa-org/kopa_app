@@ -1,0 +1,124 @@
+{
+  "screen": "fine_box_personal",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Overblik",
+      "rect": [
+        16.0,
+        101.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bødetyper",
+      "rect": [
+        158.5,
+        101.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bøder Bøder",
+      "rect": [
+        301.0,
+        101.0,
+        95.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Vælg alle",
+      "rect": [
+        308.0,
+        439.0,
+        88.0,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning ##. <month> ## kr",
+      "rect": [
+        16.0,
+        495.0,
+        380.0,
+        58.0
+      ]
+    },
+    {
+      "label": "Tilføj Box-link",
+      "rect": [
+        84.0,
+        709.0,
+        124.5,
+        36.0
+      ]
+    },
+    {
+      "label": "Eller markér som kontant betalt",
+      "rect": [
+        119.0,
+        753.0,
+        174.5,
+        36.0
+      ]
+    },
+    {
+      "label": "## <month> Glemt udstyr ## kr Betalt",
+      "rect": [
+        16.0,
+        858.0,
+        380.0,
+        57.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        8.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        73.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        139.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Bødekasse Bødekasse",
+      "rect": [
+        204.0,
+        835.0,
+        134.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        356.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    }
+  ]
+}

@@ -316,10 +316,10 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
             ),
           ],
           if (user.canManageFines &&
-              (user.isTeamOwner || !fineBox.hasMobilePayBox)) ...[
+              (user.canManageTeam || !fineBox.hasMobilePayBox)) ...[
             const SizedBox(height: Spacing.itemGap),
             _MobilePaySetupPanel(
-              isTeamOwner: user.isTeamOwner,
+              canManageTeam: user.canManageTeam,
               onSetup: () => _openMobilePaySetup(fineBox.mobilePayBoxId),
               configuredBox: fineBox.mobilePayBoxId,
             ),
@@ -510,7 +510,7 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
               selectedAmount: selectedAmount,
               userName: user.name,
               mobilePayBoxId: fineBox.mobilePayBoxId,
-              isTeamOwner: user.isTeamOwner,
+              canManageTeam: user.canManageTeam,
               onSetupMobilePay: () =>
                   _openMobilePaySetup(fineBox.mobilePayBoxId),
               onBeforeMobilePay: selectedFines.isEmpty
@@ -2240,13 +2240,13 @@ class _FineTypeRowState extends State<_FineTypeRow> {
 }
 
 class _MobilePaySetupPanel extends StatelessWidget {
-  final bool isTeamOwner;
+  final bool canManageTeam;
   final VoidCallback? onSetup;
   final bool framed;
   final String? configuredBox;
 
   const _MobilePaySetupPanel({
-    required this.isTeamOwner,
+    required this.canManageTeam,
     required this.onSetup,
     this.framed = true,
     this.configuredBox,
@@ -2294,7 +2294,7 @@ class _MobilePaySetupPanel extends StatelessWidget {
               color: appColors.grass,
               size: 20,
             ),
-            if (isTeamOwner && onSetup != null)
+            if (canManageTeam && onSetup != null)
               Semantics(
                 button: true,
                 label: l10n.mobilePayBoxEdit,
@@ -2333,14 +2333,14 @@ class _MobilePaySetupPanel extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.xs),
               Text(
-                isTeamOwner
+                canManageTeam
                     ? l10n.mobilePayBoxInstructions
                     : l10n.mobilePayBoxOwnerRequired,
                 style: appTextStyles.body3.copyWith(
                   color: appColors.textSecondary,
                 ),
               ),
-              if (isTeamOwner && onSetup != null) ...[
+              if (canManageTeam && onSetup != null) ...[
                 const SizedBox(height: Spacing.itemGap),
                 InFormPill(
                   label: isConfigured
@@ -2374,7 +2374,7 @@ class _PaymentPanel extends StatelessWidget {
   final int selectedAmount;
   final String userName;
   final String? mobilePayBoxId;
-  final bool isTeamOwner;
+  final bool canManageTeam;
   final VoidCallback? onSetupMobilePay;
   final Future<void> Function()? onBeforeMobilePay;
   final VoidCallback onMobilePayFailed;
@@ -2385,7 +2385,7 @@ class _PaymentPanel extends StatelessWidget {
     required this.selectedAmount,
     required this.userName,
     required this.mobilePayBoxId,
-    required this.isTeamOwner,
+    required this.canManageTeam,
     required this.onSetupMobilePay,
     required this.onBeforeMobilePay,
     required this.onMobilePayFailed,
@@ -2436,7 +2436,7 @@ class _PaymentPanel extends StatelessWidget {
           const SizedBox(height: Spacing.itemGap),
           if (!hasBox)
             _MobilePaySetupPanel(
-              isTeamOwner: isTeamOwner,
+              canManageTeam: canManageTeam,
               onSetup: onSetupMobilePay,
               framed: false,
             )

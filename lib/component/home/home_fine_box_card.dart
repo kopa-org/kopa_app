@@ -33,7 +33,7 @@ class HomeFineBoxCard extends StatelessWidget {
         : _personalFineAmounts(fineBox!, currentUser);
     final totalBalance = fineBox?.totalAmount ?? 0.0;
     final primaryAmount =
-        currentUser.isTeamOwner ? totalBalance : personalAmounts.$2;
+        currentUser.canManageTeam ? totalBalance : personalAmounts.$2;
     final collected = fineBox?.collectedAmount ?? 0;
     final target = math.max(totalBalance, 1);
     final progress = (collected / target).clamp(0.0, 1.0);
@@ -85,7 +85,7 @@ class HomeFineBoxCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  currentUser.isTeamOwner
+                  currentUser.canManageTeam
                       ? AppLocalizations.of(context)!.fineBoxCollected
                       : AppLocalizations.of(context)!.uiTotalFines,
                   style: appTextStyles.caption2.copyWith(
@@ -94,7 +94,7 @@ class HomeFineBoxCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  currentUser.isTeamOwner
+                  currentUser.canManageTeam
                       ? '${collected.toStringAsFixed(0)},-'
                       : '${personalAmounts.$1.toStringAsFixed(0)},-',
                   style: appTextStyles.caption2.copyWith(

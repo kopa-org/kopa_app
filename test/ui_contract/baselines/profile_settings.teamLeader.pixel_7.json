@@ -1,0 +1,88 @@
+{
+  "screen": "profile_settings",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        4.0,
+        28.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Vælg position",
+      "rect": [
+        336.0,
+        126.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "# spiller venter Godkend dem, så de kan melde sig til kampe.",
+      "rect": [
+        16.0,
+        284.0,
+        380.0,
+        89.0
+      ]
+    },
+    {
+      "label": "Tilmelding & kampdag Først til mølle",
+      "rect": [
+        16.0,
+        418.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Opgaver til kampe Faste opgaver der går på omgang",
+      "rect": [
+        16.0,
+        483.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "SÆSON & DBU Importér kampprogram Kampprogram og stilling fra DBU",
+      "rect": [
+        16.0,
+        571.0,
+        380.0,
+        85.0
+      ]
+    },
+    {
+      "label": "Holdlogo Form, farve og initialer",
+      "rect": [
+        16.0,
+        701.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Godkend nye spillere # venter på godkendelse #",
+      "rect": [
+        16.0,
+        766.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "PRIVATLIV Del brugsdata Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig",
+      "rect": [
+        16.0,
+        854.0,
+        380.0,
+        37.0
+      ]
+    }
+  ]
+}

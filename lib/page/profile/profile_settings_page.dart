@@ -49,7 +49,7 @@ class ProfileSettingsPage extends StatelessWidget {
                   team: user?.teamDetails,
                   onTeamSaved: (_) => context.read<AuthCubit>().init(),
                 );
-            if (user?.isTeamOwner == true) cubit.loadPendingJoinRequests();
+            if (user?.canManageTeam == true) cubit.loadPendingJoinRequests();
             return cubit;
           },
         ),
@@ -86,7 +86,6 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
     final l10n = AppLocalizations.of(context)!;
     final user = context.watch<AuthCubit>().state.user;
     final settings = context.watch<TeamSettingsCubit>().state;
-    final isOwner = user?.isTeamOwner == true;
     final canManage = user?.canManageTeam == true;
     final pending = settings.pendingJoinRequests ?? 0;
 
@@ -116,7 +115,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
               savingPosition: _isSavingPosition,
               onEdit: _editPosition,
             ),
-          if (isOwner && pending > 0) ...[
+          if (canManage && pending > 0) ...[
             const SizedBox(height: Spacing.itemGap),
             _PendingRequestsCard(
               count: pending,
@@ -149,7 +148,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
               ],
             ),
           ],
-          if (isOwner) ...[
+          if (canManage) ...[
             const SizedBox(height: Spacing.lg),
             SettingsSection(
               title: l10n.settingsSectionSeason,
@@ -315,7 +314,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
   Future<void> _openTeamLogoEditor() async {
     final user = context.read<AuthCubit>().state.user;
     final team = user?.teamDetails;
-    if (user?.isTeamOwner != true || team == null) return;
+    if (user?.canManageTeam != true || team == null) return;
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

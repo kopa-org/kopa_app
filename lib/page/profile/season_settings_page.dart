@@ -249,7 +249,7 @@ class _SeasonSettingsViewState extends State<_SeasonSettingsView> {
     const operation = DbuWebviewOperation.standings;
     final user = context.read<AuthCubit>().state.user;
     final teamId = user?.teamDetails?.id;
-    if (user?.isTeamOwner != true || teamId == null) return;
+    if (user?.canManageTeam != true || teamId == null) return;
 
     setState(() {
       _isSyncingStandings = true;

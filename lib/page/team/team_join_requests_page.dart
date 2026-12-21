@@ -34,7 +34,7 @@ class _TeamJoinRequestsPageState extends State<TeamJoinRequestsPage> {
   Future<List<_TeamJoinRequest>> _loadRequests() async {
     final currentUser = context.read<AuthCubit>().state.user;
     final teamId = currentUser?.teamDetails?.id;
-    if (currentUser?.isTeamOwner != true || teamId == null) {
+    if (currentUser?.canManageTeam != true || teamId == null) {
       throw Exception('Du har ikke adgang til holdanmodninger.');
     }
 

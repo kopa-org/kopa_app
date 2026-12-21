@@ -1,0 +1,88 @@
+{
+  "screen": "fine_box_overview",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Overblik Overblik",
+      "rect": [
+        16.0,
+        97.0,
+        107.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Bødetyper",
+      "rect": [
+        193.5,
+        97.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bøder",
+      "rect": [
+        311.0,
+        97.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "HOLDETS KASSE ### kr ##% af alle bøder er betalt Indsamlet ### kr Mangler ### kr Se alle spilleres bøder",
+      "rect": [
+        16.0,
+        157.0,
+        343.0,
+        273.0
+      ]
+    },
+    {
+      "label": "Giv bøde Til en eller flere",
+      "rect": [
+        16.0,
+        442.0,
+        171.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Indbetal",
+      "rect": [
+        195.0,
+        442.0,
+        78.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Hæv",
+      "rect": [
+        281.0,
+        442.0,
+        78.0,
+        72.0
+      ]
+    },
+    {
+      "label": "Se alle",
+      "rect": [
+        289.0,
+        664.0,
+        70.0,
+        3.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

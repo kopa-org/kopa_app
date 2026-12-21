@@ -80,9 +80,13 @@ class NavBarAddButton extends StatelessWidget {
             ? actions.single.onPressed
             : () => _showActions(context);
 
+    // excludeSemantics drops the CupertinoButton's own tap action, so the
+    // node must carry it, or VoiceOver announces a button it can't press.
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: CupertinoButton(
         padding: EdgeInsets.zero,

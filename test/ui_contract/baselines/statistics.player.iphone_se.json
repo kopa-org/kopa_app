@@ -1,0 +1,70 @@
+{
+  "screen": "statistics",
+  "role": "player",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Statistik Sæson Efterår ####. Skift sæson",
+      "rect": [
+        16.0,
+        28.0,
+        343.0,
+        85.0
+      ]
+    },
+    {
+      "label": "In-form Se formranglisten, streaks og point. Dine stats Holdets stats Form Seneste # · nyeste til højre # Kampe # Vundet # Uafgjort # Tabt Mål scoret ## Mål lukket ind # Målforskel +## Holdets pointsnit #,#",
+      "rect": [
+        16.0,
+        129.0,
+        343.0,
+        538.0
+      ]
+    },
+    {
+      "label": "Mål # Ingen placering",
+      "rect": [
+        16.0,
+        255.0,
+        165.5,
+        150.0
+      ]
+    },
+    {
+      "label": "Assists # Ingen placering",
+      "rect": [
+        193.5,
+        255.0,
+        165.5,
+        150.0
+      ]
+    },
+    {
+      "label": "Kampe # Ingen placering",
+      "rect": [
+        16.0,
+        417.0,
+        165.5,
+        150.0
+      ]
+    },
+    {
+      "label": "Stemmer - Ingen placering",
+      "rect": [
+        193.5,
+        417.0,
+        165.5,
+        150.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

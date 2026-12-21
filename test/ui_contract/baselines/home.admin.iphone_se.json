@@ -1,0 +1,88 @@
+{
+  "screen": "home",
+  "role": "admin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Kalender",
+      "rect": [
+        279.0,
+        28.0,
+        40.0,
+        40.0
+      ]
+    },
+    {
+      "label": "# | Profil, # spiller venter på godkendelse",
+      "rect": [
+        319.0,
+        28.0,
+        40.0,
+        40.0
+      ]
+    },
+    {
+      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du? # tilmeldt",
+      "rect": [
+        16.0,
+        161.0,
+        343.0,
+        351.0
+      ]
+    },
+    {
+      "label": "Kort ›",
+      "rect": [
+        309.0,
+        342.0,
+        34.0,
+        20.0
+      ]
+    },
+    {
+      "label": "Nej",
+      "rect": [
+        32.0,
+        431.0,
+        151.5,
+        42.0
+      ]
+    },
+    {
+      "label": "Ja, jeg kommer",
+      "rect": [
+        191.5,
+        431.0,
+        151.5,
+        42.0
+      ]
+    },
+    {
+      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane # # tilmeldt",
+      "rect": [
+        359.0,
+        161.0,
+        16.0,
+        351.0
+      ]
+    },
+    {
+      "label": "Sejr Kopa FC # - # Frederiksberg BK Kampens spiller Ikke valgt endnu Kamphistorik Ingen hændelser registreret",
+      "rect": [
+        16.0,
+        576.0,
+        343.0,
+        91.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

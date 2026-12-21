@@ -125,13 +125,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Gem tilmeldingsmetode'), findsNothing);
-    // Meeting time stays owner-only, as before.
-    expect(find.text('Mødetid'.toUpperCase()), findsNothing);
+    // Admins have the same permissions as team leaders.
+    expect(find.text('Mødetid'.toUpperCase()), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('match-settings-rsvp-leader')));
     await tester.pumpAndSettle();
 
     expect(saves, [TeamDetails.teamLeaderSelection]);
+    // The status line sits below the meeting time card.
+    await tester.scrollUntilVisible(find.text('Gemt'), 200);
     expect(find.text('Gemt'), findsOneWidget);
   });
 

@@ -59,7 +59,7 @@ class HomeTab extends StatelessWidget {
             context.read<AuthCubit>().state.user?.teamDetails?.id ?? 0;
         return HomeCubit(
           canApproveJoinRequests: () =>
-              context.read<AuthCubit>().state.user?.isTeamOwner == true,
+              context.read<AuthCubit>().state.user?.canManageTeam == true,
           pushMessages: PushNotificationsService.instance.messageData,
           watchAppLifecycle: true,
         )..fetchDashboardData(teamId);
@@ -932,7 +932,7 @@ class _HeroTeamPanel extends StatelessWidget {
         // Once the result reminder is due, the whole card asks the owner
         // for the result instead of opening the match, so it gets entered.
         final promptForResult = match != null &&
-            currentUser.isTeamOwner &&
+            currentUser.canManageTeam &&
             match.shouldPromptForResultAt(DateTime.now());
         final openDetails = match == null
             ? null
@@ -1020,7 +1020,8 @@ class _HeroTeamPanel extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  if (match != null && currentUser.isTeamOwner)
+                                  if (match != null &&
+                                      currentUser.canManageTeam)
                                     MatchResultReminderButton(
                                       match: match,
                                       backgroundColor: appColors.sunset,

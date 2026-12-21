@@ -180,9 +180,12 @@ class _TeamChoiceCard extends StatelessWidget {
     final borderRadius =
         BorderRadius.circular(Spacing.borderRadiusLargeIncreased);
 
+    // excludeSemantics drops the InkWell's tap action, so the node must
+    // carry it, or screen readers can't pick this option.
     return Semantics(
       button: true,
       label: '$title. $description',
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: highlighted ? colors.lightGrass : colors.surface,
