@@ -54,7 +54,7 @@ void main() {
     expect(poll(const []).winnerName, 'Alice');
   });
 
-  testWidgets('shows every vote total and exposes the edit action',
+  testWidgets('shows the winner, opens to every vote, and offers editing',
       (tester) async {
     final now = DateTime(2026, 1, 1);
     var editCount = 0;
@@ -68,13 +68,24 @@ void main() {
       ),
     );
 
+    // Only the winner at first.
+    expect(find.text('Alice'), findsOneWidget);
+    expect(find.text('3 stemmer'), findsOneWidget);
+    expect(find.text('Bob'), findsNothing);
+    expect(find.text('I alt: 4 stemmer'), findsOneWidget);
+
+    await tester.tap(find.text('Se alle stemmer'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
     expect(find.text('Charlie'), findsNothing);
-    expect(find.text('I alt: 4 stemmer'), findsOneWidget);
-    expect(find.text('3 stemmer'), findsOneWidget);
     expect(find.text('1 stemme'), findsOneWidget);
     expect(find.text('0 stemmer'), findsNothing);
+
+    await tester.tap(find.text('Skjul stemmer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bob'), findsNothing);
     expect(find.byTooltip('Rediger afstemning'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Rediger afstemning'));

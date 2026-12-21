@@ -1,4 +1,7 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/match/task_name_dialog.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -70,17 +73,18 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
 
   Future<void> _complete(MatchTask task) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(l10n.matchTasksConfirmTitle(task.name)),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.matchTasksCancel),
           ),
-          FilledButton(
+          AppDialogAction(
             key: const ValueKey('match-task-confirm-done'),
+            isPrimary: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.matchTasksMarkDone),
           ),
@@ -247,9 +251,7 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
 }
 
 void _showError(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AppLocalizations.of(context)!.matchTasksError)),
-  );
+  AppMessenger.of(context).show(AppLocalizations.of(context)!.matchTasksError);
 }
 
 class _TaskRow extends StatelessWidget {
@@ -551,16 +553,18 @@ class _TaskSheetState extends State<_TaskSheet> {
 
   Future<void> _deleteOneOff() async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         content: Text(l10n.matchTasksDeleteOneOffConfirm(_task.name)),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.matchTasksCancel),
           ),
-          FilledButton(
+          AppDialogAction(
+            isPrimary: true,
+            isDestructiveAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.matchTasksDelete),
           ),
@@ -663,7 +667,7 @@ class _TaskSheetState extends State<_TaskSheet> {
               ),
             Expanded(
               child: players == null
-                  ? const Center(child: CupertinoActivityIndicator())
+                  ? const Center(child: AppSpinner())
                   : ListView.separated(
                       controller: scrollController,
                       padding: const EdgeInsets.fromLTRB(

@@ -1,8 +1,12 @@
+import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'dart:math' as math;
 
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/button/mobile_pay_button.dart';
 import 'package:kopa/component/button/expandable_fab.dart';
@@ -67,6 +71,9 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
 
   /// Null until the user picks a tab; see [_segmentsFor] for the default.
   TeamOwnerFinesSegments? _selectedSegment;
+
+  /// Kept across rebuilds so the open "+" menu survives a refresh.
+  final _addFabKey = GlobalKey<ExpandableFabState>();
   final Set<int> _selectedPersonalFineIds = {};
 
   @override
@@ -156,88 +163,84 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
     final appColors = AppColors.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    final fab = _buildCreateFineTypeFab();
+    final fab = _buildAddFab();
     Widget body = FutureHandler<UserDetails>(
       future: currentUserData,
       onSuccess: (context, user) {
         final segments = _segmentsFor(user);
-        final selected = _selectedSegment;
-        // Players land on their own fines; managers on the team overview.
-        final segment = selected != null && segments.contains(selected)
-            ? selected
-            : segments.first;
+        final segment = _segmentFor(user);
+        final addActions = _addActions(user, segment);
 
         return _withFineBox((context, fineBox) {
-          return RefreshIndicator(
-            color: appColors.grass,
-            onRefresh: _refreshFineBox,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _FineHeader(
-                    title: segment == TeamOwnerFinesSegments.personal
-                        ? l10n.fineBoxMyFines
-                        : l10n.fineBoxTitle,
-                    subtitle: _teamSubtitle(user),
-                    showBackButton: widget.showBackButton,
-                    trailing: usesNavBarAddButton(context) &&
-                            user.canManageFines &&
-                            segment == TeamOwnerFinesSegments.fineTypes
-                        ? NavBarAddButton(
-                            key: const ValueKey('create-fine-type-fab'),
-                            label: l10n.fineBoxCreateFineType,
-                            actions: [
-                              AddAction(
-                                label: l10n.fineBoxCreateFineType,
-                                icon: CupertinoIcons.add,
-                                onPressed: () async => _openCreateFineType(
-                                  _fineBox.state.fineTypes,
-                                ),
-                              ),
-                            ],
-                          )
-                        : null,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: _SegmentTabs(
-                    segments: segments,
-                    selectedSegment: segment,
-                    onChanged: _selectSegment,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 160),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    // The default layout centers both children, so the
-                    // shorter one jumps to the top when the other leaves.
-                    layoutBuilder: (currentChild, previousChildren) => Stack(
-                      alignment: Alignment.topCenter,
-                      children: [
-                        ...previousChildren,
-                        if (currentChild != null) currentChild,
-                      ],
-                    ),
-                    child: KeyedSubtree(
-                      key: ValueKey(segment),
-                      child: switch (segment) {
-                        TeamOwnerFinesSegments.overview =>
-                          _buildOverview(fineBox, user),
-                        TeamOwnerFinesSegments.fineTypes => _buildFineTypes(),
-                        TeamOwnerFinesSegments.personal =>
-                          _buildPersonal(fineBox, user),
-                      },
+          // iOS's "+" sits in the tab bar, or in the header when this page
+          // is opened without one. Android gets the FAB instead.
+          return TabBarAddActions(
+            buttonKey: _addButtonKey(segment),
+            label: _addLabel(segment),
+            actions: usesNavBarAddButton(context) ? addActions : const [],
+            child: RefreshIndicator.adaptive(
+              color: appColors.grass,
+              onRefresh: _refreshFineBox,
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _FineHeader(
+                      title: segment == TeamOwnerFinesSegments.personal
+                          ? l10n.fineBoxMyFines
+                          : l10n.fineBoxTitle,
+                      subtitle: _teamSubtitle(user),
+                      showBackButton: widget.showBackButton,
+                      trailing: !usesNavBarAddButton(context) ||
+                              addActions.isEmpty ||
+                              usesTabBarAddButton(context)
+                          ? null
+                          : NavBarAddButton(
+                              key: _addButtonKey(segment),
+                              label: _addLabel(segment),
+                              actions: addActions,
+                            ),
                     ),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: mainTabBottomContentPadding(context) + Spacing.lg,
+                  SliverToBoxAdapter(
+                    child: _SegmentTabs(
+                      segments: segments,
+                      selectedSegment: segment,
+                      onChanged: _selectSegment,
+                    ),
                   ),
-                ),
-              ],
+                  SliverToBoxAdapter(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 160),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      // The default layout centers both children, so the
+                      // shorter one jumps to the top when the other leaves.
+                      layoutBuilder: (currentChild, previousChildren) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey(segment),
+                        child: switch (segment) {
+                          TeamOwnerFinesSegments.overview =>
+                            _buildOverview(fineBox, user),
+                          TeamOwnerFinesSegments.fineTypes => _buildFineTypes(),
+                          TeamOwnerFinesSegments.personal =>
+                            _buildPersonal(fineBox, user),
+                        },
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: mainTabBottomContentPadding(context) + Spacing.lg,
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         });
@@ -285,14 +288,92 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
           ];
   }
 
+  /// The tab on screen: the user's pick, or the first one they have.
+  TeamOwnerFinesSegments _segmentFor(UserDetails user) {
+    final segments = _segmentsFor(user);
+    final selected = _selectedSegment;
+    // Players land on their own fines; managers on the team overview.
+    return selected != null && segments.contains(selected)
+        ? selected
+        : segments.first;
+  }
+
+  /// What "+" offers fine admins on [segment]: a new fine type on the fine
+  /// types tab, otherwise the money entries (fine, deposit, withdrawal).
+  /// Players get no "+".
+  List<AddAction> _addActions(
+    UserDetails user,
+    TeamOwnerFinesSegments segment,
+  ) {
+    if (!user.canManageFines) return const [];
+    final l10n = AppLocalizations.of(context)!;
+
+    if (segment == TeamOwnerFinesSegments.fineTypes) {
+      return [
+        AddAction(
+          label: l10n.fineBoxCreateFineType,
+          icon: CupertinoIcons.add,
+          onPressed: () => _openCreateFineType(_fineBox.state.fineTypes),
+        ),
+      ];
+    }
+
+    // Read at tap time: the fine box may have been refreshed since.
+    void withFineBox(void Function(FineBoxDetails fineBox) open) {
+      final fineBox = _fineBox.state.fineBox;
+      if (fineBox != null) open(fineBox);
+    }
+
+    return [
+      AddAction(
+        label: l10n.fineBoxGiveFine,
+        icon: CupertinoIcons.flag,
+        onPressed: _openAssignFines,
+      ),
+      AddAction(
+        label: l10n.fineBoxDeposit,
+        icon: CupertinoIcons.arrow_down_circle,
+        onPressed: () => withFineBox(_openTeamDeposit),
+      ),
+      AddAction(
+        label: l10n.fineBoxWithdraw,
+        icon: CupertinoIcons.arrow_up_circle,
+        onPressed: () => withFineBox(_openWithdraw),
+      ),
+    ];
+  }
+
+  String _addLabel(TeamOwnerFinesSegments segment) {
+    final l10n = AppLocalizations.of(context)!;
+    return segment == TeamOwnerFinesSegments.fineTypes
+        ? l10n.fineBoxCreateFineType
+        : l10n.fineBoxAddEntry;
+  }
+
+  Key _addButtonKey(TeamOwnerFinesSegments segment) =>
+      segment == TeamOwnerFinesSegments.fineTypes
+          ? const ValueKey('create-fine-type-fab')
+          : const ValueKey('fine-box-add');
+
   Widget _buildOverview(FineBoxDetails fineBox, UserDetails user) {
     final l10n = AppLocalizations.of(context)!;
-    final total = fineBox.totalAmount;
-    final progress =
-        total <= 0 ? 0.0 : (fineBox.collectedAmount / total).clamp(0.0, 1.0);
     final topOffenders = _topOffenders(fineBox);
-    final recentFines = _fineRows(fineBox.userFineDetails)
-      ..sort((a, b) => b.fine.createdAt.compareTo(a.fine.createdAt));
+    // Fines given and money taken out, newest first.
+    final activity = <({DateTime at, Widget row})>[
+      for (final row in _fineRows(fineBox.userFineDetails))
+        (
+          at: row.fine.createdAt,
+          row: _RecentFineRow(
+            row: row,
+            onTap: () => _showFineDetails(context, row),
+          ),
+        ),
+      for (final withdrawal in fineBox.withdrawals)
+        (
+          at: withdrawal.createdAt,
+          row: _WithdrawalRow(withdrawal: withdrawal),
+        ),
+    ]..sort((a, b) => b.at.compareTo(a.at));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
@@ -300,21 +381,15 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _TeamHero(
-            total: total,
+            inBox: fineBox.currentAmount,
             collected: fineBox.collectedAmount,
             outstanding: fineBox.totalOwedAmount,
-            inBox: fineBox.withdrawals.isEmpty ? null : fineBox.currentAmount,
-            progress: progress,
+            withdrawn:
+                fineBox.withdrawals.isEmpty ? null : fineBox.withdrawnAmount,
+            hasFines: fineBox.finesAmount > 0,
+            progress: fineBox.paidShare,
             onTap: () => _openFinePlayers(user),
           ),
-          if (user.canManageFines) ...[
-            const SizedBox(height: Spacing.itemGap),
-            _QuickActions(
-              onGiveFine: _openAssignFines,
-              onDeposit: () => _openTeamDeposit(fineBox),
-              onWithdraw: () => _openWithdraw(fineBox),
-            ),
-          ],
           if (user.canManageFines &&
               (user.canManageTeam || !fineBox.hasMobilePayBox)) ...[
             const SizedBox(height: Spacing.itemGap),
@@ -351,35 +426,19 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
             ),
           const SizedBox(height: Spacing.lg),
           InFormSectionTitle(
-            title: l10n.fineBoxRecentTitle,
-            action: recentFines.isEmpty ? null : l10n.fineBoxSeeAll,
+            title: l10n.fineBoxActivityTitle,
+            action: fineBox.userFineDetails.isEmpty ? null : l10n.fineBoxSeeAll,
             onAction: () =>
                 _openFineHistory(user, title: l10n.fineBoxAllFinesTitle),
           ),
           const SizedBox(height: Spacing.sm),
-          if (recentFines.isEmpty)
-            _EmptyPanel(text: l10n.fineBoxRecentEmpty)
+          if (activity.isEmpty)
+            _EmptyPanel(text: l10n.fineBoxActivityEmpty)
           else
             _GroupedPanel(
-              children: recentFines
-                  .take(5)
-                  .map((row) => _RecentFineRow(
-                        row: row,
-                        onTap: () => _showFineDetails(context, row),
-                      ))
-                  .toList(),
+              key: const ValueKey('fine-box-activity'),
+              children: [for (final item in activity.take(6)) item.row],
             ),
-          if (fineBox.withdrawals.isNotEmpty) ...[
-            const SizedBox(height: Spacing.lg),
-            InFormSectionTitle(title: l10n.fineBoxWithdrawalsTitle),
-            const SizedBox(height: Spacing.sm),
-            _GroupedPanel(
-              children: fineBox.withdrawals
-                  .take(5)
-                  .map((withdrawal) => _WithdrawalRow(withdrawal: withdrawal))
-                  .toList(),
-            ),
-          ],
         ],
       ),
     );
@@ -620,51 +679,49 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
   }
 
   /// Android only; iOS shows "+" in the page header instead.
-  Widget? _buildCreateFineTypeFab() {
+  Widget? _buildAddFab() {
     if (usesNavBarAddButton(context)) return null;
-    if (_selectedSegment != TeamOwnerFinesSegments.fineTypes) return null;
+    final user = context.read<AuthCubit>().state.user;
+    if (user == null) return null;
 
-    return FutureHandler<UserDetails>(
-      future: currentUserData,
-      loadingIndicator: const SizedBox.shrink(),
-      onError: (_) => const SizedBox.shrink(),
-      onSuccess: (context, user) {
-        if (!user.canManageFines) return const SizedBox.shrink();
+    final segment = _segmentFor(user);
+    final actions = _addActions(user, segment);
+    if (actions.isEmpty) return null;
 
-        final l10n = AppLocalizations.of(context)!;
-        final colors = AppColors.of(context);
-        final fabKey = GlobalKey<ExpandableFabState>();
+    final colors = AppColors.of(context);
+    final isFineTypes = segment == TeamOwnerFinesSegments.fineTypes;
 
-        // Same expandable FAB look as the match details and programme pages.
-        final fab = ExpandableFab(
-          key: fabKey,
-          distance: 64,
-          expandVertically: true,
-          expandedWidth: 280,
-          openButtonKey: const ValueKey('create-fine-type-fab'),
-          heroTag: 'create-fine-type-fab',
-          tooltip: l10n.fineBoxCreateFineType,
-          backgroundColor: AppColors.matchDetailsHeader,
-          foregroundColor: colors.white,
-          children: [
-            FloatingActionButton.extended(
-              key: const ValueKey('create-fine-type-fab-action'),
-              heroTag: 'create-fine-type-fab-action',
-              tooltip: l10n.fineBoxCreateFineType,
-              backgroundColor: colors.surface,
-              foregroundColor: colors.grass,
-              onPressed: () async {
-                fabKey.currentState?.close();
-                _openCreateFineType(_fineBox.state.fineTypes);
-              },
-              icon: const Icon(CupertinoIcons.plus, size: 24),
-              label: Text(l10n.fineBoxCreateFineType),
+    // Same expandable FAB look as the match details and programme pages.
+    return ExpandableFab(
+      key: _addFabKey,
+      distance: 64,
+      expandVertically: true,
+      expandedWidth: 280,
+      openButtonKey: _addButtonKey(segment),
+      heroTag: 'fine-box-add-fab',
+      tooltip: _addLabel(segment),
+      backgroundColor: AppColors.matchDetailsHeader,
+      foregroundColor: colors.white,
+      children: [
+        for (final (index, action) in actions.indexed)
+          FloatingActionButton.extended(
+            key: ValueKey(
+              isFineTypes
+                  ? 'create-fine-type-fab-action'
+                  : 'fine-box-add-action-$index',
             ),
-          ],
-        );
-
-        return fab;
-      },
+            heroTag: 'fine-box-add-fab-action-$index',
+            tooltip: action.label,
+            backgroundColor: colors.surface,
+            foregroundColor: colors.grass,
+            onPressed: () {
+              _addFabKey.currentState?.close();
+              action.onPressed?.call();
+            },
+            icon: Icon(action.icon, size: 24),
+            label: Text(action.label),
+          ),
+      ],
     );
   }
 
@@ -872,22 +929,37 @@ class _SegmentTabs extends StatelessWidget {
   }
 }
 
-/// Light grass hero showing the full kitty with an animated count-up.
+/// Light grass hero: the money in the box right now with an animated
+/// count-up, and below it what has come in, what is still owed and what has
+/// been spent.
 class _TeamHero extends StatelessWidget {
-  final double total;
+  /// What is in the box now: paid in, minus what has been taken out.
+  final double inBox;
+
+  /// Everything paid in so far, also the part that has since been spent.
   final double collected;
+
+  /// Fines not paid yet. Not part of [inBox].
   final double outstanding;
-  final double? inBox;
+
+  /// Taken out of the box; null hides the figure while nothing has been.
+  final double? withdrawn;
+
+  /// False before the first fine, when a paid percentage says nothing.
+  final bool hasFines;
+
+  /// Share of the fines' value that is paid, from 0 to 1.
   final double progress;
 
   /// Opens the overview of every player's fines.
   final VoidCallback onTap;
 
   const _TeamHero({
-    required this.total,
+    required this.inBox,
     required this.collected,
     required this.outstanding,
-    this.inBox,
+    this.withdrawn,
+    required this.hasFines,
     required this.progress,
     required this.onTap,
   });
@@ -910,13 +982,16 @@ class _TeamHero extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.md),
         _CountUpAmount(
-          amount: total,
+          key: const ValueKey('fine-box-in-box'),
+          amount: inBox,
           color: appColors.dirt,
           unitColor: appColors.dirt,
         ),
         const SizedBox(height: Spacing.xs),
         Text(
-          l10n.fineBoxPaidPercent((progress * 100).round()),
+          hasFines
+              ? l10n.fineBoxPaidPercent((progress * 100).round())
+              : l10n.fineBoxInBoxNow,
           style: appTextStyles.body3.copyWith(color: appColors.dirt),
         ),
       ],
@@ -943,11 +1018,11 @@ class _TeamHero extends StatelessWidget {
                 dotColor: appColors.surface,
               ),
             ),
-            if (inBox != null)
+            if (withdrawn != null)
               Expanded(
                 child: _HeroStat(
-                  label: l10n.fineBoxInBox,
-                  value: _kr(inBox!.round()),
+                  label: l10n.fineBoxWithdrawn,
+                  value: _kr(withdrawn!.round()),
                   dotColor: appColors.dirt,
                 ),
               ),
@@ -1178,6 +1253,7 @@ class _CountUpAmount extends StatelessWidget {
   final Color unitColor;
 
   const _CountUpAmount({
+    super.key,
     required this.amount,
     required this.color,
     required this.unitColor,
@@ -1312,147 +1388,6 @@ class _HeroStat extends StatelessWidget {
   }
 }
 
-class _QuickActions extends StatelessWidget {
-  final VoidCallback onGiveFine;
-  final VoidCallback onDeposit;
-  final VoidCallback onWithdraw;
-
-  const _QuickActions({
-    required this.onGiveFine,
-    required this.onDeposit,
-    required this.onWithdraw,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final appColors = AppColors.of(context);
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final l10n = AppLocalizations.of(context)!;
-
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _PressableTile(
-              color: appColors.dirt,
-              onTap: onGiveFine,
-              padding: const EdgeInsets.all(Spacing.md),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: appColors.lightGrass,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      CupertinoIcons.plus,
-                      color: appColors.dirt,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: Spacing.itemGap),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          l10n.fineBoxGiveFine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: appTextStyles.subtitle2.copyWith(
-                            color: appColors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.fineBoxGiveFineHint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: appTextStyles.caption.copyWith(
-                            color: appColors.white.withValues(alpha: .78),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          _SquareAction(
-            icon: CupertinoIcons.arrow_down_circle,
-            label: l10n.fineBoxDeposit,
-            onTap: onDeposit,
-          ),
-          const SizedBox(width: Spacing.sm),
-          _SquareAction(
-            key: const ValueKey('fine-box-withdraw'),
-            icon: CupertinoIcons.arrow_up_circle,
-            label: l10n.fineBoxWithdraw,
-            onTap: onWithdraw,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SquareAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _SquareAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final appColors = AppColors.of(context);
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return SizedBox(
-      width: 78,
-      child: _PressableTile(
-        color: appColors.surface,
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.xs,
-          vertical: Spacing.itemGap,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: appColors.grass, size: 24),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: appTextStyles.caption.copyWith(
-                color: appColors.dirt,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Tile that springs down slightly while pressed.
 class _PressableTile extends StatefulWidget {
   final Widget child;
   final Color color;
@@ -1672,7 +1607,7 @@ class _PodiumColumn extends StatelessWidget {
 class _GroupedPanel extends StatelessWidget {
   final List<Widget> children;
 
-  const _GroupedPanel({required this.children});
+  const _GroupedPanel({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -2151,7 +2086,7 @@ class _FineTypeRowState extends State<_FineTypeRow> {
               padding: EdgeInsets.zero,
               onPressed: _isDeleting ? null : _confirmDelete,
               child: _isDeleting
-                  ? CupertinoActivityIndicator(color: appColors.error)
+                  ? AppSpinner(color: appColors.error)
                   : Icon(
                       CupertinoIcons.trash,
                       color: appColors.grey5,
@@ -2167,18 +2102,18 @@ class _FineTypeRowState extends State<_FineTypeRow> {
   Future<void> _confirmDelete() async {
     final localizations = AppLocalizations.of(context)!;
 
-    final shouldDelete = await showCupertinoDialog<bool>(
+    final shouldDelete = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
+          builder: (dialogContext) => AlertDialog.adaptive(
             title: Text(localizations.fineTypeDeleteTitle),
             content: Text(
                 localizations.fineTypeDeleteMessage(widget.fineType.title)),
             actions: [
-              CupertinoDialogAction(
+              AppDialogAction(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: Text(localizations.commonCancel),
               ),
-              CupertinoDialogAction(
+              AppDialogAction(
                 isDestructiveAction: true,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: Text(localizations.commonDelete),
@@ -2223,13 +2158,13 @@ class _FineTypeRowState extends State<_FineTypeRow> {
   Future<void> _showDeleteFailure(String message) {
     final localizations = AppLocalizations.of(context)!;
 
-    return showCupertinoDialog<void>(
+    return showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(localizations.fineTypeDeleteFailureTitle),
         content: Text(message),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(localizations.commonOk),
           ),

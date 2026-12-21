@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/football_pitch.dart';
 import 'package:kopa/component/card/kopa_card.dart';
@@ -174,7 +175,7 @@ class PlayerPositionsCard extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   onPressed: isUpdatingVisibility ? null : onToggleVisibility,
                   child: isUpdatingVisibility
-                      ? CupertinoActivityIndicator(color: colors.primary)
+                      ? AppSpinner(color: colors.primary)
                       : Icon(
                           isVisibleToPlayers
                               ? CupertinoIcons.eye

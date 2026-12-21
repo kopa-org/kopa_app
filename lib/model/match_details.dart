@@ -161,6 +161,42 @@ class MatchDetails {
 
   bool get hasMatchBeenPlayed => isMatch && hasFinalScore;
 
+  /// Whether the team named [ownTeamName] is the home side, or null when
+  /// nothing tells.
+  ///
+  /// Decided as the backend's `TeamSide` does: by the team's name when only
+  /// one side contains it (so "Kopa IF (1)" still counts as "Kopa IF"),
+  /// otherwise, as in a club derby, by the stored flag. Every screen that
+  /// shows a win or a loss must go through this, so they cannot disagree.
+  bool? ownTeamIsHomeOrNull(String? ownTeamName) {
+    final ownName = _compactTeamName(ownTeamName);
+    if (ownName.isNotEmpty) {
+      final home = _containsTeamName(homeTeam, ownName);
+      final away = _containsTeamName(awayTeam, ownName);
+      if (home && !away) return true;
+      if (away && !home) return false;
+    }
+    return isHomeTeam;
+  }
+
+  /// As [ownTeamIsHomeOrNull], treating an unknown side as home.
+  bool isOwnTeamHome(String? ownTeamName) =>
+      ownTeamIsHomeOrNull(ownTeamName) ?? true;
+
+  /// The final score from the team's side, or null without a final score.
+  ({int own, int opponent})? scoresFor(String? ownTeamName) {
+    final home = homeTeamScore;
+    final away = awayTeamScore;
+    if (home == null || away == null) return null;
+    return isOwnTeamHome(ownTeamName)
+        ? (own: home, opponent: away)
+        : (own: away, opponent: home);
+  }
+
+  /// The other team's name.
+  String? opponentName(String? ownTeamName) =>
+      isOwnTeamHome(ownTeamName) ? awayTeam : homeTeam;
+
   bool shouldPromptForResultAt(DateTime now) {
     return isMatch &&
         !hasFinalScore &&
@@ -225,3 +261,12 @@ DateTime? _parseMeetingTime(dynamic v) {
 DateTime _parseEventDate(dynamic v) {
   return DateTime.parse(v.toString()).toLocal();
 }
+
+bool _containsTeamName(String? fixtureName, String ownName) {
+  final name = _compactTeamName(fixtureName);
+  return name.isNotEmpty && (name.contains(ownName) || ownName.contains(name));
+}
+
+String _compactTeamName(String? name) => (name ?? '')
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '');

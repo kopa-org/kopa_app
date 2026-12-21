@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/helpers/mobile_pay_box_link.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -57,11 +58,11 @@ class MobilePayButton extends StatelessWidget {
           if (context.mounted) {
             final invalidBox = mobilePayBoxId?.trim().isNotEmpty == true &&
                 MobilePayBoxLink.boxId(mobilePayBoxId!) == null;
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(invalidBox
+            AppMessenger.of(context).show(
+              invalidBox
                   ? l10n.mobilePayBoxLinkRequired
-                  : l10n.mobilePayOpenFailed),
-            ));
+                  : l10n.mobilePayOpenFailed,
+            );
           }
         },
         outlined: outlined,

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -23,17 +24,33 @@ import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
+import 'package:kopa/utils/app_analytics.dart';
 
 /// Profile & settings hub. Settings are grouped by category; each row shows
 /// the current value and opens a focused sub-page.
+typedef UpdatePlaysMatches = Future<UserDetails> Function({
+  required int teamId,
+  required int userId,
+  required bool playsMatches,
+});
+
+typedef UpdateTeamFeatures = Future<TeamDetails> Function({
+  required int teamId,
+  required List<String> disabledFeatures,
+});
+
 class ProfileSettingsPage extends StatelessWidget {
   final TeamSettingsCubit Function(BuildContext context)? createSettingsCubit;
   final Future<UserDetails> Function(String position)? updatePosition;
+  final UpdatePlaysMatches? updatePlaysMatches;
+  final UpdateTeamFeatures? updateTeamFeatures;
 
   const ProfileSettingsPage({
     super.key,
     this.createSettingsCubit,
     this.updatePosition,
+    this.updatePlaysMatches,
+    this.updateTeamFeatures,
   });
 
   @override
@@ -59,6 +76,10 @@ class ProfileSettingsPage extends StatelessWidget {
       ],
       child: _ProfileSettingsView(
         updatePosition: updatePosition ?? UsersRepository.updatePosition,
+        updatePlaysMatches:
+            updatePlaysMatches ?? UsersRepository.updatePlaysMatches,
+        updateTeamFeatures:
+            updateTeamFeatures ?? UsersRepository.updateTeamFeatures,
       ),
     );
   }
@@ -66,8 +87,14 @@ class ProfileSettingsPage extends StatelessWidget {
 
 class _ProfileSettingsView extends StatefulWidget {
   final Future<UserDetails> Function(String position) updatePosition;
+  final UpdatePlaysMatches updatePlaysMatches;
+  final UpdateTeamFeatures updateTeamFeatures;
 
-  const _ProfileSettingsView({required this.updatePosition});
+  const _ProfileSettingsView({
+    required this.updatePosition,
+    required this.updatePlaysMatches,
+    required this.updateTeamFeatures,
+  });
 
   @override
   State<_ProfileSettingsView> createState() => _ProfileSettingsViewState();
@@ -77,6 +104,10 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
   bool _isLoggingOut = false;
   bool _isSavingPosition = false;
   String? _errorMessage;
+
+  /// The choice being saved, shown at once; null when nothing is in flight.
+  bool? _savingPlaysMatches;
+  List<String>? _savingDisabledFeatures;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +119,14 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
     final settings = context.watch<TeamSettingsCubit>().state;
     final canManage = user?.canManageTeam == true;
     final pending = settings.pendingJoinRequests ?? 0;
+    final team = user?.teamDetails;
+    // Only what Kopa has given the team can be switched on or off.
+    final features = [
+      for (final feature in _TeamFeature.all)
+        if (team?.availableFeatures.contains(feature.key) == true) feature,
+    ];
+    final disabledFeatures =
+        _savingDisabledFeatures ?? team?.disabledFeatures ?? const <String>[];
 
     return PageScaffold(
       title: l10n.uiSettings,
@@ -148,6 +187,58 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
               ],
             ),
           ],
+          // Only leaders can be on the team without playing.
+          if (user != null && user.isTeamOwner && user.teamDetails != null) ...[
+            const SizedBox(height: Spacing.lg),
+            SettingsSection(
+              title: l10n.settingsSectionMe,
+              children: [
+                _SwitchRow(
+                  rowKey: const ValueKey('profile-settings-plays-matches'),
+                  icon: Icons.directions_run_rounded,
+                  tone: SettingsTone.matches,
+                  title: l10n.settingsPlaysMatchesTitle,
+                  subtitle: l10n.settingsPlaysMatchesSubtitle,
+                  value: _savingPlaysMatches ?? user.playsMatches,
+                  onChanged: _savingPlaysMatches != null
+                      ? null
+                      : (value) => _setPlaysMatches(user, value),
+                ),
+              ],
+            ),
+          ],
+          if (canManage && features.isNotEmpty) ...[
+            const SizedBox(height: Spacing.lg),
+            SettingsSection(
+              title: l10n.settingsSectionFeatures,
+              children: [
+                for (final feature in features)
+                  _SwitchRow(
+                    rowKey: ValueKey('profile-settings-feature-${feature.key}'),
+                    icon: feature.icon,
+                    tone: feature.tone,
+                    title: feature.title(l10n),
+                    subtitle: feature.subtitle(l10n),
+                    value: !disabledFeatures.contains(feature.key),
+                    onChanged: _savingDisabledFeatures != null
+                        ? null
+                        : (value) => _setFeature(feature.key, value),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.md,
+                Spacing.sm,
+                Spacing.md,
+                0,
+              ),
+              child: Text(
+                l10n.settingsFeaturesHint,
+                style: styles.caption.copyWith(color: colors.textSecondary),
+              ),
+            ),
+          ],
           if (canManage) ...[
             const SizedBox(height: Spacing.lg),
             SettingsSection(
@@ -202,22 +293,16 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
               BlocBuilder<AnalyticsPreferenceCubit, bool?>(
                 builder: (context, enabled) {
                   final cubit = context.read<AnalyticsPreferenceCubit>();
-                  return SettingsRow(
-                    key: const ValueKey('profile-settings-analytics'),
+                  return _SwitchRow(
+                    rowKey: const ValueKey('profile-settings-analytics'),
+                    switchKey:
+                        const ValueKey('profile-settings-analytics-toggle'),
                     icon: Icons.insights_rounded,
                     tone: SettingsTone.neutral,
                     title: l10n.settingsAnalyticsTitle,
                     subtitle: l10n.settingsAnalyticsSubtitle,
-                    showChevron: false,
-                    onTap: enabled == null
-                        ? null
-                        : () => cubit.setEnabled(!enabled),
-                    trailing: Switch.adaptive(
-                      key: const ValueKey('profile-settings-analytics-toggle'),
-                      value: enabled ?? true,
-                      activeTrackColor: colors.primary,
-                      onChanged: enabled == null ? null : cubit.setEnabled,
-                    ),
+                    value: enabled ?? true,
+                    onChanged: enabled == null ? null : cubit.setEnabled,
                   );
                 },
               ),
@@ -237,7 +322,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
               ),
               onPressed: _isLoggingOut ? null : _logout,
               child: _isLoggingOut
-                  ? const CupertinoActivityIndicator()
+                  ? const AppSpinner()
                   : Text(
                       l10n.uiLogOut,
                       style: styles.subtitle2.copyWith(
@@ -289,6 +374,73 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
           AppLocalizations.of(context)!.uiCouldNotSaveThePositionTry);
     } finally {
       if (mounted) setState(() => _isSavingPosition = false);
+    }
+  }
+
+  Future<void> _setPlaysMatches(UserDetails user, bool playsMatches) async {
+    final teamId = user.teamDetails?.id;
+    if (teamId == null) return;
+    final auth = context.read<AuthCubit>();
+
+    setState(() {
+      _savingPlaysMatches = playsMatches;
+      _errorMessage = null;
+    });
+    try {
+      final updated = await widget.updatePlaysMatches(
+        teamId: teamId,
+        userId: user.id,
+        playsMatches: playsMatches,
+      );
+      if (!mounted) return;
+      auth.updateUser(updated);
+      AppAnalytics.logEvent(
+        'plays_matches_changed',
+        parameters: {'plays_matches': playsMatches},
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() =>
+          _errorMessage = AppLocalizations.of(context)!.settingsSaveFailed);
+    } finally {
+      if (mounted) setState(() => _savingPlaysMatches = null);
+    }
+  }
+
+  Future<void> _setFeature(String key, bool enabled) async {
+    final auth = context.read<AuthCubit>();
+    final user = auth.state.user;
+    final team = user?.teamDetails;
+    if (user == null || team == null) return;
+
+    final disabled = [
+      for (final feature in team.disabledFeatures)
+        if (feature != key) feature,
+      if (!enabled) key,
+    ];
+    setState(() {
+      _savingDisabledFeatures = disabled;
+      _errorMessage = null;
+    });
+    try {
+      final saved = await widget.updateTeamFeatures(
+        teamId: team.id,
+        disabledFeatures: disabled,
+      );
+      if (!mounted) return;
+      // The switches follow the saved team; the tabs follow through the
+      // feature stream, which the server nudges on this change.
+      auth.updateUser(user.withTeam(saved));
+      AppAnalytics.logEvent(
+        'team_feature_changed',
+        parameters: {'feature': key, 'enabled': enabled},
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() =>
+          _errorMessage = AppLocalizations.of(context)!.settingsSaveFailed);
+    } finally {
+      if (mounted) setState(() => _savingDisabledFeatures = null);
     }
   }
 
@@ -408,7 +560,7 @@ class _IdentityCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 child: savingPosition
-                    ? const Center(child: CupertinoActivityIndicator())
+                    ? const Center(child: AppSpinner())
                     : IconButton(
                         key: const ValueKey('profile-settings-edit-profile'),
                         tooltip: l10n.uiChoosePosition,
@@ -564,6 +716,93 @@ class _PendingRequestsCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An optional part of the app a team leader can switch off for the team.
+class _TeamFeature {
+  /// The server's name for the feature.
+  final String key;
+  final IconData icon;
+  final SettingsTone tone;
+  final String Function(AppLocalizations l10n) title;
+  final String Function(AppLocalizations l10n) subtitle;
+
+  const _TeamFeature({
+    required this.key,
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.subtitle,
+  });
+
+  static final all = [
+    _TeamFeature(
+      key: 'statistics',
+      icon: Icons.bar_chart_rounded,
+      tone: SettingsTone.season,
+      title: (l10n) => l10n.settingsFeatureStatisticsTitle,
+      subtitle: (l10n) => l10n.settingsFeatureStatisticsSubtitle,
+    ),
+    _TeamFeature(
+      key: 'fine_box',
+      icon: Icons.savings_outlined,
+      tone: SettingsTone.fines,
+      title: (l10n) => l10n.settingsFeatureFineBoxTitle,
+      subtitle: (l10n) => l10n.settingsFeatureFineBoxSubtitle,
+    ),
+  ];
+}
+
+/// A settings row whose whole surface flips a switch.
+///
+/// Screen readers get one node: the row's title and subtitle, the switch's
+/// state, and a tap that flips it. Without the merge the switch is a
+/// separate, unnamed control.
+class _SwitchRow extends StatelessWidget {
+  final Key rowKey;
+  final Key? switchKey;
+  final IconData icon;
+  final SettingsTone tone;
+  final String title;
+  final String subtitle;
+  final bool value;
+
+  /// Null while a change is being saved.
+  final ValueChanged<bool>? onChanged;
+
+  const _SwitchRow({
+    required this.rowKey,
+    this.switchKey,
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+
+    return MergeSemantics(
+      child: SettingsRow(
+        key: rowKey,
+        icon: icon,
+        tone: tone,
+        title: title,
+        subtitle: subtitle,
+        showChevron: false,
+        onTap: onChanged == null ? null : () => onChanged(!value),
+        trailing: Switch.adaptive(
+          key: switchKey,
+          value: value,
+          activeTrackColor: AppColors.of(context).primary,
+          onChanged: onChanged,
         ),
       ),
     );

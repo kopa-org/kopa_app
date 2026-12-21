@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
@@ -68,10 +69,8 @@ class _MobilePayReturnPromptState extends State<MobilePayReturnPrompt> {
   void _showSaveFailed() {
     final dialogContext = widget.navigatorContext();
     if (dialogContext == null || !dialogContext.mounted) return;
-    ScaffoldMessenger.maybeOf(dialogContext)?.showSnackBar(SnackBar(
-      content:
-          Text(AppLocalizations.of(dialogContext)!.mobilePayPaidSaveFailed),
-    ));
+    AppMessenger.of(dialogContext)
+        .show(AppLocalizations.of(dialogContext)!.mobilePayPaidSaveFailed);
   }
 
   @override

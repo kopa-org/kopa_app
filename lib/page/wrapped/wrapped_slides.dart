@@ -1571,7 +1571,7 @@ class _OutroSlide extends StatelessWidget {
         OutlinedButton.icon(
           key: const ValueKey('wrapped_share'),
           onPressed: onShare,
-          icon: const Icon(Icons.ios_share_rounded),
+          icon: Icon(Icons.adaptive.share),
           label: Text(l10n.wrappedShare),
           style: OutlinedButton.styleFrom(
             foregroundColor: _jord,

@@ -281,10 +281,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchDetailsMatchEvents => 'Kamp begivenheder';
 
   @override
-  String get matchDetailsMatchEventsUnavailable =>
-      'Kampbegivenheder bliver tilgængelige, når kampens resultat er indtastet.';
-
-  @override
   String get externalPlayerTitle => 'Tilføj lånespiller';
 
   @override
@@ -487,6 +483,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchPollEdit => 'Rediger afstemning';
+
+  @override
+  String get matchPollShowAllVotes => 'Se alle stemmer';
+
+  @override
+  String get matchPollHideVotes => 'Skjul stemmer';
 
   @override
   String get matchPollCreateTitle => 'Tilføj afstemning';
@@ -890,6 +892,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxOutstanding => 'Mangler';
 
   @override
+  String get fineBoxWithdrawn => 'Hævet';
+
+  @override
+  String get fineBoxInBoxNow => 'I kassen lige nu';
+
+  @override
   String fineBoxPaidPercent(int percent) {
     return '$percent% af alle bøder er betalt';
   }
@@ -898,10 +906,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxGiveFine => 'Giv bøde';
 
   @override
-  String get fineBoxGiveFineHint => 'Til en eller flere';
+  String get fineBoxDeposit => 'Indbetal';
 
   @override
-  String get fineBoxDeposit => 'Indbetal';
+  String get fineBoxAddEntry => 'Ny registrering';
 
   @override
   String get fineBoxPodiumTitle => 'Bødetoppen';
@@ -911,7 +919,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Ingen udestående bøder. Holdet holder buret rent!';
 
   @override
-  String get fineBoxRecentTitle => 'Seneste bøder';
+  String get fineBoxActivityTitle => 'Aktivitet';
+
+  @override
+  String get fineBoxActivityEmpty => 'Ingen aktivitet endnu.';
 
   @override
   String get fineBoxRecentEmpty => 'Ingen bøder tildelt endnu.';
@@ -1117,6 +1128,18 @@ class AppLocalizationsDa extends AppLocalizations {
   String get teamRoleRemoveFineAdmin => 'Fjern som bødeansvarlig';
 
   @override
+  String get teamRoleStopPlaying => 'Spiller ikke kampe';
+
+  @override
+  String get teamRoleStartPlaying => 'Spiller også kampe';
+
+  @override
+  String get teamRoleNotPlaying => 'Spiller ikke';
+
+  @override
+  String get homeNotPlayingHint => 'Du spiller ikke kampe';
+
+  @override
   String get fineBoxWithdraw => 'Hæv';
 
   @override
@@ -1146,9 +1169,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get fineBoxWithdrawFailed =>
       'Kunne ikke registrere hævningen. Prøv igen.';
-
-  @override
-  String get fineBoxWithdrawalsTitle => 'Hævet fra kassen';
 
   @override
   String get fineBoxWithdrawalNoNote => 'Hævning';
@@ -1183,9 +1203,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get fineBoxAllFinesTitle => 'Alle bøder';
-
-  @override
-  String get fineBoxInBox => 'I kassen';
 
   @override
   String get fineBoxAllPaid => 'Alt betalt';
@@ -2374,9 +2391,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiShowFullTable => 'VIS FULD TABEL';
 
   @override
-  String get uiTheFineBox => 'BØDEKASSEN';
-
-  @override
   String get uiTotalFines => 'Samlet bøder';
 
   @override
@@ -3306,6 +3320,34 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSectionMe => 'Mig';
+
+  @override
+  String get settingsSectionFeatures => 'Funktioner';
+
+  @override
+  String get settingsFeatureStatisticsTitle => 'Statistik';
+
+  @override
+  String get settingsFeatureStatisticsSubtitle =>
+      'Mål, assists og ranglister for holdet';
+
+  @override
+  String get settingsFeatureFineBoxTitle => 'Bødekasse';
+
+  @override
+  String get settingsFeatureFineBoxSubtitle =>
+      'Bøder, indbetalinger og holdets kasse';
+
+  @override
+  String get settingsFeaturesHint =>
+      'Slår du en funktion fra, forsvinder den for hele holdet. Intet bliver slettet, og du kan slå den til igen.';
+
+  @override
+  String get settingsPlaysMatchesTitle => 'Jeg spiller kampe';
+
+  @override
+  String get settingsPlaysMatchesSubtitle =>
+      'Slå fra, hvis du ikke selv spiller. Så kan du ikke udtages.';
 
   @override
   String get settingsInvitePlayers => 'Inviter spillere';

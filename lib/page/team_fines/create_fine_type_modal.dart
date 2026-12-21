@@ -1,6 +1,7 @@
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/model/fine_type_details.dart';
 import 'package:kopa/repository/fines_repository.dart';
@@ -134,14 +135,14 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
 
     if (fineTypeTitle.isEmpty || fineTypeDefaultAmount.isEmpty) {
       // Show CupertinoDialog if user title or default amount is empty
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content:
               Text(AppLocalizations.of(context)!.uiPleaseEnterATitleAndDefault),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },
@@ -156,14 +157,14 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
 
     if (doesFineTypeAlreadyExistByTitle) {
       // Show CupertinoDialog if fine type already exists
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content: Text(
               AppLocalizations.of(context)!.uiTheFineTypeAlreadyExistsPlease),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },

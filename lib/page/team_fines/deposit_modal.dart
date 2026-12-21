@@ -1,6 +1,7 @@
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:kopa/component/button/mobile_pay_button.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/repository/fines_repository.dart';
@@ -120,6 +121,8 @@ class _DepositModalState extends State<DepositModal> {
                     placeholder: AppLocalizations.of(context)!.uiEG100,
                     controller: _depositController,
                     keyboardType: TextInputType.number,
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10.0),
@@ -154,14 +157,14 @@ class _DepositModalState extends State<DepositModal> {
   Future<String?> depositAmountToFineBox() async {
     var depositedAmount = _depositController.text;
     if (depositedAmount.isEmpty || depositedAmount == '0') {
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content: Text(
               AppLocalizations.of(context)!.uiPleaseEnterAnAmountGreaterThan),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Ok'),
             ),

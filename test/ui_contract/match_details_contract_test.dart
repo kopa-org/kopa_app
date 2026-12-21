@@ -1,6 +1,6 @@
 // What a match's details page offers each role. See
 // test/ui_contract/README.md.
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kopa/navigation/app_router.dart';
 
@@ -15,10 +15,10 @@ void main() {
     name: 'match_details',
     location: AppRouter.matchDetailsPath(104),
     controls: [
-      // Found by icon: the button has no accessibility label (see README).
+      // Found by its screen reader label, so losing the label fails too.
       UiControl(
         'back',
-        () => find.byIcon(CupertinoIcons.back),
+        () => find.bySemanticsLabel(da.uiBack),
         roles: allRoles,
       ),
       // Enter result and delete: every member, by decision (README "Role

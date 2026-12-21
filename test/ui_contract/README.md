@@ -110,9 +110,8 @@ What the contracts lock in, as decided:
 
 ## Known accessibility gaps
 
-- The match details back button has no label (the contract finds it by
-  icon).
-- On iOS the glass tab bar is one unlabeled node, so VoiceOver can't tell
-  the tabs apart.
-- The squad list shows raw position values ("goalkeeper", "centre_back")
-  where settings shows the Danish label.
+- On iOS the glass tab bar (`liquid_glass_widgets` 0.19.1) gives each tab a
+  doubled label ("Hjem, Hjem"), no tap action of its own, and a second copy
+  of the tabs near the selection, one of them wrongly marked selected; the
+  bar itself is an unnamed tap target. Fixed in the package's 1.x releases,
+  which this app hasn't moved to yet.

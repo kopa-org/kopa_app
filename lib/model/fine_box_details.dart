@@ -1,3 +1,4 @@
+import 'package:kopa/model/fine_details.dart';
 import 'package:kopa/model/user_fine_details.dart';
 
 class FineBoxDetails {
@@ -27,6 +28,30 @@ class FineBoxDetails {
   double get collectedAmount => currentAmount + withdrawnAmount;
 
   double get totalAmount => collectedAmount + totalOwedAmount;
+
+  /// The value of every fine given this season, paid or not.
+  double get finesAmount => _sumFines((fine) => true);
+
+  /// The value of the fines that have been paid.
+  double get paidFinesAmount => _sumFines((fine) => fine.hasBeenPaid);
+
+  /// How much of the fines' value has been paid, from 0 to 1. Counted from
+  /// the fines themselves, so other deposits and spending from the box do
+  /// not move it.
+  double get paidShare {
+    final total = finesAmount;
+    return total <= 0 ? 0 : (paidFinesAmount / total).clamp(0.0, 1.0);
+  }
+
+  double _sumFines(bool Function(FineDetails fine) include) {
+    var sum = 0.0;
+    for (final user in userFineDetails) {
+      for (final fine in user.fineDetailsList) {
+        if (include(fine)) sum += fine.owedAmount;
+      }
+    }
+    return sum;
+  }
 
   bool get hasMobilePayBox =>
       mobilePayBoxId != null && mobilePayBoxId!.trim().isNotEmpty;

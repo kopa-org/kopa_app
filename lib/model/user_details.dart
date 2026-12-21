@@ -10,6 +10,11 @@ class UserDetails {
   final int roleId;
   final DateTime? dateOfBirth;
   final String? position;
+
+  /// False for a team leader or coach who runs the team without playing:
+  /// they are not asked whether they can come to matches and cannot be
+  /// picked. Players always play.
+  final bool playsMatches;
   final DateTime createdAt;
   final DateTime updatedAt;
   final TeamDetails? teamDetails;
@@ -25,6 +30,7 @@ class UserDetails {
       required this.roleId,
       this.dateOfBirth,
       this.position,
+      this.playsMatches = true,
       required this.createdAt,
       required this.updatedAt,
       required this.teamDetails,
@@ -43,6 +49,7 @@ class UserDetails {
           ? null
           : DateTime.tryParse(json['date_of_birth']),
       position: json['position'],
+      playsMatches: json['plays_matches'] != false,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
       teamDetails: json['team_details'] == null
@@ -65,9 +72,30 @@ class UserDetails {
         roleId: roleId,
         dateOfBirth: dateOfBirth,
         position: position,
+        // Only leaders can step back from playing.
+        playsMatches: !isTeamLeader || playsMatches,
         createdAt: createdAt,
         updatedAt: updatedAt,
         teamDetails: teamDetails,
+        onboardingState: onboardingState,
+      );
+
+  /// The same user with their team's details replaced, after a team setting
+  /// was saved.
+  UserDetails withTeam(TeamDetails team) => UserDetails(
+        id: id,
+        name: name,
+        email: email,
+        isTeamOwner: isTeamOwner,
+        isFineAdmin: isFineAdmin,
+        isAdmin: isAdmin,
+        roleId: roleId,
+        dateOfBirth: dateOfBirth,
+        position: position,
+        playsMatches: playsMatches,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        teamDetails: team,
         onboardingState: onboardingState,
       );
 

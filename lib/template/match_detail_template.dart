@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/platform.dart';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -7,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/component/segment/expanding_segmented_control.dart';
-import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/component/pitch_markings.dart';
 import 'package:kopa/component/match/match_details_pinned_scroll_view.dart';
@@ -46,8 +46,6 @@ class MatchDetailTemplate extends StatelessWidget {
   final String? timelineSegmentLabel;
   final String? attendanceEmptyMessage;
   final String? timelineEmptyMessage;
-  final bool timelinePreview;
-  final String timelinePreviewMessage;
   final bool showTimelineSegment;
   final bool timelineInOverview;
   final bool usePrematchLayout;
@@ -91,8 +89,6 @@ class MatchDetailTemplate extends StatelessWidget {
     this.timelineSegmentLabel,
     this.attendanceEmptyMessage,
     this.timelineEmptyMessage,
-    this.timelinePreview = false,
-    this.timelinePreviewMessage = '',
     this.timelineInOverview = false,
     this.showTimelineSegment = true,
     this.usePrematchLayout = false,
@@ -676,16 +672,6 @@ class MatchDetailTemplate extends StatelessWidget {
   }
 
   List<Widget> _buildTimelineSection() {
-    if (timelinePreview) {
-      return [
-        _PrematchSectionTitle(title: _timelineTitle),
-        _PrematchTimelinePreview(
-          items: timelineItems,
-          message: timelinePreviewMessage,
-        ),
-      ];
-    }
-
     return [
       if (usePrematchLayout)
         _PrematchSectionTitle(title: _timelineTitle)
@@ -839,6 +825,12 @@ class _MatchDetailsHeader extends StatelessWidget {
   final bool darkHeader;
   final bool trainingHeader;
 
+  static const _backTapTarget = 44.0;
+
+  /// The title sat 14pt after the 32pt icon; keep it there now that the
+  /// button is wider than the icon.
+  static const _backTitleGap = 32.0 + 14.0 - _backTapTarget;
+
   const _MatchDetailsHeader({
     required this.title,
     this.action,
@@ -851,9 +843,14 @@ class _MatchDetailsHeader extends StatelessWidget {
     final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final backLabel = AppLocalizations.of(context)!.uiBack;
+    // A 44pt tap target (Apple's minimum) around the 32pt icon. The icon
+    // stays at the leading edge, so the extra width only narrows the gap to
+    // the title.
     final backButton = CupertinoButton(
-      minimumSize: const Size(32, 32),
+      minimumSize: const Size(_backTapTarget, _backTapTarget),
       padding: EdgeInsets.zero,
+      alignment: Alignment.centerLeft,
       onPressed: () => Navigator.of(context).pop(),
       child: darkHeader
           ? Container(
@@ -865,15 +862,17 @@ class _MatchDetailsHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(
-                CupertinoIcons.back,
+                appBackIcon(context),
                 color: colors.dirt,
                 size: 20,
+                semanticLabel: backLabel,
               ),
             )
           : Icon(
-              CupertinoIcons.back,
+              appBackIcon(context),
               color: colors.dirt,
               size: 30,
+              semanticLabel: backLabel,
             ),
     );
 
@@ -884,7 +883,7 @@ class _MatchDetailsHeader extends StatelessWidget {
         child: Row(
           children: [
             backButton,
-            const SizedBox(width: 14),
+            const SizedBox(width: _backTitleGap),
             Expanded(
               child: Text(
                 title,
@@ -911,7 +910,7 @@ class _MatchDetailsHeader extends StatelessWidget {
       child: Row(
         children: [
           backButton,
-          const SizedBox(width: 14),
+          const SizedBox(width: _backTitleGap),
           Expanded(
             child: Text(
               title,
@@ -985,67 +984,6 @@ class _EmptySegmentMessage extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ),
-    );
-  }
-}
-
-class _PrematchTimelinePreview extends StatelessWidget {
-  final List<Widget> items;
-  final String message;
-
-  const _PrematchTimelinePreview({
-    required this.items,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        IgnorePointer(
-          child: Opacity(
-            key: const ValueKey('match-details-events-preview-content'),
-            opacity: 0.38,
-            child: KopaCard(
-              borderRadius: Spacing.borderRadiusLargeIncreased,
-              padding: const EdgeInsets.all(20),
-              child: Column(children: items),
-            ),
-          ),
-        ),
-        const SizedBox(height: Spacing.lg),
-        Container(
-          key: const ValueKey('match-details-events-preview-message'),
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.grey2,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                CupertinoIcons.info_circle,
-                color: colors.grey5,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: styles.body3.copyWith(color: colors.grey5),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

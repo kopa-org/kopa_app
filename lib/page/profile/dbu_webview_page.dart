@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -277,7 +278,7 @@ class _BlockingLoader extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
+                  AppSpinner.large(),
                   SizedBox(height: 16),
                   Text(AppLocalizations.of(context)!.uiLoading),
                 ],

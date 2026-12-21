@@ -10,6 +10,40 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 
 void main() {
+  testWidgets('a leader who does not play is not asked whether they can come',
+      (tester) async {
+    final homeCubit = HomeCubit();
+    addTearDown(homeCubit.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(
+          extensions: <ThemeExtension<dynamic>>[
+            AppColors.light,
+            AppTextStyles.light,
+          ],
+        ),
+        home: BlocProvider.value(
+          value: homeCubit,
+          child: Scaffold(
+            body: HomeMatchResponseCard(
+              match: _match(),
+              currentUser: _user(playsMatches: false),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Du spiller ikke kampe'), findsOneWidget);
+    expect(find.byKey(const ValueKey('match_response_accept')), findsNothing);
+    expect(find.byKey(const ValueKey('match_response_decline')), findsNothing);
+    // Who is coming is still one tap away.
+    expect(find.byKey(const ValueKey('home-match-signups')), findsOneWidget);
+  });
+
   testWidgets('places the decline action before the accept action',
       (tester) async {
     final homeCubit = HomeCubit();
@@ -146,13 +180,14 @@ MatchDetails _match([bool? response]) {
   );
 }
 
-UserDetails _user() {
+UserDetails _user({bool playsMatches = true}) {
   final now = DateTime(2026, 1, 1);
   return UserDetails(
     id: 1,
     name: 'Test User',
     email: 'test@example.com',
-    isTeamOwner: false,
+    isTeamOwner: !playsMatches,
+    playsMatches: playsMatches,
     roleId: 1,
     createdAt: now,
     updatedAt: now,

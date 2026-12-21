@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
@@ -32,9 +33,7 @@ class MatchSettingsPage extends StatelessWidget {
           previous.saveStatus != current.saveStatus &&
           current.saveStatus == TeamSettingsSaveStatus.failed,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsSaveFailed)),
-        );
+        AppMessenger.of(context).show(l10n.settingsSaveFailed);
       },
       builder: (context, state) {
         final cubit = context.read<TeamSettingsCubit>();

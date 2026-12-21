@@ -1,9 +1,13 @@
+import 'package:kopa/component/adaptive/app_action_sheet.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/future_handler.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
+import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/create_user_fine_command.dart';
 import 'package:kopa/model/match_details.dart';
@@ -81,9 +85,10 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
     }
   }
 
-  static String _matchLabel(MatchDetails match) {
-    final opponent =
-        match.isHomeTeam == false ? match.homeTeam : match.awayTeam;
+  String _matchLabel(MatchDetails match) {
+    final ownTeamName =
+        context.read<AuthCubit>().state.user?.teamDetails?.title;
+    final opponent = match.opponentName(ownTeamName);
     final date = DateHelper.getFormattedShortWeekdayDate(match.date);
     return opponent == null || opponent.isEmpty ? date : '$opponent · $date';
   }
@@ -92,27 +97,19 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
     const noMatch = -1;
     final l10n = AppLocalizations.of(context)!;
     // Dismissing the sheet returns null and keeps the current choice.
-    final pickedId = await showCupertinoModalPopup<int>(
+    final pickedId = await showAppActionSheet<int>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(l10n.fineAssignPickMatch),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(sheetContext).pop(noMatch),
-            child: Text(l10n.fineAssignNoMatch),
+      title: l10n.fineAssignPickMatch,
+      cancelLabel: l10n.fineBoxDeleteCancel,
+      actions: [
+        AppSheetAction(value: noMatch, label: l10n.fineAssignNoMatch),
+        for (final match in _recentMatches.take(8))
+          AppSheetAction(
+            value: match.id,
+            label: _matchLabel(match),
+            isSelected: match.id == _selectedMatch?.id,
           ),
-          for (final match in _recentMatches.take(8))
-            CupertinoActionSheetAction(
-              isDefaultAction: match.id == _selectedMatch?.id,
-              onPressed: () => Navigator.of(sheetContext).pop(match.id),
-              child: Text(_matchLabel(match)),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(sheetContext).pop(),
-          child: Text(l10n.fineBoxDeleteCancel),
-        ),
-      ),
+      ],
     );
     if (pickedId == null || !mounted) return;
     setState(() {
@@ -238,6 +235,9 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
                                           decimal: true),
+                                  onTapOutside: (_) => FocusManager
+                                      .instance.primaryFocus
+                                      ?.unfocus(),
                                   onChanged: (value) {
                                     setState(() {
                                       fine['price'] = value;
@@ -432,14 +432,14 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
     }
 
     if (createUserFineCommand.isEmpty) {
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content: Text(
               AppLocalizations.of(context)!.uiNoFinesWereAssignedPleaseChoose),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Ok'),
             ),

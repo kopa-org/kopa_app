@@ -1,3 +1,4 @@
+import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/button/expandable_fab.dart';
@@ -390,6 +391,8 @@ class _MatchProgrammeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final season = state.selectedSeason;
     final canChangeSeason = state.seasons.length > 1;
+    final l10n = AppLocalizations.of(context)!;
+    final addActions = _iosAddActions(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -398,44 +401,52 @@ class _MatchProgrammeHeader extends StatelessWidget {
         Spacing.md,
         Spacing.sm,
       ),
-      child: TabPageHeader(
-        title: AppLocalizations.of(context)!.uiMatchSchedule,
-        trailing: _iosAddButton(context),
-        bottom: season == null
-            ? null
-            : SeasonSelectorButton(
-                season: season,
-                onTap: canChangeSeason ? () => _pickSeason(context) : null,
-              ),
+      // iOS's "+" for new matches and trainings sits in the tab bar, or in
+      // this header when the page is shown without one. Android uses the FAB.
+      child: TabBarAddActions(
+        buttonKey: const ValueKey('create-match-fab'),
+        label: l10n.eventCreateTitle,
+        actions: addActions,
+        child: TabPageHeader(
+          title: l10n.uiMatchSchedule,
+          trailing: addActions.isEmpty || usesTabBarAddButton(context)
+              ? null
+              : NavBarAddButton(
+                  key: const ValueKey('create-match-fab'),
+                  label: l10n.eventCreateTitle,
+                  actions: addActions,
+                ),
+          bottom: season == null
+              ? null
+              : SeasonSelectorButton(
+                  season: season,
+                  onTap: canChangeSeason ? () => _pickSeason(context) : null,
+                ),
+        ),
       ),
     );
   }
 
-  /// iOS's "+" for new matches and trainings; Android uses the FAB.
-  Widget? _iosAddButton(BuildContext context) {
+  List<AddAction> _iosAddActions(BuildContext context) {
     final user = context.read<AuthCubit>().state.user;
     if (!usesNavBarAddButton(context) ||
         user == null ||
         !_canCreateEvents(context, user)) {
-      return null;
+      return const [];
     }
     final l10n = AppLocalizations.of(context)!;
-    return NavBarAddButton(
-      key: const ValueKey('create-match-fab'),
-      label: l10n.eventCreateTitle,
-      actions: [
-        AddAction(
-          label: l10n.eventCreateMatch,
-          icon: Icons.sports_soccer,
-          onPressed: () => showCreateEvent(context, KopaEventType.match),
-        ),
-        AddAction(
-          label: l10n.eventCreateTraining,
-          icon: Icons.fitness_center,
-          onPressed: () => showCreateEvent(context, KopaEventType.training),
-        ),
-      ],
-    );
+    return [
+      AddAction(
+        label: l10n.eventCreateMatch,
+        icon: Icons.sports_soccer,
+        onPressed: () => showCreateEvent(context, KopaEventType.match),
+      ),
+      AddAction(
+        label: l10n.eventCreateTraining,
+        icon: Icons.fitness_center,
+        onPressed: () => showCreateEvent(context, KopaEventType.training),
+      ),
+    ];
   }
 
   Future<void> _pickSeason(BuildContext context) async {

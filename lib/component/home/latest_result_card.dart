@@ -271,41 +271,11 @@ MatchResultStatus? _resultStatus(
   MatchDetails? match,
   UserDetails currentUser,
 ) {
-  if (match == null ||
-      match.homeTeamScore == null ||
-      match.awayTeamScore == null) {
-    return null;
-  }
-
-  final isHome = _isOwnTeamHome(match, currentUser.teamDetails?.title);
-  final currentScore = isHome ? match.homeTeamScore! : match.awayTeamScore!;
-  final opponentScore = isHome ? match.awayTeamScore! : match.homeTeamScore!;
+  final scores = match?.scoresFor(currentUser.teamDetails?.title);
+  if (scores == null) return null;
 
   return MatchResultStatus.fromScores(
-    teamScore: currentScore,
-    opponentScore: opponentScore,
+    teamScore: scores.own,
+    opponentScore: scores.opponent,
   );
 }
-
-/// Which side the team played on, decided as the backend's `TeamSide` does:
-/// by the team's name when only one side contains it (so "Kopa IF (1)" still
-/// counts as "Kopa IF"), otherwise, as in a club derby, by the stored flag.
-bool _isOwnTeamHome(MatchDetails match, String? ownTeamName) {
-  final ownName = _compactTeamName(ownTeamName);
-  if (ownName.isNotEmpty) {
-    final home = _containsTeamName(match.homeTeam, ownName);
-    final away = _containsTeamName(match.awayTeam, ownName);
-    if (home && !away) return true;
-    if (away && !home) return false;
-  }
-  return match.isHomeTeam ?? true;
-}
-
-bool _containsTeamName(String? fixtureName, String ownName) {
-  final name = _compactTeamName(fixtureName);
-  return name.isNotEmpty && (name.contains(ownName) || ownName.contains(name));
-}
-
-String _compactTeamName(String? name) => (name ?? '')
-    .toLowerCase()
-    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '');

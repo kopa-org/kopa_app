@@ -193,6 +193,8 @@ class _MatchScoreSheetState extends State<MatchScoreSheet> {
       focusNode: next ? null : _awayFocus,
       readOnly: _saving,
       keyboardType: TextInputType.number,
+      // iOS's number pad has no Done key; a tap outside closes it.
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       textInputAction: next ? TextInputAction.next : TextInputAction.done,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       style: styles.h4.copyWith(decoration: TextDecoration.none),

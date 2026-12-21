@@ -22,7 +22,7 @@
       ]
     },
     {
-      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du? # tilmeldt",
+      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du?",
       "rect": [
         16.0,
         200.0,
@@ -37,6 +37,15 @@
         381.0,
         34.0,
         20.0
+      ]
+    },
+    {
+      "label": "# tilmeldt",
+      "rect": [
+        259.0,
+        435.0,
+        102.0,
+        27.0
       ]
     },
     {
@@ -58,7 +67,7 @@
       ]
     },
     {
-      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane # # tilmeldt",
+      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane #",
       "rect": [
         377.0,
         200.0,
@@ -67,12 +76,21 @@
       ]
     },
     {
+      "label": "Indtast kampens resultat Kopa FC – Vanløse IF · <day> ##. <month>",
+      "rect": [
+        16.0,
+        585.0,
+        361.0,
+        72.0
+      ]
+    },
+    {
       "label": "Sejr Kopa FC # - # Frederiksberg BK Kampens spiller Ikke valgt endnu Kamphistorik Ingen hændelser registreret",
       "rect": [
         16.0,
-        615.0,
+        703.0,
         361.0,
-        237.0
+        149.0
       ]
     },
     {

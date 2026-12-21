@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'dart:convert';
 
 import 'package:kopa/l10n/current_l10n.dart';
@@ -130,23 +131,24 @@ class DbuCalendarImportFlow {
       return _CalendarImportMode.startNewSeason;
     }
 
-    final startNewSeason = await showDialog<bool>(
+    final startNewSeason = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(AppLocalizations.of(context)!.uiStartNewSeason),
         content: Text(
           AppLocalizations.of(context)!.uiNewSeasonBody,
         ),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(null),
             child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
           ),
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(AppLocalizations.of(context)!.uiUpdateCurrent),
           ),
-          FilledButton(
+          AppDialogAction(
+            isPrimary: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(AppLocalizations.of(context)!.uiStartNewSeason2),
           ),
@@ -205,19 +207,20 @@ class DbuCalendarImportFlow {
         ? AppLocalizations.of(context)!.uiMatchSingular
         : AppLocalizations.of(context)!.uiMatchPlural;
 
-    return showDialog<bool>(
+    return showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(AppLocalizations.of(context)!.uiMissingResults),
         content: Text(
           AppLocalizations.of(context)!.uiMissingResultsBody(count, matchLabel),
         ),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(AppLocalizations.of(context)!.uiGoBack),
           ),
-          FilledButton(
+          AppDialogAction(
+            isPrimary: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(AppLocalizations.of(context)!.uiStartAnyway),
           ),
@@ -300,41 +303,23 @@ class DbuCalendarImportFlow {
   static Future<DbuPublicClubTeam?> _choosePublicCandidate(
       BuildContext context, List<DbuPublicClubTeam> candidates,
       {required String teamLabel}) {
-    return showDialog<DbuPublicClubTeam>(
+    final l10n = AppLocalizations.of(context)!;
+    return showAppChoiceDialog<DbuPublicClubTeam>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: candidates.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final candidate = candidates[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(teamLabel),
-                subtitle: Text(
-                  [
-                    if (candidate.leaderNames.isNotEmpty)
-                      AppLocalizations.of(context)!
-                          .uiTeamLeaderNames(candidate.leaderNames.join(', ')),
-                    _seasonRowLabel(candidate),
-                  ].join('\n'),
-                ),
-                onTap: () => Navigator.of(dialogContext).pop(candidate),
-              );
-            },
+      title: l10n.uiChooseDbuTeam,
+      cancelLabel: l10n.fineBoxDeleteCancel,
+      choices: [
+        for (final candidate in candidates)
+          AppDialogChoice(
+            value: candidate,
+            title: teamLabel,
+            subtitle: [
+              if (candidate.leaderNames.isNotEmpty)
+                l10n.uiTeamLeaderNames(candidate.leaderNames.join(', ')),
+              _seasonRowLabel(candidate),
+            ].join('\n'),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
-          ),
-        ],
-      ),
+      ],
     );
   }
 

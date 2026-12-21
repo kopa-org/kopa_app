@@ -4,20 +4,20 @@
   "device": "iphone_15",
   "tappables": [
     {
-      "label": "Bøder Bøder",
+      "label": "Bøder",
       "rect": [
         16.0,
         136.0,
-        95.0,
+        180.5,
         44.0
       ]
     },
     {
       "label": "Overblik",
       "rect": [
-        329.0,
+        196.5,
         136.0,
-        48.0,
+        180.5,
         44.0
       ]
     },

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/component/match/attendance_response_dropdown.dart';
@@ -141,7 +142,7 @@ class MatchRsvpCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: isSaving
-            ? const CupertinoActivityIndicator()
+            ? const AppSpinner()
             : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (accept) ...[
                   SvgPicture.asset('assets/icons/match/rsvp_accept.svg',

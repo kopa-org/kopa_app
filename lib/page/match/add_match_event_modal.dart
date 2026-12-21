@@ -1,6 +1,8 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/button/button.dart';
 import 'package:kopa/model/create_match_event_command.dart';
@@ -442,10 +444,8 @@ class _AddMatchEventScreenState extends State<_AddMatchEventScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context)!.matchEventSaveFailed)),
-      );
+      AppMessenger.of(context)
+          .show(AppLocalizations.of(context)!.matchEventSaveFailed);
     }
   }
 
@@ -976,8 +976,7 @@ class _AddMatchEventScreenState extends State<_AddMatchEventScreen>
                             : appColors.primary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12)),
                     child: _isSaving
-                        ? CupertinoActivityIndicator(
-                            color: AppColors.of(context).white)
+                        ? AppSpinner(color: AppColors.of(context).white)
                         : Text(
                             AppLocalizations.of(context)!
                                 .matchEventSaveAndClose,

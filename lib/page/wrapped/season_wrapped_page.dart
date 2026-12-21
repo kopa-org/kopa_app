@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/platform.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -105,6 +106,7 @@ class _SeasonWrappedPageState extends State<SeasonWrappedPage> {
     if (_sharing) return;
     setState(() => _sharing = true);
     final text = AppLocalizations.of(context)!.wrappedShareText;
+    final shareOrigin = shareOriginOf(context);
     try {
       final boundary = _shareKey.currentContext?.findRenderObject()
           as RenderRepaintBoundary?;
@@ -123,6 +125,7 @@ class _SeasonWrappedPageState extends State<SeasonWrappedPage> {
                     name: 'kopa-season-wrapped.png',
                   ),
                 ],
+          sharePositionOrigin: shareOrigin,
         ),
       );
     } catch (_) {

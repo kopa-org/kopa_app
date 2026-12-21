@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
@@ -88,13 +90,13 @@ class _InFormPlayerView extends StatelessWidget {
               );
             }
             return Center(
-              child: CircularProgressIndicator(color: colors.grass),
+              child: AppSpinner.large(color: colors.grass),
             );
           }
 
           final matches = breakdown.matches;
 
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             color: colors.grass,
             onRefresh: context.read<InFormPlayerCubit>().load,
             child: CustomScrollView(
@@ -205,7 +207,7 @@ class _InFormPlayerView extends StatelessWidget {
     bool canEditMatchData,
   ) async {
     final cubit = context.read<InFormPlayerCubit>();
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     final changes = await showInFormMatchEditSheet(
@@ -216,9 +218,7 @@ class _InFormPlayerView extends StatelessWidget {
     if (changes == null || changes.isEmpty) return;
 
     final saved = await cubit.updateMatch(match.eventId, changes);
-    messenger.showSnackBar(
-      SnackBar(content: Text(saved ? l10n.inFormSaved : l10n.inFormSaveFailed)),
-    );
+    messenger.show(saved ? l10n.inFormSaved : l10n.inFormSaveFailed);
     if (saved) onScoresChanged?.call();
   }
 }

@@ -73,6 +73,7 @@ void main() {
       find.text('Først til mølle · Mødetid 45 min før'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(find.text('SÆSON & DBU'), 200);
     expect(find.text('SÆSON & DBU'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('HOLD'), 200);
     expect(find.text('HOLD'), findsOneWidget);
@@ -98,6 +99,127 @@ void main() {
     expect(find.text('Holdlogo'), findsNothing);
     expect(find.text('Tilmelding & kampdag'), findsNothing);
     expect(find.text('SÆSON & DBU'), findsNothing);
+  });
+
+  testWidgets('a leader chooses whether they also play matches',
+      (tester) async {
+    final authCubit = AuthCubit(
+      authRepository: _FakeAuthRepository(_user(isTeamOwner: true)),
+    )..updateUser(_user(isTeamOwner: true));
+    final onboardingCubit = OnboardingCubit(OnboardingRepository());
+    addTearDown(authCubit.close);
+    addTearDown(onboardingCubit.close);
+    final saved = <bool>[];
+
+    await tester.pumpWidget(
+      _testApp(
+        authCubit: authCubit,
+        onboardingCubit: onboardingCubit,
+        updatePlaysMatches: ({
+          required int teamId,
+          required int userId,
+          required bool playsMatches,
+        }) async {
+          expect((teamId, userId), (7, 1));
+          saved.add(playsMatches);
+          return _user(isTeamOwner: true, playsMatches: playsMatches);
+        },
+      ),
+    );
+    await tester.pump();
+
+    final row = find.byKey(const ValueKey('profile-settings-plays-matches'));
+    await tester.scrollUntilVisible(row, 200);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    Switch toggle() => tester.widget<Switch>(
+          find.descendant(of: row, matching: find.byType(Switch)),
+        );
+    expect(find.text('Jeg spiller kampe'), findsOneWidget);
+    expect(toggle().value, isTrue);
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(saved, [false]);
+    expect(toggle().value, isFalse);
+    expect(authCubit.state.user?.playsMatches, isFalse);
+  });
+
+  testWidgets('players are not offered to stop playing', (tester) async {
+    final authCubit = AuthCubit(
+      authRepository: _FakeAuthRepository(_user(isTeamOwner: false)),
+    )..updateUser(_user(isTeamOwner: false));
+    final onboardingCubit = OnboardingCubit(OnboardingRepository());
+    addTearDown(authCubit.close);
+    addTearDown(onboardingCubit.close);
+
+    await tester.pumpWidget(
+      _testApp(authCubit: authCubit, onboardingCubit: onboardingCubit),
+    );
+    await tester.pump();
+
+    expect(find.text('Jeg spiller kampe'), findsNothing);
+    expect(find.text('FUNKTIONER'), findsNothing);
+  });
+
+  testWidgets('a leader switches off a feature the team has access to',
+      (tester) async {
+    // Kopa has given the team the fine box, but not statistics.
+    UserDetails leader({List<String> disabled = const []}) => _user(
+          isTeamOwner: true,
+          availableFeatures: const ['fine_box'],
+          disabledFeatures: disabled,
+        );
+    final repository = _FakeAuthRepository(leader());
+    final authCubit = AuthCubit(authRepository: repository)
+      ..updateUser(leader());
+    final onboardingCubit = OnboardingCubit(OnboardingRepository());
+    addTearDown(authCubit.close);
+    addTearDown(onboardingCubit.close);
+    final saved = <List<String>>[];
+
+    await tester.pumpWidget(
+      _testApp(
+        authCubit: authCubit,
+        onboardingCubit: onboardingCubit,
+        updateTeamFeatures: ({
+          required int teamId,
+          required List<String> disabledFeatures,
+        }) async {
+          saved.add(disabledFeatures);
+          repository.user = leader(disabled: disabledFeatures);
+          return repository.user.teamDetails!;
+        },
+      ),
+    );
+    await tester.pump();
+
+    final row = find.byKey(const ValueKey('profile-settings-feature-fine_box'));
+    await tester.scrollUntilVisible(row, 200);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    Switch toggle() => tester.widget<Switch>(
+          find.descendant(of: row, matching: find.byType(Switch)),
+        );
+    expect(find.text('FUNKTIONER'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('profile-settings-feature-statistics')),
+      findsNothing,
+    );
+    expect(toggle().value, isTrue);
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(saved, [
+      ['fine_box']
+    ]);
+    expect(toggle().value, isFalse);
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(saved.last, isEmpty);
+    expect(toggle().value, isTrue);
   });
 
   testWidgets('team admins change the signup method without a save button',
@@ -344,6 +466,8 @@ Widget _testApp({
   void Function(String? mode, int? offset)? onSave,
   Future<UserDetails> Function(String position)? updatePosition,
   void Function(int? maxSignups)? onSaveLimit,
+  UpdatePlaysMatches? updatePlaysMatches,
+  UpdateTeamFeatures? updateTeamFeatures,
 }) {
   return MultiBlocProvider(
     providers: [
@@ -365,6 +489,8 @@ Widget _testApp({
       ],
       home: ProfileSettingsPage(
         updatePosition: updatePosition,
+        updatePlaysMatches: updatePlaysMatches,
+        updateTeamFeatures: updateTeamFeatures,
         createSettingsCubit: (context) {
           final user = authCubit.state.user;
           return TeamSettingsCubit(
@@ -395,6 +521,9 @@ UserDetails _user({
   TeamLogoDesign logoDesign = TeamLogoDesign.defaultDesign,
   String? position,
   int? maxSignups,
+  bool playsMatches = true,
+  List<String> availableFeatures = const [],
+  List<String> disabledFeatures = const [],
 }) {
   final now = DateTime(2026, 8, 20);
   return UserDetails(
@@ -405,6 +534,7 @@ UserDetails _user({
     isAdmin: isAdmin,
     roleId: isTeamOwner ? 1 : 2,
     position: position,
+    playsMatches: playsMatches,
     createdAt: now,
     updatedAt: now,
     teamDetails: TeamDetails(
@@ -413,6 +543,8 @@ UserDetails _user({
       logoDesign: logoDesign,
       defaultMeetingOffsetMinutes: 45,
       maxSignups: maxSignups,
+      availableFeatures: availableFeatures,
+      disabledFeatures: disabledFeatures,
       createdAt: now,
       updatedAt: now,
     ),
@@ -420,7 +552,8 @@ UserDetails _user({
 }
 
 class _FakeAuthRepository implements AuthRepository {
-  final UserDetails user;
+  /// What the server would return for the signed-in user.
+  UserDetails user;
 
   _FakeAuthRepository(this.user);
 

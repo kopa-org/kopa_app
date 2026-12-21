@@ -22,7 +22,7 @@
       ]
     },
     {
-      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du? # tilmeldt",
+      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du?",
       "rect": [
         16.0,
         161.0,
@@ -37,6 +37,15 @@
         342.0,
         34.0,
         20.0
+      ]
+    },
+    {
+      "label": "# tilmeldt",
+      "rect": [
+        241.0,
+        396.0,
+        102.0,
+        27.0
       ]
     },
     {
@@ -58,7 +67,7 @@
       ]
     },
     {
-      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane # # tilmeldt",
+      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane #",
       "rect": [
         359.0,
         161.0,

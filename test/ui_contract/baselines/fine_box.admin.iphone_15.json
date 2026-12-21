@@ -40,37 +40,10 @@
       ]
     },
     {
-      "label": "Giv bøde Til en eller flere",
-      "rect": [
-        16.0,
-        481.0,
-        189.0,
-        72.0
-      ]
-    },
-    {
-      "label": "Indbetal",
-      "rect": [
-        213.0,
-        481.0,
-        78.0,
-        72.0
-      ]
-    },
-    {
-      "label": "Hæv",
-      "rect": [
-        299.0,
-        481.0,
-        78.0,
-        72.0
-      ]
-    },
-    {
       "label": "MobilePay Box mangler Indsæt betalingslinket fra Del i din MobilePay Box. Det korte Box-nummer kan ikke åbne et betalingslink. Tilføj Box-link",
       "rect": [
         16.0,
-        565.0,
+        481.0,
         361.0,
         162.0
       ]
@@ -79,18 +52,27 @@
       "label": "Se alle",
       "rect": [
         307.0,
-        751.0,
+        667.0,
         70.0,
         48.0
+      ]
+    },
+    {
+      "label": "MT Mads ## kr #",
+      "rect": [
+        28.0,
+        817.0,
+        107.0,
+        35.0
       ]
     },
     {
       "label": "AA Ahmed ### kr #",
       "rect": [
         143.0,
-        831.0,
+        747.0,
         107.0,
-        21.0
+        105.0
       ]
     },
     {
@@ -98,7 +80,16 @@
       "rect": [
         20.0,
         768.0,
-        353.0,
+        281.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Ny registrering",
+      "rect": [
+        309.0,
+        768.0,
+        64.0,
         64.0
       ]
     }

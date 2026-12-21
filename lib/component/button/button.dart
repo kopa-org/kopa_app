@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
@@ -75,8 +76,7 @@ class Button extends StatelessWidget {
               SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: foreground),
+                child: AppSpinner(radius: 9, color: foreground),
               ),
               const SizedBox(width: 8),
             ] else if (icon != null) ...[

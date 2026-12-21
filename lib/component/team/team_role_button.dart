@@ -1,5 +1,9 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_action_sheet.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/team_members_cubit.dart';
@@ -22,42 +26,46 @@ class TeamRoleButton extends StatelessWidget {
     // may still step down to player.
     final canManageTeam = auth.state.user?.canManageTeam == true;
     final canRemove = canManageTeam && auth.state.user?.id != player.id;
-    final choice = await showCupertinoModalPopup<_RoleChoice>(
+    final choice = await showAppActionSheet<_RoleChoice>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: Text(player.name),
-        message: Text(l10n.teamRoleEdit),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(context, _RoleChoice.leader),
-            child: Text(l10n.onboardingTeamLeader),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(context, _RoleChoice.player),
-            child: Text(l10n.onboardingPlayer),
-          ),
-          if (canManageTeam)
-            CupertinoActionSheetAction(
-              key: const ValueKey('team-role-fine-admin'),
-              isDestructiveAction: player.isFineAdmin,
-              onPressed: () => Navigator.pop(context, _RoleChoice.fineAdmin),
-              child: Text(player.isFineAdmin
-                  ? l10n.teamRoleRemoveFineAdmin
-                  : l10n.teamRoleMakeFineAdmin),
-            ),
-          if (canRemove)
-            CupertinoActionSheetAction(
-              key: const ValueKey('team-remove-member'),
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(context, _RoleChoice.remove),
-              child: Text(l10n.teamRemoveMember),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.onboardingCancel),
+      title: player.name,
+      message: l10n.teamRoleEdit,
+      cancelLabel: l10n.onboardingCancel,
+      actions: [
+        AppSheetAction(
+          value: _RoleChoice.leader,
+          label: l10n.onboardingTeamLeader,
         ),
-      ),
+        AppSheetAction(
+          value: _RoleChoice.player,
+          label: l10n.onboardingPlayer,
+        ),
+        if (canManageTeam)
+          AppSheetAction(
+            key: const ValueKey('team-role-fine-admin'),
+            value: _RoleChoice.fineAdmin,
+            isDestructive: player.isFineAdmin,
+            label: player.isFineAdmin
+                ? l10n.teamRoleRemoveFineAdmin
+                : l10n.teamRoleMakeFineAdmin,
+          ),
+        // Only a leader (a coach, say) can be on the team without playing.
+        if (canManageTeam && player.isTeamOwner)
+          AppSheetAction(
+            key: const ValueKey('team-role-plays-matches'),
+            value: _RoleChoice.playsMatches,
+            label: player.playsMatches
+                ? l10n.teamRoleStopPlaying
+                : l10n.teamRoleStartPlaying,
+          ),
+        if (canRemove)
+          AppSheetAction(
+            key: const ValueKey('team-remove-member'),
+            value: _RoleChoice.remove,
+            isDestructive: true,
+            label: l10n.teamRemoveMember,
+          ),
+      ],
     );
     if (choice == null || !context.mounted) return;
     if (choice == _RoleChoice.remove) {
@@ -68,6 +76,15 @@ class TeamRoleButton extends StatelessWidget {
       switch (choice) {
         case _RoleChoice.remove:
           return;
+        case _RoleChoice.playsMatches:
+          final updated = await members.changePlaysMatches(
+              teamId: teamId,
+              userId: player.id,
+              playsMatches: !player.playsMatches);
+          // Their own home and match pages follow the choice right away.
+          if (updated != null && updated.id == auth.state.user?.id) {
+            auth.updateUser(updated);
+          }
         case _RoleChoice.fineAdmin:
           await members.changeFineAdmin(
               teamId: teamId,
@@ -81,12 +98,12 @@ class TeamRoleButton extends StatelessWidget {
       }
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(error is LastTeamLeaderException
+      AppMessenger.of(context).show(
+        error is LastTeamLeaderException
             ? l10n.teamRoleLastLeader
-            : l10n.teamRoleSaveFailed),
-        backgroundColor: AppColors.of(context).error,
-      ));
+            : l10n.teamRoleSaveFailed,
+        tone: AppMessageTone.error,
+      );
     }
   }
 
@@ -97,17 +114,17 @@ class TeamRoleButton extends StatelessWidget {
     UserDetails player,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(l10n.teamRemoveMember),
         content: Text(l10n.teamRemoveMemberConfirm(player.name)),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(l10n.onboardingCancel),
           ),
-          CupertinoDialogAction(
+          AppDialogAction(
             key: const ValueKey('team-remove-member-confirm'),
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -119,17 +136,13 @@ class TeamRoleButton extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
 
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final errorColor = AppColors.of(context).error;
+    final messenger = AppMessenger.of(context);
     try {
       await members.removeMember(teamId: teamId, userId: player.id);
       // The profile belongs to someone who is no longer on the team.
       navigator.maybePop();
     } catch (_) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.teamRemoveMemberFailed),
-        backgroundColor: errorColor,
-      ));
+      messenger.show(l10n.teamRemoveMemberFailed, tone: AppMessageTone.error);
     }
   }
 
@@ -147,7 +160,7 @@ class TeamRoleButton extends StatelessWidget {
       return const SizedBox.shrink();
     }
     if (state.savingUserId == player.id) {
-      return const CupertinoActivityIndicator();
+      return const AppSpinner();
     }
     return IconButton(
       tooltip: AppLocalizations.of(context)!.teamRoleEdit,
@@ -158,4 +171,4 @@ class TeamRoleButton extends StatelessWidget {
   }
 }
 
-enum _RoleChoice { leader, player, fineAdmin, remove }
+enum _RoleChoice { leader, player, fineAdmin, playsMatches, remove }

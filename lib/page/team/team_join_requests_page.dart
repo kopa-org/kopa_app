@@ -2,6 +2,7 @@ import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
@@ -101,7 +102,7 @@ class _TeamJoinRequestsPageState extends State<TeamJoinRequestsPage> {
       showBackButton: true,
       backgroundColor: colors.background,
       body: SafeArea(
-        child: RefreshIndicator(
+        child: RefreshIndicator.adaptive(
           onRefresh: _refresh,
           child: FutureBuilder<List<_TeamJoinRequest>>(
             future: _requestsFuture,
@@ -136,7 +137,7 @@ class _TeamJoinRequestsPageState extends State<TeamJoinRequestsPage> {
                   if (snapshot.connectionState == ConnectionState.waiting)
                     const Padding(
                       padding: EdgeInsets.only(top: Spacing.xl),
-                      child: Center(child: CupertinoActivityIndicator()),
+                      child: Center(child: AppSpinner()),
                     )
                   else if (snapshot.hasError)
                     _EmptyJoinRequests(
@@ -251,7 +252,7 @@ class _JoinRequestRow extends StatelessWidget {
             const SizedBox(
               width: 32,
               height: 32,
-              child: CupertinoActivityIndicator(),
+              child: AppSpinner(),
             )
           else
             Row(

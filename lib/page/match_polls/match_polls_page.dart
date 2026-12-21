@@ -1,6 +1,8 @@
+import 'package:kopa/component/adaptive/platform.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/state/user_votes_state.dart';
@@ -51,7 +53,7 @@ class _MatchPollsListView extends StatelessWidget {
                   .popUntil((route) => route.settings.name == '/');
             },
             child: Icon(
-              CupertinoIcons.chevron_left,
+              appBackIcon(context),
               semanticLabel: AppLocalizations.of(context)!.uiBack,
             ),
           ),
@@ -71,7 +73,7 @@ class _MatchPollsListView extends StatelessWidget {
           child: BlocBuilder<MatchPollsCubit, MatchPollsState>(
             builder: (context, state) {
               if (state.isLoading) {
-                return const Center(child: CupertinoActivityIndicator());
+                return const Center(child: AppSpinner());
               }
 
               if (state.status == MatchPollsStatus.failure) {

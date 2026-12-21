@@ -118,6 +118,8 @@ class _WithdrawModalState extends State<WithdrawModal> {
               enabled: !_isSaving,
               autofocus: true,
               keyboardType: TextInputType.number,
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               placeholder: l10n.fineBoxWithdrawAmountHint,
               suffix: Padding(

@@ -1,6 +1,7 @@
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:kopa/component/button/mobile_pay_button.dart';
 import 'package:kopa/component/custom_checkbox.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
@@ -259,13 +260,13 @@ class _DepositPersonalModalState extends State<DepositPersonalModal> {
   Future<String?> depositAmountToFineBox() async {
     if (selectedAmountToDeposit == 0) {
       // Show CupertinoDialog if user depositedAmount is empty or zero
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content: Text(AppLocalizations.of(context)!.uiPleaseChooseAFineToPay),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },

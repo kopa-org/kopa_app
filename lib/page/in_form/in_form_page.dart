@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -81,7 +82,7 @@ class _InFormViewState extends State<_InFormView> {
                 orElse: () => null,
               );
 
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             color: colors.grass,
             onRefresh: () => context.read<InFormCubit>().load(widget.teamId!),
             child: CustomScrollView(
@@ -779,7 +780,7 @@ class _LoadingPanel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Spacing.xl),
         child: Center(
-          child: CircularProgressIndicator(color: colors.grass),
+          child: AppSpinner.large(color: colors.grass),
         ),
       ),
     );

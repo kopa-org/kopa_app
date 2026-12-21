@@ -25,6 +25,10 @@ class TeamMembersCubit extends Cubit<TeamMembersState> {
       {required int teamId,
       required int userId,
       required bool isFineAdmin}) _updateFineAdmin;
+  final Future<UserDetails> Function(
+      {required int teamId,
+      required int userId,
+      required bool playsMatches}) _updatePlaysMatches;
   final Future<void> Function({required int teamId, required int userId})
       _removeMember;
 
@@ -40,11 +44,18 @@ class TeamMembersCubit extends Cubit<TeamMembersState> {
               required int userId,
               required bool isFineAdmin})?
           updateFineAdmin,
+      Future<UserDetails> Function(
+              {required int teamId,
+              required int userId,
+              required bool playsMatches})?
+          updatePlaysMatches,
       Future<void> Function({required int teamId, required int userId})?
           removeMember})
       : _loadMembers = loadMembers ?? UsersRepository.getSquad,
         _updateRole = updateRole ?? UsersRepository.updateTeamRole,
         _updateFineAdmin = updateFineAdmin ?? UsersRepository.updateFineAdmin,
+        _updatePlaysMatches =
+            updatePlaysMatches ?? UsersRepository.updatePlaysMatches,
         _removeMember = removeMember ?? UsersRepository.removeTeamMember,
         super(const TeamMembersState());
 
@@ -77,6 +88,16 @@ class TeamMembersCubit extends Cubit<TeamMembersState> {
           userId,
           () => _updateFineAdmin(
               teamId: teamId, userId: userId, isFineAdmin: isFineAdmin));
+
+  /// Sets whether a team leader also plays matches.
+  Future<UserDetails?> changePlaysMatches(
+          {required int teamId,
+          required int userId,
+          required bool playsMatches}) =>
+      _saveMember(
+          userId,
+          () => _updatePlaysMatches(
+              teamId: teamId, userId: userId, playsMatches: playsMatches));
 
   /// Removes the player from the team and the roster. Throws on failure.
   Future<void> removeMember({required int teamId, required int userId}) async {

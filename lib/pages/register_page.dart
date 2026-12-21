@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -66,12 +68,10 @@ class _RegisterPageState extends State<RegisterPage> {
           listener: (context, state) async {
             if (ModalRoute.of(context)?.isCurrent != true) return;
             if (state.status == AuthStatus.failure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.errorMessage ??
-                      AppLocalizations.of(context)!.uiRegistrationFailed),
-                  backgroundColor: appColors.error,
-                ),
+              AppMessenger.of(context).show(
+                state.errorMessage ??
+                    AppLocalizations.of(context)!.uiRegistrationFailed,
+                tone: AppMessageTone.error,
               );
             } else if (state.status == AuthStatus.authenticated) {
               context.push(AppRouter.onboarding);
@@ -90,13 +90,9 @@ class _RegisterPageState extends State<RegisterPage> {
                 _nameController.text = state.name!;
               }
             } else if (state.status == OnboardingStatus.success) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                      AppLocalizations.of(context)!.uiYouHaveJoinedTheTeam),
-                  backgroundColor: AppColors.of(context).success,
-                ),
-              );
+              AppMessenger.of(context).show(
+                  AppLocalizations.of(context)!.uiYouHaveJoinedTheTeam,
+                  tone: AppMessageTone.success);
               final authCubit = context.read<AuthCubit>();
               final onboardingCubit = context.read<OnboardingCubit>();
               await authCubit.init();
@@ -104,12 +100,10 @@ class _RegisterPageState extends State<RegisterPage> {
               onboardingCubit.clearOnboarding();
               if (context.mounted) context.go(AppRouter.home);
             } else if (state.status == OnboardingStatus.failure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.errorMessage ??
-                      AppLocalizations.of(context)!.uiCouldNotJoinTheTeam),
-                  backgroundColor: appColors.error,
-                ),
+              AppMessenger.of(context).show(
+                state.errorMessage ??
+                    AppLocalizations.of(context)!.uiCouldNotJoinTheTeam,
+                tone: AppMessageTone.error,
               );
             }
           },
@@ -136,121 +130,137 @@ class _RegisterPageState extends State<RegisterPage> {
               child: SingleChildScrollView(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/logos/Logo.svg',
-                        height: 80,
-                      ),
-                      const SizedBox(height: 48),
-                      BlocBuilder<OnboardingCubit, OnboardingState>(
-                        builder: (context, onboardingState) {
-                          if (onboardingState.teamTitle != null) {
-                            return Column(
-                              children: [
-                                Text(
-                                  AppLocalizations.of(context)!.uiBecomePartOf,
-                                  style: appTextStyles.body,
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  onboardingState.teamTitle!,
-                                  style: appTextStyles.sectionHeader
-                                      .copyWith(color: appColors.primary),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 24),
-                              ],
-                            );
-                          }
-                          return Text(
-                            AppLocalizations.of(context)!.uiCreateUser,
-                            style: appTextStyles.sectionHeader,
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        controller: _nameController,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)!.uiName,
-                          border: const OutlineInputBorder(),
-                          prefixIcon:
-                              Icon(Icons.person, color: appColors.grass),
-                        ),
-                        keyboardType: TextInputType.name,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context)!
-                                .uiPleaseEnterYourName;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _emailController,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          border: const OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.email, color: appColors.grass),
-                        ),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return AppLocalizations.of(context)!
-                                .uiPleaseEnterYourEmail;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context)!.uiPassword,
-                          border: const OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.lock, color: appColors.grass),
-                        ),
-                        obscureText: true,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return AppLocalizations.of(context)!
-                                .uiPleaseEnterYourPassword;
-                          }
-                          if (value.length < 6) {
-                            return AppLocalizations.of(context)!
-                                .uiPasswordMustBeAtLeast6;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton(
-                        onPressed: state.status == AuthStatus.loading
-                            ? null
-                            : _onRegisterPressed,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: appColors.primary,
-                          foregroundColor: AppColors.of(context).white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                child: AutofillGroup(
+                  child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/logos/Logo.svg',
+                            height: 80,
                           ),
-                          textStyle: appTextStyles.button,
-                        ),
-                        child: state.status == AuthStatus.loading
-                            ? CircularProgressIndicator(
-                                color: AppColors.of(context).white)
-                            : Text(
-                                AppLocalizations.of(context)!.uiCreateAccount2),
-                      ),
-                    ],
-                  ),
+                          const SizedBox(height: 48),
+                          BlocBuilder<OnboardingCubit, OnboardingState>(
+                            builder: (context, onboardingState) {
+                              if (onboardingState.teamTitle != null) {
+                                return Column(
+                                  children: [
+                                    Text(
+                                      AppLocalizations.of(context)!
+                                          .uiBecomePartOf,
+                                      style: appTextStyles.body,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      onboardingState.teamTitle!,
+                                      style: appTextStyles.sectionHeader
+                                          .copyWith(color: appColors.primary),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 24),
+                                  ],
+                                );
+                              }
+                              return Text(
+                                AppLocalizations.of(context)!.uiCreateUser,
+                                style: appTextStyles.sectionHeader,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          TextFormField(
+                            controller: _nameController,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)!.uiName,
+                              border: const OutlineInputBorder(),
+                              prefixIcon:
+                                  Icon(Icons.person, color: appColors.grass),
+                            ),
+                            keyboardType: TextInputType.name,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return AppLocalizations.of(context)!
+                                    .uiPleaseEnterYourName;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _emailController,
+                            decoration: InputDecoration(
+                              labelText: 'Email',
+                              border: const OutlineInputBorder(),
+                              prefixIcon:
+                                  Icon(Icons.email, color: appColors.grass),
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                            autocorrect: false,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [
+                              AutofillHints.username,
+                              AutofillHints.email,
+                            ],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return AppLocalizations.of(context)!
+                                    .uiPleaseEnterYourEmail;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _passwordController,
+                            decoration: InputDecoration(
+                              labelText:
+                                  AppLocalizations.of(context)!.uiPassword,
+                              border: const OutlineInputBorder(),
+                              prefixIcon:
+                                  Icon(Icons.lock, color: appColors.grass),
+                            ),
+                            obscureText: true,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onFieldSubmitted: (_) => _onRegisterPressed(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return AppLocalizations.of(context)!
+                                    .uiPleaseEnterYourPassword;
+                              }
+                              if (value.length < 6) {
+                                return AppLocalizations.of(context)!
+                                    .uiPasswordMustBeAtLeast6;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          ElevatedButton(
+                            onPressed: state.status == AuthStatus.loading
+                                ? null
+                                : _onRegisterPressed,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: appColors.primary,
+                              foregroundColor: AppColors.of(context).white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              textStyle: appTextStyles.button,
+                            ),
+                            child: state.status == AuthStatus.loading
+                                ? AppSpinner(color: AppColors.of(context).white)
+                                : Text(AppLocalizations.of(context)!
+                                    .uiCreateAccount2),
+                          ),
+                        ],
+                      )),
                 ),
               ),
             ),

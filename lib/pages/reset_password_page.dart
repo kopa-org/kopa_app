@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -44,14 +46,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     } catch (_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      final appColors =
-          Theme.of(context).extension<AppColors>() ?? AppColors.light;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.resetPasswordFailed),
-          backgroundColor: appColors.error,
-        ),
-      );
+      AppMessenger.of(context)
+          .show(l10n.resetPasswordFailed, tone: AppMessageTone.error);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -131,8 +127,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     textStyle: appTextStyles.button,
                   ),
                   child: _isLoading
-                      ? CircularProgressIndicator(
-                          color: AppColors.of(context).white)
+                      ? AppSpinner(color: AppColors.of(context).white)
                       : Text(l10n.resetPasswordSave),
                 ),
               ],

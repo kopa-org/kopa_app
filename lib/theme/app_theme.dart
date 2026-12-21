@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/theme/app_colors.dart';
@@ -46,6 +47,10 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // iOS has no ink ripple; a press just dims the control.
+      splashFactory: defaultTargetPlatform == TargetPlatform.iOS
+          ? NoSplash.splashFactory
+          : null,
       colorScheme: ColorScheme.fromSeed(
         seedColor: colors.grass,
         brightness: Brightness.light,
@@ -115,7 +120,6 @@ class AppTheme {
         surfaceTintColor: AppColors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
         titleTextStyle: styles.sectionHeader,
       ),
       cardTheme: CardThemeData(

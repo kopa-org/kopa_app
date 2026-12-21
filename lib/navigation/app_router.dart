@@ -1,8 +1,9 @@
+import 'package:kopa/component/button/nav_bar_add_button.dart';
+import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:kopa/component/dialog/exit_app_confirmation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
@@ -26,6 +27,7 @@ import 'package:kopa/pages/forgot_password_page.dart';
 import 'package:kopa/pages/register_page.dart';
 import 'package:kopa/pages/reset_password_page.dart';
 import 'package:kopa/model/password_reset_request.dart';
+import 'package:kopa/navigation/main_tab_back_scope.dart';
 import 'package:kopa/tab/home_tab.dart';
 import 'package:kopa/tab/profile_tab.dart';
 import 'package:kopa/utils/app_analytics.dart';
@@ -221,14 +223,17 @@ abstract final class AppRouter {
               );
             }
 
-            return Scaffold(
-              backgroundColor: AppColors.of(context).background,
-              extendBody: true,
-              body: navigationShell,
-              bottomNavigationBar: AppRouter.mainNavigationBar(
-                featureFlags: featureFlags,
-                selectedIndex: navigationShell.currentIndex,
-                onTabSelected: selectTab,
+            // The host lets a tab page put its "+" in the iOS tab bar.
+            return TabBarAddHost(
+              child: Scaffold(
+                backgroundColor: AppColors.of(context).background,
+                extendBody: true,
+                body: navigationShell,
+                bottomNavigationBar: AppRouter.mainNavigationBar(
+                  featureFlags: featureFlags,
+                  selectedIndex: navigationShell.currentIndex,
+                  onTabSelected: selectTab,
+                ),
               ),
             );
           },
@@ -242,9 +247,12 @@ abstract final class AppRouter {
                 routes: [
                   GoRoute(
                     path: visibleMainTabs[i].path,
-                    // A back gesture on a tab's root page asks before
-                    // closing the app.
-                    builder: (context, state) => ExitAppConfirmationScope(
+                    // Android back on a tab's root page: other tabs go to
+                    // Home first, Home closes the app.
+                    builder: (context, state) => MainTabBackScope(
+                      isHomeTab: visibleMainTabs[i] == _MainTab.home,
+                      onReturnHome: () => StatefulNavigationShell.of(context)
+                          .goBranch(visibleMainTabs.indexOf(_MainTab.home)),
                       child: visibleMainTabs[i].page,
                     ),
                   ),
@@ -369,6 +377,20 @@ abstract final class AppRouter {
   }
 }
 
+/// Runs the on-screen page's create actions: one runs straight away,
+/// several open an action sheet to pick from.
+void _runAddActions(BuildContext context) {
+  // Read at tap time, so a page that rebuilt since gets its newest actions.
+  final add = TabBarAddScope.controllerOf(context)?.current;
+  if (add == null || !add.isEnabled) return;
+
+  if (add.actions.length == 1) {
+    add.actions.single.onPressed?.call();
+  } else {
+    showAddActionSheet(context, label: add.label, actions: add.actions);
+  }
+}
+
 class _MainTabNavigationBar extends StatelessWidget {
   final List<_MainTab> tabs;
   final int selectedIndex;
@@ -386,14 +408,32 @@ class _MainTabNavigationBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     if (theme.platform == TargetPlatform.iOS) {
+      // The page on screen can put its create actions here, at the
+      // trailing end of the bar.
+      final add = TabBarAddScope.entryOf(context);
+
       return GlassTabBar.bottom(
         selectedIndex: selectedIndex,
         onTabSelected: onTabSelected,
+        extraButton: add == null
+            ? null
+            : GlassTabBarExtraButton(
+                icon: KeyedSubtree(
+                  key: add.buttonKey,
+                  child: const Icon(CupertinoIcons.add),
+                ),
+                label: add.label,
+                iconColor: AppColors.of(context).dirt,
+                onTap: () => _runAddActions(context),
+              ),
         selectedIconColor: AppColors.of(context).white,
         selectedLabelColor: AppColors.of(context).white,
         unselectedIconColor: theme.unselectedWidgetColor,
         unselectedLabelColor: theme.unselectedWidgetColor,
         indicatorColor: AppColors.of(context).dirt,
+        // Five tabs share the bar with the "+" on small phones; the smaller
+        // label keeps "Bødekasse" inside its tab.
+        labelFontSize: tabs.length >= 5 ? 10 : 11,
         interactionGlowColor:
             AppColors.of(context).dirt.withValues(alpha: 0.12),
         tabs: [

@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,9 +50,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           .requestPasswordResetCode(_emailController.text.trim());
       if (!mounted) return;
       setState(() => _codeSent = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.resetCodeSent)),
-      );
+      AppMessenger.of(context)
+          .show(AppLocalizations.of(context)!.resetCodeSent);
     } catch (_) {
       if (!mounted) return;
       _showMessage(AppLocalizations.of(context)!.resetRequestFailed);
@@ -85,14 +86,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   void _showMessage(String message) {
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: appColors.error,
-      ),
-    );
+    AppMessenger.of(context).show(message, tone: AppMessageTone.error);
   }
 
   @override
@@ -166,6 +160,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     ),
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.done,
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(6),
@@ -202,8 +198,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     textStyle: appTextStyles.button,
                   ),
                   child: _isLoading
-                      ? CircularProgressIndicator(
-                          color: AppColors.of(context).white)
+                      ? AppSpinner(color: AppColors.of(context).white)
                       : Text(_codeSent
                           ? l10n.forgotPasswordVerify
                           : l10n.forgotPasswordSendCode),

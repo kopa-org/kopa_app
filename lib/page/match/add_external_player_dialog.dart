@@ -1,8 +1,11 @@
+import 'package:kopa/component/adaptive/platform.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 
 Future<String?> showAddExternalPlayerDialog(BuildContext context) {
-  return showCupertinoDialog<String>(
+  return showAdaptiveDialog<String>(
     context: context,
     builder: (_) => const _AddExternalPlayerDialog(),
   );
@@ -29,29 +32,41 @@ class _AddExternalPlayerDialogState extends State<_AddExternalPlayerDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canAdd = _controller.text.trim().isNotEmpty;
+    final cupertino = usesCupertinoControls(context);
 
-    return CupertinoAlertDialog(
+    return AlertDialog.adaptive(
       title: Text(l10n.externalPlayerTitle),
-      content: Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: CupertinoTextField(
-          key: const ValueKey('external-player-name-field'),
-          controller: _controller,
-          autofocus: true,
-          placeholder: l10n.externalPlayerNameHint,
-          textCapitalization: TextCapitalization.words,
-          onChanged: (_) => setState(() {}),
-        ),
-      ),
+      content: cupertino
+          ? Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: CupertinoTextField(
+                key: const ValueKey('external-player-name-field'),
+                controller: _controller,
+                autofocus: true,
+                placeholder: l10n.externalPlayerNameHint,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+              ),
+            )
+          : TextField(
+              key: const ValueKey('external-player-name-field'),
+              controller: _controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: l10n.externalPlayerNameHint,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
       actions: [
-        CupertinoDialogAction(
+        AppDialogAction(
           key: const ValueKey('external-player-cancel'),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.externalPlayerCancel),
         ),
-        CupertinoDialogAction(
+        AppDialogAction(
           key: const ValueKey('external-player-add'),
-          isDefaultAction: true,
+          isPrimary: true,
           onPressed: canAdd
               ? () => Navigator.of(context).pop(_controller.text.trim())
               : null,

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
@@ -207,7 +208,7 @@ class SettingsRow extends StatelessWidget {
                 ],
                 if (loading) ...[
                   const SizedBox(width: Spacing.sm),
-                  const CupertinoActivityIndicator(),
+                  const AppSpinner(),
                 ] else if (showChevron) ...[
                   const SizedBox(width: Spacing.sm),
                   Icon(
@@ -278,7 +279,7 @@ class SettingsSaveStatusLine extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (busy)
-            const CupertinoActivityIndicator(radius: 7)
+            const AppSpinner(radius: 7)
           else if (icon != null)
             Icon(icon, size: 16, color: color),
           const SizedBox(width: Spacing.sm),

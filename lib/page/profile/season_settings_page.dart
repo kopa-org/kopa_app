@@ -1,6 +1,7 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -74,7 +75,7 @@ class _SeasonSettingsViewState extends State<_SeasonSettingsView> {
       title: l10n.settingsSectionSeason,
       showBackButton: true,
       backgroundColor: colors.background,
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         onRefresh: context.read<SeasonOverviewCubit>().load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -213,9 +214,7 @@ class _SeasonSettingsViewState extends State<_SeasonSettingsView> {
       if (!mounted) return;
       if (message != null) {
         _onMatchesChanged();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        AppMessenger.of(context).show(message);
       }
       setState(() => setLoading(false));
     } catch (error) {
@@ -291,13 +290,8 @@ class _SeasonSettingsViewState extends State<_SeasonSettingsView> {
       );
       setState(() => _isSyncingStandings = false);
       context.read<SeasonOverviewCubit>().load();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!
-                .uiStandingsAndPoolTeamsAreSynced(count),
-          ),
-        ),
+      AppMessenger.of(context).show(
+        AppLocalizations.of(context)!.uiStandingsAndPoolTeamsAreSynced(count),
       );
     } catch (error) {
       AppAnalytics.logEvent(
@@ -385,7 +379,7 @@ class _SeasonHero extends StatelessWidget {
               if (season == null && overview.loading)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
-                  child: CupertinoActivityIndicator(color: colors.white),
+                  child: AppSpinner(color: colors.white),
                 )
               else
                 Text(
@@ -552,7 +546,7 @@ class _NextSeasonCard extends StatelessWidget {
                 ),
               ),
               child: loading
-                  ? const CupertinoActivityIndicator()
+                  ? const AppSpinner()
                   : Text(
                       candidate != null
                           ? l10n.settingsSeasonNextReadyButton(
@@ -630,7 +624,7 @@ class _SeasonActionCard extends StatelessWidget {
                 child: loading
                     ? const Align(
                         alignment: Alignment.centerLeft,
-                        child: CupertinoActivityIndicator(),
+                        child: AppSpinner(),
                       )
                     : Text(
                         actionLabel,

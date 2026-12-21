@@ -1,6 +1,7 @@
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repository/users_repository.dart';
@@ -138,14 +139,14 @@ class _AddUserToTeamPageState extends State<AddUserToTeamPage> {
 
     if (playerName.isEmpty || playerEmail.isEmpty) {
       // Show CupertinoDialog if player name or email is empty
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content:
               Text(AppLocalizations.of(context)!.uiPleaseEnterNameAndEmail),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },
@@ -160,14 +161,14 @@ class _AddUserToTeamPageState extends State<AddUserToTeamPage> {
 
     if (doesPlayerAlreadyExistByNameOrEmail) {
       // Show CupertinoDialog if player already exists
-      showCupertinoDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (context) => CupertinoAlertDialog(
+        builder: (context) => AlertDialog.adaptive(
           title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
           content:
               Text(AppLocalizations.of(context)!.uiThePlayerIsAlreadyInThe),
-          actions: <CupertinoDialogAction>[
-            CupertinoDialogAction(
+          actions: <Widget>[
+            AppDialogAction(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },

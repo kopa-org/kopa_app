@@ -7,7 +7,9 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
 
-class MatchPollDetailsCard extends StatelessWidget {
+/// Man of the match for one match. Shows the winner; tapping the card opens
+/// the rest of the votes.
+class MatchPollDetailsCard extends StatefulWidget {
   final MatchPollDetails poll;
   final VoidCallback? onEdit;
 
@@ -18,7 +20,15 @@ class MatchPollDetailsCard extends StatelessWidget {
   });
 
   @override
+  State<MatchPollDetailsCard> createState() => _MatchPollDetailsCardState();
+}
+
+class _MatchPollDetailsCardState extends State<MatchPollDetailsCard> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final poll = widget.poll;
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
     final styles =
@@ -28,6 +38,10 @@ class MatchPollDetailsCard extends StatelessWidget {
     final winners = poll.winningVotes;
     final votes = [...poll.matchPollUserVotesDetails]
       ..sort((a, b) => b.numberOfVotes.compareTo(a.numberOfVotes));
+    final others = votes.where((vote) => !winners.contains(vote)).toList();
+    final canExpand = others.isNotEmpty;
+    final shownVotes = _expanded ? votes : winners;
+    final radius = BorderRadius.circular(Spacing.borderRadiusSmall);
 
     return KopaCard(
       padding: const EdgeInsets.all(Spacing.md),
@@ -42,8 +56,7 @@ class MatchPollDetailsCard extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: colors.lightGrass.withValues(alpha: 0.38),
-                  borderRadius:
-                      BorderRadius.circular(Spacing.borderRadiusSmall),
+                  borderRadius: radius,
                 ),
                 child: Icon(
                   CupertinoIcons.star_fill,
@@ -73,9 +86,9 @@ class MatchPollDetailsCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onEdit != null)
+              if (widget.onEdit != null)
                 IconButton(
-                  onPressed: onEdit,
+                  onPressed: widget.onEdit,
                   tooltip: l10n.matchPollEdit,
                   icon: const Icon(CupertinoIcons.pencil),
                   color: colors.primary,
@@ -96,22 +109,71 @@ class MatchPollDetailsCard extends StatelessWidget {
                 isWinner: true,
               ),
             ),
-          for (final vote in votes)
-            Padding(
-              key: ValueKey(
-                  'match-poll-vote-${vote.userId ?? -vote.externalPlayerId!}'),
-              padding: const EdgeInsets.only(bottom: Spacing.sm),
-              child: _MatchPollVoteRow(
-                row: _MatchPollRowData(
-                  userId: vote.userId ?? -vote.externalPlayerId!,
-                  userName: vote.userName ??
-                      vote.externalPlayerName ??
-                      ((vote.userId ?? -vote.externalPlayerId!) == winnerId
-                          ? poll.winnerName
-                          : l10n.matchPollUnknownPlayer),
-                  votes: vote.numberOfVotes,
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: Column(
+              children: [
+                for (final vote in shownVotes)
+                  Padding(
+                    key: ValueKey(
+                      'match-poll-vote-'
+                      '${vote.userId ?? -vote.externalPlayerId!}',
+                    ),
+                    padding: const EdgeInsets.only(bottom: Spacing.sm),
+                    child: _MatchPollVoteRow(
+                      row: _MatchPollRowData(
+                        userId: vote.userId ?? -vote.externalPlayerId!,
+                        userName: vote.userName ??
+                            vote.externalPlayerName ??
+                            ((vote.userId ?? -vote.externalPlayerId!) ==
+                                    winnerId
+                                ? poll.winnerName
+                                : l10n.matchPollUnknownPlayer),
+                        votes: vote.numberOfVotes,
+                      ),
+                      isWinner: winners.contains(vote),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (canExpand)
+            Semantics(
+              button: true,
+              expanded: _expanded,
+              child: InkWell(
+                key: const ValueKey('match-poll-toggle'),
+                borderRadius: radius,
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _expanded
+                            ? l10n.matchPollHideVotes
+                            : l10n.matchPollShowAllVotes,
+                        style: styles.caption.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.xs),
+                      Icon(
+                        _expanded
+                            ? CupertinoIcons.chevron_up
+                            : CupertinoIcons.chevron_down,
+                        size: 14,
+                        color: colors.primary,
+                      ),
+                    ],
+                  ),
                 ),
-                isWinner: winners.contains(vote),
               ),
             ),
         ],
