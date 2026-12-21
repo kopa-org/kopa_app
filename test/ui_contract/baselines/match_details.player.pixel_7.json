@@ -1,0 +1,133 @@
+{
+  "screen": "match_details",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        348.0,
+        26.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        28.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Kopa FC VS B.##",
+      "rect": [
+        16.0,
+        86.5,
+        380.0,
+        97.0
+      ]
+    },
+    {
+      "label": "Overblik Overblik",
+      "rect": [
+        16.0,
+        202.0,
+        107.5,
+        52.0
+      ]
+    },
+    {
+      "label": "# tilmeldte",
+      "rect": [
+        212.0,
+        202.0,
+        48.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Opstilling",
+      "rect": [
+        348.0,
+        202.0,
+        48.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Fælledparken, bane #",
+      "rect": [
+        208.0,
+        441.0,
+        168.0,
+        28.0
+      ]
+    },
+    {
+      "label": "Ændr dit svar Du er tilmeldt",
+      "rect": [
+        125.0,
+        610.0,
+        162.0,
+        40.0
+      ]
+    },
+    {
+      "label": "Vask trøjer Næste i køen Ahmed Angriber Derefter: Lise Udført",
+      "rect": [
+        17.0,
+        721.0,
+        378.0,
+        82.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        8.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampe Kampe",
+      "rect": [
+        79.5,
+        835.0,
+        109.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        212.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        284.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        356.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    }
+  ]
+}

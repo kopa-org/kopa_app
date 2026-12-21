@@ -180,10 +180,10 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
 
   Future<void> _delete(_FineRowData row) async {
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showCupertinoDialog<bool>(
+    final messenger = AppMessenger.of(context);
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(l10n.fineBoxDeleteFine),
         content: Text(
           l10n.fineBoxDeleteFineBody(
@@ -192,11 +192,11 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.fineBoxDeleteCancel),
           ),
-          CupertinoDialogAction(
+          AppDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.fineBoxDeleteFine),
@@ -215,9 +215,7 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
         });
       }
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.fineBoxDeleteFailed)),
-      );
+      messenger.show(l10n.fineBoxDeleteFailed);
     }
   }
 
@@ -225,11 +223,11 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
   Future<void> _markPaid(List<_FineRowData> rows) async {
     if (rows.isEmpty) return;
     final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppMessenger.of(context);
     final amount = _kr(rows.fold(0, (sum, row) => sum + row.fine.owedAmount));
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(l10n.fineBoxMarkPaid),
         content: Text(
           rows.length == 1
@@ -240,11 +238,11 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
               : l10n.fineBoxMarkAllPaidBody(rows.first.user.name, amount),
         ),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.fineBoxDeleteCancel),
           ),
-          CupertinoDialogAction(
+          AppDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.fineBoxMarkPaid),
@@ -266,9 +264,7 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
         });
       }
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.fineBoxMarkPaidFailed)),
-      );
+      messenger.show(l10n.fineBoxMarkPaidFailed);
     }
   }
 

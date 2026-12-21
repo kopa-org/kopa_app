@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -453,23 +454,44 @@ class _AnimatedSplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
-      body: Center(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final shortestSide = constraints.biggest.shortestSide;
-            final width = shortestSide < 360 ? shortestSide * 0.62 : 230.0;
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final shortestSide = constraints.biggest.shortestSide;
+          final width = shortestSide < 360 ? shortestSide * 0.62 : 230.0;
+          final height =
+              width * _splashAnimationCacheHeight / _splashAnimationCacheWidth;
 
-            return Image.asset(
-              'assets/Walk_Kick_Animation_green.gif',
-              width: width,
-              fit: BoxFit.contain,
-              cacheWidth: _splashAnimationCacheWidth,
-              cacheHeight: _splashAnimationCacheHeight,
-              filterQuality: FilterQuality.medium,
-              gaplessPlayback: true,
-            );
-          },
-        ),
+          // The animation stays dead centre, where the native launch image
+          // leaves off. The name sits under it without pushing it up.
+          return Stack(
+            children: [
+              Center(
+                child: Image.asset(
+                  'assets/Walk_Kick_Animation_green.gif',
+                  width: width,
+                  fit: BoxFit.contain,
+                  cacheWidth: _splashAnimationCacheWidth,
+                  cacheHeight: _splashAnimationCacheHeight,
+                  filterQuality: FilterQuality.medium,
+                  gaplessPlayback: true,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: constraints.maxHeight / 2 + height / 2 + 20,
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/logos/Logo.svg',
+                    key: const ValueKey('splash-wordmark'),
+                    width: 92,
+                    semanticsLabel: 'Kopa',
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

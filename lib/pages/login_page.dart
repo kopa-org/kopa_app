@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -48,12 +50,9 @@ class _LoginPageState extends State<LoginPage> {
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state.status == AuthStatus.failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ??
-                  AppLocalizations.of(context)!.uiLoginFailed),
-              backgroundColor: appColors.error,
-            ),
+          AppMessenger.of(context).show(
+            state.errorMessage ?? AppLocalizations.of(context)!.uiLoginFailed,
+            tone: AppMessageTone.error,
           );
         }
       },
@@ -63,105 +62,117 @@ class _LoginPageState extends State<LoginPage> {
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(32),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 48),
-                    SvgPicture.asset(
-                      'assets/logos/Logo.svg',
-                      height: 80,
-                    ),
-                    const SizedBox(height: 48),
-                    Text(
-                      AppLocalizations.of(context)!.uiLogIn,
-                      style: appTextStyles.sectionHeader,
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _emailController,
-                      decoration: InputDecoration(
-                        labelText: 'Email',
-                        border: const OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.email, color: appColors.grass),
-                      ),
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppLocalizations.of(context)!
-                              .uiPleaseEnterYourEmail;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context)!.uiPassword,
-                        border: const OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.lock, color: appColors.grass),
-                      ),
-                      obscureText: true,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppLocalizations.of(context)!
-                              .uiPleaseEnterYourPassword;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: state.status == AuthStatus.loading
-                          ? null
-                          : _onLoginPressed,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: appColors.primary,
-                        foregroundColor: AppColors.of(context).white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+              child: AutofillGroup(
+                child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 48),
+                        SvgPicture.asset(
+                          'assets/logos/Logo.svg',
+                          height: 80,
                         ),
-                        textStyle: appTextStyles.button,
-                      ),
-                      child: state.status == AuthStatus.loading
-                          ? CircularProgressIndicator(
-                              color: AppColors.of(context).white)
-                          : Text(AppLocalizations.of(context)!.uiLogIn2),
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: () {
-                        context.push('/register');
-                      },
-                      child: Text(
-                        AppLocalizations.of(context)!.uiDonTHaveAnAccountSign,
-                        style: appTextStyles.body.copyWith(
-                          color: appColors.primary,
-                          decoration: TextDecoration.underline,
+                        const SizedBox(height: 48),
+                        Text(
+                          AppLocalizations.of(context)!.uiLogIn,
+                          style: appTextStyles.sectionHeader,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () {
-                        context.push(
-                          AppRouter.forgotPassword,
-                          extra: _emailController.text.trim(),
-                        );
-                      },
-                      child: Text(
-                        l10n.loginForgotPassword,
-                        style: appTextStyles.body.copyWith(
-                          color: appColors.primary,
-                          decoration: TextDecoration.underline,
+                        const SizedBox(height: 24),
+                        TextFormField(
+                          controller: _emailController,
+                          decoration: InputDecoration(
+                            labelText: 'Email',
+                            border: const OutlineInputBorder(),
+                            prefixIcon:
+                                Icon(Icons.email, color: appColors.grass),
+                          ),
+                          keyboardType: TextInputType.emailAddress,
+                          autocorrect: false,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [
+                            AutofillHints.username,
+                            AutofillHints.email,
+                          ],
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return AppLocalizations.of(context)!
+                                  .uiPleaseEnterYourEmail;
+                            }
+                            return null;
+                          },
                         ),
-                      ),
-                    ),
-                  ],
-                ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _passwordController,
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context)!.uiPassword,
+                            border: const OutlineInputBorder(),
+                            prefixIcon:
+                                Icon(Icons.lock, color: appColors.grass),
+                          ),
+                          obscureText: true,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: (_) => _onLoginPressed(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return AppLocalizations.of(context)!
+                                  .uiPleaseEnterYourPassword;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: state.status == AuthStatus.loading
+                              ? null
+                              : _onLoginPressed,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: appColors.primary,
+                            foregroundColor: AppColors.of(context).white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            textStyle: appTextStyles.button,
+                          ),
+                          child: state.status == AuthStatus.loading
+                              ? AppSpinner(color: AppColors.of(context).white)
+                              : Text(AppLocalizations.of(context)!.uiLogIn2),
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: () {
+                            context.push('/register');
+                          },
+                          child: Text(
+                            AppLocalizations.of(context)!
+                                .uiDonTHaveAnAccountSign,
+                            style: appTextStyles.body.copyWith(
+                              color: appColors.primary,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () {
+                            context.push(
+                              AppRouter.forgotPassword,
+                              extra: _emailController.text.trim(),
+                            );
+                          },
+                          child: Text(
+                            l10n.loginForgotPassword,
+                            style: appTextStyles.body.copyWith(
+                              color: appColors.primary,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )),
               ),
             ),
           ),

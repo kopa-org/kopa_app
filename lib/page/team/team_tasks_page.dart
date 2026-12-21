@@ -1,4 +1,9 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/platform.dart';
+import 'package:kopa/component/adaptive/app_action_sheet.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/match/task_name_dialog.dart';
@@ -111,7 +116,7 @@ class _TeamTasksPageState extends State<TeamTasksPage> {
               onPressed: _isBusy ? null : _create,
               child: const Icon(Icons.add),
             ),
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         color: colors.grass,
         onRefresh: _load,
         child: ListView(
@@ -126,7 +131,7 @@ class _TeamTasksPageState extends State<TeamTasksPage> {
             if (tasks == null && !_hasError)
               const Padding(
                 padding: EdgeInsets.only(top: Spacing.xl),
-                child: Center(child: CupertinoActivityIndicator()),
+                child: Center(child: AppSpinner()),
               )
             else if (tasks == null)
               Text(l10n.matchTasksError, style: styles.body3)
@@ -329,6 +334,30 @@ class _TeamTaskQueuePageState extends State<TeamTaskQueuePage> {
     }
   }
 
+  Future<void> _showMenuSheet() async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showAppActionSheet<_QueueMenuAction>(
+      context: context,
+      cancelLabel: l10n.matchTasksCancel,
+      actions: [
+        AppSheetAction(
+          value: _QueueMenuAction.rename,
+          label: l10n.teamTasksRename,
+        ),
+        AppSheetAction(
+          value: _QueueMenuAction.reset,
+          label: l10n.matchTasksReset,
+        ),
+        AppSheetAction(
+          value: _QueueMenuAction.delete,
+          label: l10n.matchTasksDelete,
+          isDestructive: true,
+        ),
+      ],
+    );
+    if (action != null && mounted) await _onMenu(action);
+  }
+
   Future<void> _onMenu(_QueueMenuAction action) async {
     switch (action) {
       case _QueueMenuAction.rename:
@@ -391,20 +420,18 @@ class _TeamTaskQueuePageState extends State<TeamTaskQueuePage> {
     bool destructive = false,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final colors = AppColors.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         content: Text(message),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.matchTasksCancel),
           ),
-          FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(backgroundColor: colors.error)
-                : null,
+          AppDialogAction(
+            isPrimary: true,
+            isDestructiveAction: destructive,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(action),
           ),
@@ -438,29 +465,51 @@ class _TeamTaskQueuePageState extends State<TeamTaskQueuePage> {
       showBackButton: true,
       backgroundColor: colors.background,
       trailing: [
-        PopupMenuButton<_QueueMenuAction>(
-          key: const ValueKey('team-task-menu'),
-          enabled: !_isBusy,
-          icon: Icon(CupertinoIcons.ellipsis_circle, color: colors.textPrimary),
-          onSelected: _onMenu,
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: _QueueMenuAction.rename,
-              child: Text(l10n.teamTasksRename),
-            ),
-            PopupMenuItem(
-              value: _QueueMenuAction.reset,
-              child: Text(l10n.matchTasksReset),
-            ),
-            PopupMenuItem(
-              value: _QueueMenuAction.delete,
-              child: Text(
-                l10n.matchTasksDelete,
-                style: TextStyle(color: colors.errorForeground),
+        if (usesCupertinoControls(context))
+          // The button's own semantics carry no name; this node names it
+          // for VoiceOver and keeps the tap.
+          Semantics(
+            button: true,
+            label: l10n.matchActionsMore,
+            enabled: !_isBusy,
+            onTap: _isBusy ? null : _showMenuSheet,
+            excludeSemantics: true,
+            child: CupertinoButton(
+              key: const ValueKey('team-task-menu'),
+              padding: EdgeInsets.zero,
+              minimumSize: const Size.square(44),
+              onPressed: _isBusy ? null : _showMenuSheet,
+              child: Icon(
+                CupertinoIcons.ellipsis_circle,
+                color: colors.textPrimary,
               ),
             ),
-          ],
-        ),
+          )
+        else
+          PopupMenuButton<_QueueMenuAction>(
+            key: const ValueKey('team-task-menu'),
+            enabled: !_isBusy,
+            tooltip: l10n.matchActionsMore,
+            icon: Icon(Icons.more_vert, color: colors.textPrimary),
+            onSelected: _onMenu,
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _QueueMenuAction.rename,
+                child: Text(l10n.teamTasksRename),
+              ),
+              PopupMenuItem(
+                value: _QueueMenuAction.reset,
+                child: Text(l10n.matchTasksReset),
+              ),
+              PopupMenuItem(
+                value: _QueueMenuAction.delete,
+                child: Text(
+                  l10n.matchTasksDelete,
+                  style: TextStyle(color: colors.errorForeground),
+                ),
+              ),
+            ],
+          ),
       ],
       body: ReorderableListView.builder(
         padding: const EdgeInsets.fromLTRB(
@@ -539,7 +588,5 @@ class _TeamTaskQueuePageState extends State<TeamTaskQueuePage> {
 }
 
 void _showError(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AppLocalizations.of(context)!.matchTasksError)),
-  );
+  AppMessenger.of(context).show(AppLocalizations.of(context)!.matchTasksError);
 }

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/home/home_bento_card.dart';
@@ -31,12 +29,18 @@ class HomeFineBoxCard extends StatelessWidget {
     final personalAmounts = fineBox == null
         ? (0.0, 0.0)
         : _personalFineAmounts(fineBox!, currentUser);
-    final totalBalance = fineBox?.totalAmount ?? 0.0;
+    // Fine admins see the team's box: what is in it now, and how much of the
+    // fines has been paid. Players see what they owe and have paid themselves.
+    final showsTeamBox = currentUser.canManageFines;
     final primaryAmount =
-        currentUser.isTeamOwner ? totalBalance : personalAmounts.$2;
+        showsTeamBox ? fineBox?.currentAmount ?? 0.0 : personalAmounts.$2;
     final collected = fineBox?.collectedAmount ?? 0;
-    final target = math.max(totalBalance, 1);
-    final progress = (collected / target).clamp(0.0, 1.0);
+    final progress = showsTeamBox
+        ? fineBox?.paidShare ?? 0.0
+        : personalAmounts.$1 <= 0
+            ? 0.0
+            : ((personalAmounts.$1 - personalAmounts.$2) / personalAmounts.$1)
+                .clamp(0.0, 1.0);
 
     return HomeBentoCard(
       padding: const EdgeInsets.all(Spacing.lg),
@@ -54,7 +58,11 @@ class HomeFineBoxCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context)!.uiTheFineBox,
+                        (showsTeamBox
+                                ? AppLocalizations.of(context)!.fineBoxInBoxNow
+                                : AppLocalizations.of(context)!
+                                    .fineBoxPersonalOwed)
+                            .toUpperCase(),
                         style: appTextStyles.label.copyWith(
                           color: palette.onSurfaceMuted,
                           fontWeight: FontWeight.w700,
@@ -85,7 +93,7 @@ class HomeFineBoxCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  currentUser.isTeamOwner
+                  showsTeamBox
                       ? AppLocalizations.of(context)!.fineBoxCollected
                       : AppLocalizations.of(context)!.uiTotalFines,
                   style: appTextStyles.caption2.copyWith(
@@ -94,7 +102,7 @@ class HomeFineBoxCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  currentUser.isTeamOwner
+                  showsTeamBox
                       ? '${collected.toStringAsFixed(0)},-'
                       : '${personalAmounts.$1.toStringAsFixed(0)},-',
                   style: appTextStyles.caption2.copyWith(

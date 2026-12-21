@@ -1,3 +1,6 @@
+import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
+import 'package:kopa/component/adaptive/platform.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 
@@ -26,7 +29,7 @@ class TaskNameDialog extends StatefulWidget {
     String? hint,
     String initialName = '',
   }) async {
-    final name = await showDialog<String>(
+    final name = await showAdaptiveDialog<String>(
       context: context,
       builder: (_) => TaskNameDialog(
         title: title,
@@ -57,29 +60,44 @@ class _TaskNameDialogState extends State<TaskNameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return AlertDialog(
+    return AlertDialog.adaptive(
       title: Text(widget.title),
-      content: TextField(
-        key: const ValueKey('task-name-field'),
-        controller: _controller,
-        autofocus: true,
-        maxLength: 80,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: l10n.matchTasksNameLabel,
-          hintText: widget.hint,
-          counterText: '',
-        ),
-      ),
+      content: usesCupertinoControls(context)
+          ? Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: CupertinoTextField(
+                key: const ValueKey('task-name-field'),
+                controller: _controller,
+                autofocus: true,
+                maxLength: 80,
+                placeholder: widget.hint ?? l10n.matchTasksNameLabel,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+              ),
+            )
+          : TextField(
+              key: const ValueKey('task-name-field'),
+              controller: _controller,
+              autofocus: true,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: l10n.matchTasksNameLabel,
+                hintText: widget.hint,
+                counterText: '',
+              ),
+            ),
       actions: [
-        TextButton(
+        AppDialogAction(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.matchTasksCancel),
         ),
-        FilledButton(
+        AppDialogAction(
           key: const ValueKey('task-name-confirm'),
+          isPrimary: true,
           onPressed: _submit,
           child: Text(widget.confirmLabel),
         ),

@@ -1,0 +1,88 @@
+{
+  "screen": "fine_box_personal",
+  "role": "teamLeader",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Overblik",
+      "rect": [
+        16.0,
+        136.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bødetyper",
+      "rect": [
+        149.0,
+        136.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bøder Bøder",
+      "rect": [
+        282.0,
+        136.0,
+        95.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Vælg alle",
+      "rect": [
+        289.0,
+        474.0,
+        88.0,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning ##. <month> ## kr",
+      "rect": [
+        16.0,
+        530.0,
+        361.0,
+        58.0
+      ]
+    },
+    {
+      "label": "Tilføj Box-link",
+      "rect": [
+        84.0,
+        744.0,
+        124.5,
+        36.0
+      ]
+    },
+    {
+      "label": "Eller markér som kontant betalt",
+      "rect": [
+        109.5,
+        788.0,
+        174.5,
+        36.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        768.0,
+        281.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Ny registrering",
+      "rect": [
+        309.0,
+        768.0,
+        64.0,
+        64.0
+      ]
+    }
+  ]
+}

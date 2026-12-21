@@ -1,0 +1,43 @@
+{
+  "screen": "profile_settings",
+  "role": "player",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        59.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Vælg position",
+      "rect": [
+        317.0,
+        149.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Del brugsdata Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig",
+      "rect": [
+        16.0,
+        340.0,
+        361.0,
+        81.0
+      ]
+    },
+    {
+      "label": "Log ud",
+      "rect": [
+        16.0,
+        453.0,
+        361.0,
+        52.0
+      ]
+    }
+  ]
+}

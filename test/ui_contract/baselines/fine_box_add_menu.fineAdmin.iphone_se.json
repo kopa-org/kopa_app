@@ -1,0 +1,43 @@
+{
+  "screen": "fine_box_add_menu",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Giv bøde",
+      "rect": [
+        8.0,
+        421.5,
+        359.0,
+        57.0
+      ]
+    },
+    {
+      "label": "Indbetal",
+      "rect": [
+        8.0,
+        479.0,
+        359.0,
+        57.0
+      ]
+    },
+    {
+      "label": "Hæv",
+      "rect": [
+        8.0,
+        536.5,
+        359.0,
+        57.0
+      ]
+    },
+    {
+      "label": "Annuller",
+      "rect": [
+        8.0,
+        602.0,
+        359.0,
+        57.0
+      ]
+    }
+  ]
+}

@@ -5,6 +5,42 @@ import 'package:kopa/model/match_player.dart';
 import 'package:kopa/model/user_details.dart';
 
 void main() {
+  group('own side of a match', () {
+    final kickoff = DateTime(2026, 7, 28, 19);
+    MatchDetails match(String home, String away, {bool? isHomeTeam}) =>
+        MatchDetails(
+          id: 1,
+          homeTeam: home,
+          awayTeam: away,
+          homeTeamScore: 1,
+          awayTeamScore: 4,
+          isHomeTeam: isHomeTeam,
+          date: kickoff,
+          location: 'Kopa Stadion',
+          createdAt: kickoff,
+          updatedAt: kickoff,
+        );
+
+    test('an away win is a win even when the match is flagged as home', () {
+      // Matches made in the app used to be stored as home matches.
+      final away = match('Fremad', 'Kopa IF (1)', isHomeTeam: true);
+      expect(away.isOwnTeamHome('Kopa IF'), isFalse);
+      expect(away.scoresFor('Kopa IF'), (own: 4, opponent: 1));
+      expect(away.opponentName('Kopa IF'), 'Fremad');
+    });
+
+    test('the stored flag decides when the names cannot', () {
+      // A derby: both sides carry the club's name.
+      final derby = match('Kopa IF 1', 'Kopa IF 2', isHomeTeam: false);
+      expect(derby.isOwnTeamHome('Kopa IF'), isFalse);
+      expect(match('Hold A', 'Hold B', isHomeTeam: true).isOwnTeamHome('Kopa'),
+          isTrue);
+      expect(match('Hold A', 'Hold B').ownTeamIsHomeOrNull('Kopa'), isNull);
+      // With nothing to go by, the team is taken to be at home.
+      expect(match('Hold A', 'Hold B').isOwnTeamHome(null), isTrue);
+    });
+  });
+
   test('a match is played only after both result scores are entered', () {
     final kickoff = DateTime(2026, 7, 28, 19);
     final unplayed = MatchDetails(

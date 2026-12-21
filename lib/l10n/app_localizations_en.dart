@@ -284,10 +284,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchDetailsMatchEvents => 'Match events';
 
   @override
-  String get matchDetailsMatchEventsUnavailable =>
-      'Match events will become available once the match result has been entered.';
-
-  @override
   String get externalPlayerTitle => 'Add external player';
 
   @override
@@ -490,6 +486,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchPollEdit => 'Edit poll';
+
+  @override
+  String get matchPollShowAllVotes => 'Show all votes';
+
+  @override
+  String get matchPollHideVotes => 'Hide votes';
 
   @override
   String get matchPollCreateTitle => 'Add poll';
@@ -893,6 +895,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxOutstanding => 'Outstanding';
 
   @override
+  String get fineBoxWithdrawn => 'Withdrawn';
+
+  @override
+  String get fineBoxInBoxNow => 'In the box right now';
+
+  @override
   String fineBoxPaidPercent(int percent) {
     return '$percent% of all fines paid';
   }
@@ -901,10 +909,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxGiveFine => 'Give fine';
 
   @override
-  String get fineBoxGiveFineHint => 'To one or more players';
+  String get fineBoxDeposit => 'Deposit';
 
   @override
-  String get fineBoxDeposit => 'Deposit';
+  String get fineBoxAddEntry => 'New entry';
 
   @override
   String get fineBoxPodiumTitle => 'Fine leaders';
@@ -914,7 +922,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No outstanding fines. The squad has a clean sheet!';
 
   @override
-  String get fineBoxRecentTitle => 'Latest fines';
+  String get fineBoxActivityTitle => 'Activity';
+
+  @override
+  String get fineBoxActivityEmpty => 'No activity yet.';
 
   @override
   String get fineBoxRecentEmpty => 'No fines given yet.';
@@ -1121,6 +1132,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamRoleRemoveFineAdmin => 'Remove as fine admin';
 
   @override
+  String get teamRoleStopPlaying => 'Does not play matches';
+
+  @override
+  String get teamRoleStartPlaying => 'Also plays matches';
+
+  @override
+  String get teamRoleNotPlaying => 'Not playing';
+
+  @override
+  String get homeNotPlayingHint => 'You do not play matches';
+
+  @override
   String get fineBoxWithdraw => 'Withdraw';
 
   @override
@@ -1150,9 +1173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fineBoxWithdrawFailed =>
       'Could not record the withdrawal. Try again.';
-
-  @override
-  String get fineBoxWithdrawalsTitle => 'Withdrawals';
 
   @override
   String get fineBoxWithdrawalNoNote => 'Withdrawal';
@@ -1187,9 +1207,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fineBoxAllFinesTitle => 'All fines';
-
-  @override
-  String get fineBoxInBox => 'In the box';
 
   @override
   String get fineBoxAllPaid => 'All paid';
@@ -2433,9 +2450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiShowFullTable => 'SHOW FULL TABLE';
 
   @override
-  String get uiTheFineBox => 'THE FINE BOX';
-
-  @override
   String get uiTotalFines => 'Total fines';
 
   @override
@@ -3355,6 +3369,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionMe => 'Me';
+
+  @override
+  String get settingsSectionFeatures => 'Features';
+
+  @override
+  String get settingsFeatureStatisticsTitle => 'Statistics';
+
+  @override
+  String get settingsFeatureStatisticsSubtitle =>
+      'Goals, assists and leaderboards for the team';
+
+  @override
+  String get settingsFeatureFineBoxTitle => 'Fine box';
+
+  @override
+  String get settingsFeatureFineBoxSubtitle =>
+      'Fines, payments and the team kitty';
+
+  @override
+  String get settingsFeaturesHint =>
+      'Switching a feature off hides it for the whole team. Nothing is deleted, and you can switch it back on.';
+
+  @override
+  String get settingsPlaysMatchesTitle => 'I play matches';
+
+  @override
+  String get settingsPlaysMatchesSubtitle =>
+      'Turn off if you don\'t play yourself. Then you can\'t be picked.';
 
   @override
   String get settingsInvitePlayers => 'Invite players';

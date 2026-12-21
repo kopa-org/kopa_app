@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_dialog.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -196,6 +198,11 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
   /// Mit DBU lists several teams (e.g. a player on Hold 1, 2 and 3): let the
   /// user pick instead of importing the first one. Cancelling leaves the Mit
   /// DBU page visible, where tapping a team works as well.
+  static String? _clubNameOf(Map<String, dynamic> team) {
+    final clubName = team['clubName']?.toString().trim() ?? '';
+    return clubName.isEmpty ? null : clubName;
+  }
+
   Future<void> _chooseTeam(Object? rawTeams) async {
     final script = _scraperScript;
     final teams = rawTeams is List<dynamic>
@@ -204,36 +211,19 @@ class _DbuWebviewPageState extends State<DbuWebviewPage> {
     setState(() => _isScraping = false);
     if (script == null || teams.isEmpty) return;
 
-    final index = await showDialog<int>(
+    final l10n = AppLocalizations.of(context)!;
+    final index = await showAppChoiceDialog<int>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: teams.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (_, i) {
-              final team = teams[i];
-              final clubName = team['clubName']?.toString().trim() ?? '';
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(team['teamLabel']?.toString() ?? ''),
-                subtitle: clubName.isEmpty ? null : Text(clubName),
-                onTap: () => Navigator.of(dialogContext)
-                    .pop((team['index'] as num?)?.toInt() ?? i),
-              );
-            },
+      title: l10n.uiChooseDbuTeam,
+      cancelLabel: l10n.fineBoxDeleteCancel,
+      choices: [
+        for (final (i, team) in teams.indexed)
+          AppDialogChoice(
+            value: (team['index'] as num?)?.toInt() ?? i,
+            title: team['teamLabel']?.toString() ?? '',
+            subtitle: _clubNameOf(team),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
-          ),
-        ],
-      ),
+      ],
     );
     if (!mounted || index == null) return;
 
@@ -366,7 +356,7 @@ class _BlockingLoader extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
+                  AppSpinner.large(),
                   SizedBox(height: 16),
                   Text(AppLocalizations.of(context)!.uiLoading),
                 ],

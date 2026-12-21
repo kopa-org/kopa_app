@@ -16,6 +16,13 @@ class TeamDetails {
   /// Signup limit for first-come-first-served teams; null means no limit.
   final int? maxSignups;
   final String rsvpSelectionMode;
+
+  /// Optional features Kopa has given the team access to ("statistics",
+  /// "fine_box"), whether or not the team uses them.
+  final List<String> availableFeatures;
+
+  /// The available features the team leader has switched off for the team.
+  final List<String> disabledFeatures;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -27,6 +34,8 @@ class TeamDetails {
     this.defaultMeetingOffsetMinutes,
     this.maxSignups,
     this.rsvpSelectionMode = firstComeFirstServed,
+    this.availableFeatures = const [],
+    this.disabledFeatures = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -41,8 +50,13 @@ class TeamDetails {
       maxSignups: json['max_signups'] as int?,
       rsvpSelectionMode:
           json['rsvp_selection_mode'] as String? ?? firstComeFirstServed,
+      availableFeatures: _strings(json['available_features']),
+      disabledFeatures: _strings(json['disabled_features']),
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
     );
   }
+
+  static List<String> _strings(Object? value) =>
+      value is List ? value.whereType<String>().toList() : const [];
 }

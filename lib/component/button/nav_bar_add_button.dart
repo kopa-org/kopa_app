@@ -16,12 +16,49 @@ class AddAction {
   });
 }
 
-/// iOS puts a screen's create actions in the top-right of the navigation
-/// bar, not in a floating button; Android keeps Material's FAB. Pages show
-/// [NavBarAddButton] in their header when this is true, and their FAB
-/// otherwise.
+/// iOS has no floating button; Android keeps Material's FAB. When this is
+/// true a page shows no FAB. Its create actions go in the tab bar's "+"
+/// when the page sits under the tab bar (see `usesTabBarAddButton`), and
+/// in a [NavBarAddButton] in its header otherwise.
 bool usesNavBarAddButton(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.iOS;
+
+/// Lets the user pick one of several create actions from an iOS action
+/// sheet, then runs it.
+Future<void> showAddActionSheet(
+  BuildContext context, {
+  required String label,
+  required List<AddAction> actions,
+}) async {
+  final picked = await showCupertinoModalPopup<AddAction>(
+    context: context,
+    builder: (sheetContext) => CupertinoActionSheet(
+      title: Text(label),
+      actions: [
+        for (final action in actions)
+          CupertinoActionSheetAction(
+            onPressed: action.onPressed == null
+                ? () {}
+                : () => Navigator.of(sheetContext).pop(action),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(action.icon, size: 22),
+                const SizedBox(width: 10),
+                Text(action.label),
+              ],
+            ),
+          ),
+      ],
+      cancelButton: CupertinoActionSheetAction(
+        isDefaultAction: true,
+        onPressed: () => Navigator.of(sheetContext).pop(),
+        child: Text(AppLocalizations.of(context)!.onboardingCancel),
+      ),
+    ),
+  );
+  picked?.onPressed?.call();
+}
 
 /// The iOS "+" button for a page header. One action runs straight away;
 /// several open an action sheet to pick from.
@@ -41,36 +78,8 @@ class NavBarAddButton extends StatelessWidget {
 
   bool get _enabled => actions.any((action) => action.onPressed != null);
 
-  Future<void> _showActions(BuildContext context) async {
-    final picked = await showCupertinoModalPopup<AddAction>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(label),
-        actions: [
-          for (final action in actions)
-            CupertinoActionSheetAction(
-              onPressed: action.onPressed == null
-                  ? () {}
-                  : () => Navigator.of(sheetContext).pop(action),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(action.icon, size: 22),
-                  const SizedBox(width: 10),
-                  Text(action.label),
-                ],
-              ),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.of(sheetContext).pop(),
-          child: Text(AppLocalizations.of(context)!.onboardingCancel),
-        ),
-      ),
-    );
-    picked?.onPressed?.call();
-  }
+  Future<void> _showActions(BuildContext context) =>
+      showAddActionSheet(context, label: label, actions: actions);
 
   @override
   Widget build(BuildContext context) {
@@ -80,9 +89,13 @@ class NavBarAddButton extends StatelessWidget {
             ? actions.single.onPressed
             : () => _showActions(context);
 
+    // excludeSemantics drops the CupertinoButton's own tap action, so the
+    // node must carry it, or VoiceOver announces a button it can't press.
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: CupertinoButton(
         padding: EdgeInsets.zero,

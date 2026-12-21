@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -141,13 +142,13 @@ class DbuImportSimulation {
   }
 
   static Future<void> _showResult(BuildContext context, String message) {
-    return showDialog<void>(
+    return showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('DBU import simulation'),
         content: Text(message),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('OK'),
           ),

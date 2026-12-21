@@ -601,17 +601,9 @@ enum _OwnTeamSide {
   bool get isAway => this == _OwnTeamSide.away;
 
   factory _OwnTeamSide.from(MatchDetails match, String? ownTeamName) {
-    final normalizedOwnTeamName = _normalizeTeamName(ownTeamName);
-    if (normalizedOwnTeamName != null) {
-      if (_normalizeTeamName(match.homeTeam) == normalizedOwnTeamName) {
-        return _OwnTeamSide.home;
-      }
-      if (_normalizeTeamName(match.awayTeam) == normalizedOwnTeamName) {
-        return _OwnTeamSide.away;
-      }
-    }
-
-    return match.isHomeTeam == false ? _OwnTeamSide.away : _OwnTeamSide.home;
+    return match.isOwnTeamHome(ownTeamName)
+        ? _OwnTeamSide.home
+        : _OwnTeamSide.away;
   }
 }
 

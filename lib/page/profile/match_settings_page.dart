@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
@@ -24,16 +25,15 @@ class MatchSettingsPage extends StatelessWidget {
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = context.watch<AuthCubit>().state.user?.isTeamOwner == true;
+    final canManage =
+        context.watch<AuthCubit>().state.user?.canManageTeam == true;
 
     return BlocConsumer<TeamSettingsCubit, TeamSettingsState>(
       listenWhen: (previous, current) =>
           previous.saveStatus != current.saveStatus &&
           current.saveStatus == TeamSettingsSaveStatus.failed,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsSaveFailed)),
-        );
+        AppMessenger.of(context).show(l10n.settingsSaveFailed);
       },
       builder: (context, state) {
         final cubit = context.read<TeamSettingsCubit>();
@@ -105,7 +105,7 @@ class MatchSettingsPage extends StatelessWidget {
                   onChanged: cubit.setMaxSignups,
                 ),
               ],
-              if (isOwner) ...[
+              if (canManage) ...[
                 const SizedBox(height: Spacing.lg),
                 SettingsSectionLabel(l10n.settingsMeetingTimeSection),
                 _MeetingTimeCard(

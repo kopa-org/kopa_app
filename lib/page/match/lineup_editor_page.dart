@@ -1,8 +1,11 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_action_sheet.dart';
 import 'dart:async';
 
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/football_pitch.dart';
 import 'package:kopa/component/card/player_positions_card.dart';
@@ -174,7 +177,7 @@ class _LineupEditorPageState extends State<LineupEditorPage> {
       return;
     }
 
-    final action = await showCupertinoDialog<LineupUnsavedChangesAction>(
+    final action = await showAdaptiveDialog<LineupUnsavedChangesAction>(
       context: context,
       builder: (_) => const LineupUnsavedChangesDialog(),
     );
@@ -238,12 +241,8 @@ class _LineupEditorPageState extends State<LineupEditorPage> {
       CrashReporting.logWebError(error, stack);
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.uiCouldNotSaveTheLineupTry),
-        ),
-      );
+      AppMessenger.of(context)
+          .show(AppLocalizations.of(context)!.uiCouldNotSaveTheLineupTry);
     }
   }
 
@@ -299,23 +298,15 @@ class _LineupEditorPageState extends State<LineupEditorPage> {
   Future<void> _pickPlayerForSlot(int slot) async {
     if (_bench.isEmpty) return;
 
-    final selected = await showCupertinoModalPopup<_LineupPlayer>(
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showAppActionSheet<_LineupPlayer>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: Text(AppLocalizations.of(context)!.uiChoosePlayer),
-        actions: _bench
-            .map(
-              (player) => CupertinoActionSheetAction(
-                onPressed: () => Navigator.of(context).pop(player),
-                child: Text(player.player.name),
-              ),
-            )
-            .toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context)!.uiCancel),
-        ),
-      ),
+      title: l10n.uiChoosePlayer,
+      cancelLabel: l10n.uiCancel,
+      actions: [
+        for (final player in _bench)
+          AppSheetAction(value: player, label: player.player.name),
+      ],
     );
 
     if (selected == null) return;
@@ -420,7 +411,7 @@ class _EditorHeader extends StatelessWidget {
             color: colors.primary,
             onPressed: saving ? null : onSave,
             child: saving
-                ? CupertinoActivityIndicator(color: AppColors.of(context).white)
+                ? AppSpinner(color: AppColors.of(context).white)
                 : Text(
                     AppLocalizations.of(context)!.matchTasksSave,
                     style: styles.caption2.copyWith(

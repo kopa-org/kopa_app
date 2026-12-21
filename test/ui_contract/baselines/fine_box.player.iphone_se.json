@@ -1,0 +1,61 @@
+{
+  "screen": "fine_box",
+  "role": "player",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Bøder",
+      "rect": [
+        16.0,
+        97.0,
+        171.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Overblik",
+      "rect": [
+        187.5,
+        97.0,
+        171.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Vælg alle",
+      "rect": [
+        271.0,
+        435.0,
+        88.0,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning ##. <month> ## kr",
+      "rect": [
+        16.0,
+        491.0,
+        343.0,
+        58.0
+      ]
+    },
+    {
+      "label": "# valgt # kr MobilePay Box mangler Holdlederen skal først tilføje betalingslinket til holdets MobilePay Box. Eller markér som kontant betalt",
+      "rect": [
+        16.0,
+        561.0,
+        343.0,
+        106.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

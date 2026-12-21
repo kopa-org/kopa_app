@@ -1,0 +1,61 @@
+{
+  "screen": "squad_member_profile",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        4.0,
+        28.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        8.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        77.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        147.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        216.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Truppen Truppen",
+      "rect": [
+        286.0,
+        835.0,
+        118.0,
+        48.0
+      ]
+    }
+  ]
+}

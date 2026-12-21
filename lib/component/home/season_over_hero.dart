@@ -1,3 +1,5 @@
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -66,16 +68,11 @@ class _SeasonOverHeroState extends State<SeasonOverHero> {
       );
       if (!mounted || message == null) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      AppMessenger.of(context).show(message);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
-        ),
-      );
+      AppMessenger.of(context)
+          .show(error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _isImporting = false);
     }
@@ -94,7 +91,10 @@ class _SeasonOverHeroState extends State<SeasonOverHero> {
     final textStyles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final recap = _SeasonRecap.from(widget.matches);
+    final recap = _SeasonRecap.from(
+      widget.matches,
+      widget.currentUser.teamDetails?.title,
+    );
     final hasHistory = recap.played > 0;
 
     return Padding(
@@ -235,13 +235,13 @@ class _SeasonRecap {
     required this.hasRecord,
   });
 
-  factory _SeasonRecap.from(List<MatchDetails> matches) {
+  factory _SeasonRecap.from(List<MatchDetails> matches, String? ownTeamName) {
     var played = 0, wins = 0, draws = 0, losses = 0, goals = 0;
     var hasRecord = false;
     for (final match in matches) {
       if (!match.hasMatchBeenPlayed) continue;
       played++;
-      final isHome = match.isHomeTeam;
+      final isHome = match.ownTeamIsHomeOrNull(ownTeamName);
       if (isHome == null) continue;
       hasRecord = true;
       final own = isHome ? match.homeTeamScore! : match.awayTeamScore!;
@@ -392,10 +392,7 @@ class _CheckingSection extends StatelessWidget {
       children: [
         SizedBox.square(
           dimension: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.5,
-            color: colors.primary,
-          ),
+          child: AppSpinner(color: colors.primary),
         ),
         const SizedBox(width: Spacing.itemGap),
         Expanded(
@@ -746,10 +743,7 @@ class _LinkButton extends StatelessWidget {
       child: loading
           ? SizedBox.square(
               dimension: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colors.primary,
-              ),
+              child: AppSpinner(radius: 8, color: colors.primary),
             )
           : Text(
               label,

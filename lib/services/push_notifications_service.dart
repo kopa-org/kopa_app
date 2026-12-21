@@ -11,6 +11,11 @@ import 'package:kopa/services/secure_storage_service.dart';
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
 
+/// Dev/test switch: `--dart-define=DISABLE_PUSH_PROMPT=true` skips the
+/// notification permission prompt and push token registration, so automated
+/// simulator runs aren't blocked by the system dialog.
+const _disablePushPrompt = bool.fromEnvironment('DISABLE_PUSH_PROMPT');
+
 class PushNotificationsService {
   PushNotificationsService._();
 
@@ -72,7 +77,7 @@ class PushNotificationsService {
   }
 
   Future<void> syncForUser(UserDetails? user) async {
-    if (kIsWeb || user == null) return;
+    if (kIsWeb || user == null || _disablePushPrompt) return;
 
     final inFlight = _syncInFlight;
     if (inFlight != null) {
@@ -143,7 +148,11 @@ class PushNotificationsService {
   Future<void> _initializeLocalNotifications() async {
     const androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings();
+    const iosSettings = DarwinInitializationSettings(
+      requestAlertPermission: !_disablePushPrompt,
+      requestBadgePermission: !_disablePushPrompt,
+      requestSoundPermission: !_disablePushPrompt,
+    );
 
     await _localNotifications.initialize(
       const InitializationSettings(

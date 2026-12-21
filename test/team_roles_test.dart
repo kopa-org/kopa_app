@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,8 +36,7 @@ void main() {
     await tester.tap(find.byTooltip('Skift rolle på holdet'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
-    await tester
-        .tap(find.widgetWithText(CupertinoActionSheetAction, 'Holdleder'));
+    await tester.tap(find.widgetWithText(ListTile, 'Holdleder'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
     expect(cubit.state.members.last.isTeamOwner, isTrue);
@@ -49,8 +47,7 @@ void main() {
     await tester.tap(find.byTooltip('Skift rolle på holdet'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
-    await tester
-        .tap(find.widgetWithText(CupertinoActionSheetAction, 'Spiller'));
+    await tester.tap(find.widgetWithText(ListTile, 'Spiller'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
     expect(auth.state.user!.isTeamOwner, isFalse);
@@ -103,8 +100,7 @@ void main() {
     await tester.tap(find.byTooltip('Skift rolle på holdet'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
-    await tester
-        .tap(find.widgetWithText(CupertinoActionSheetAction, 'Spiller'));
+    await tester.tap(find.widgetWithText(ListTile, 'Spiller'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
     expect(find.text('Udpeg en anden holdleder, før du skifter til spiller.'),
@@ -171,7 +167,8 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
     expect(find.text('Fjern fra holdet'), findsNothing);
-    await tester.tap(find.text('Annuller'));
+    // Android's sheet has no cancel row; a tap outside closes it.
+    await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle(const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();

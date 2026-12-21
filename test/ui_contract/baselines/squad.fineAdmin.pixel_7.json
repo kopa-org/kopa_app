@@ -1,0 +1,115 @@
+{
+  "screen": "squad",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Inviter spillere",
+      "rect": [
+        16.0,
+        107.0,
+        380.0,
+        48.0
+      ]
+    },
+    {
+      "label": "JK Jonas Kasserer Målmand · Spiller · Bødeansvarlig",
+      "rect": [
+        16.0,
+        192.0,
+        380.0,
+        76.0
+      ]
+    },
+    {
+      "label": "SH Sofie Holdleder Stopper · Holdleder",
+      "rect": [
+        16.0,
+        313.0,
+        380.0,
+        77.0
+      ]
+    },
+    {
+      "label": "LL Lise Libero Back / wingback · Spiller",
+      "rect": [
+        16.0,
+        390.0,
+        380.0,
+        76.0
+      ]
+    },
+    {
+      "label": "MT Mads Testesen Midtbane · Spiller · Bødeansvarlig",
+      "rect": [
+        16.0,
+        511.0,
+        380.0,
+        77.0
+      ]
+    },
+    {
+      "label": "PP Peter Playmaker Offensiv midtbane · Spiller",
+      "rect": [
+        16.0,
+        588.0,
+        380.0,
+        76.0
+      ]
+    },
+    {
+      "label": "AA Ahmed Angriber Angriber · Spiller",
+      "rect": [
+        16.0,
+        709.0,
+        380.0,
+        76.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        8.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        77.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        147.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        216.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Truppen Truppen",
+      "rect": [
+        286.0,
+        835.0,
+        118.0,
+        48.0
+      ]
+    }
+  ]
+}

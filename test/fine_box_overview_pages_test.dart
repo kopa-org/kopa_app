@@ -18,6 +18,25 @@ void main() {
     expect(fineBox.totalAmount, 450);
   });
 
+  test('the paid share counts fines, not deposits or spending', () {
+    // Fines for 75 kr, 50 of them paid. A 200 kr deposit and a 300 kr
+    // withdrawal move the box, but not how much of the fines is paid.
+    final fineBox = _fineBox(current: 100, withdrawn: 300, owed: 25);
+    expect(fineBox.finesAmount, 75);
+    expect(fineBox.paidFinesAmount, 50);
+    expect(fineBox.paidShare, closeTo(2 / 3, 0.0001));
+
+    final empty = FineBoxDetails(
+      id: 1,
+      currentAmount: 200,
+      totalOwedAmount: 0,
+      createdAt: _now,
+      updatedAt: _now,
+      userFineDetails: const [],
+    );
+    expect(empty.paidShare, 0);
+  });
+
   testWidgets('players are listed by amount owed and open their fines',
       (tester) async {
     await tester.pumpWidget(_app(FineBoxPlayersPage(

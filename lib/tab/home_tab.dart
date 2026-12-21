@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -16,6 +17,7 @@ import 'package:kopa/component/home/home_carousel_indicator.dart';
 import 'package:kopa/component/home/home_fine_box_card.dart';
 import 'package:kopa/component/home/home_statistics_strip.dart';
 import 'package:kopa/component/home/latest_result_card.dart';
+import 'package:kopa/component/home/missing_result_card.dart';
 import 'package:kopa/component/home/missing_result_hero.dart';
 import 'package:kopa/component/home/season_over_hero.dart';
 import 'package:kopa/component/home/season_wrapped_teaser.dart';
@@ -41,6 +43,7 @@ import 'package:kopa/page/profile/profile_settings_page.dart';
 import 'package:kopa/page/wrapped/season_wrapped_page.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/services/push_notifications_service.dart';
+import 'package:kopa/template/match_detail_template.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
@@ -61,7 +64,7 @@ class HomeTab extends StatelessWidget {
             context.read<AuthCubit>().state.user?.teamDetails?.id ?? 0;
         return HomeCubit(
           canApproveJoinRequests: () =>
-              context.read<AuthCubit>().state.user?.isTeamOwner == true,
+              context.read<AuthCubit>().state.user?.canManageTeam == true,
           pushMessages: PushNotificationsService.instance.messageData,
           watchAppLifecycle: true,
         )..fetchDashboardData(teamId);
@@ -98,7 +101,7 @@ class _HomeTabViewState extends State<_HomeTabView> {
       showTopBar: false,
       // The SliverAppBar pads for the status bar itself.
       useTopSafeArea: false,
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         color: appColors.primary,
         edgeOffset: MediaQuery.paddingOf(context).top,
         onRefresh: () async {
@@ -110,7 +113,7 @@ class _HomeTabViewState extends State<_HomeTabView> {
           builder: (context, state) {
             if (state.status == HomeStatus.initial ||
                 state.status == HomeStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: AppSpinner.large());
             }
 
             if (state.status == HomeStatus.failure) {
@@ -147,6 +150,13 @@ class _HomeTabViewState extends State<_HomeTabView> {
             // Upcoming matches get the countdown and hero carousel; once no
             // match is left the season-end heroes take the top spot.
             final showMatchBand = upcomingMatches.any((match) => match.isMatch);
+            // Matches the hero no longer shows that still lack a result.
+            final heroMatchIds = {for (final m in upcomingMatches) m.id};
+            final overdueResults = [
+              for (final m
+                  in matchesMissingResult(state.matches, DateTime.now()))
+                if (!heroMatchIds.contains(m.id)) m,
+            ];
 
             return CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -224,12 +234,38 @@ class _HomeTabViewState extends State<_HomeTabView> {
                             training: nextMatch,
                             currentUser: currentUser,
                           ),
-                      ] else
+                      ] else ...[
                         _HeroMatchCarousel(
                           matches: upcomingMatches,
                           fallbackMatch: nextMatch,
                           currentUser: currentUser,
                         ),
+                        // A played match drops out of the hero after a day.
+                        // Its result can still be entered from here.
+                        if (currentUser.canManageTeam &&
+                            overdueResults.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              Spacing.md,
+                              Spacing.md,
+                              Spacing.md,
+                              0,
+                            ),
+                            child: MissingResultCard(
+                              match: overdueResults.first,
+                              otherMissing: overdueResults.length - 1,
+                              onEnterResult: () {
+                                AppAnalytics.logEvent(
+                                  'home_missing_result_entry_opened',
+                                );
+                                _enterHomeMatchResult(
+                                  context,
+                                  overdueResults.first,
+                                );
+                              },
+                            ),
+                          ),
+                      ],
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
                           Spacing.md,
@@ -300,7 +336,7 @@ class _SeasonEndHero extends StatelessWidget {
     if (wrapped == null && state.isLoadingSeasonWrapped) {
       return const SizedBox(
         height: 240,
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: AppSpinner.large()),
       );
     }
 
@@ -941,10 +977,11 @@ class _HeroTeamPanel extends StatelessWidget {
       builder: (context, constraints) {
         final pinDetailsToBottom =
             match != null && constraints.hasBoundedHeight;
-        // Once the result reminder is due, the whole card asks the owner
-        // for the result instead of opening the match, so it gets entered.
+        // Once the result reminder is due, the whole card asks the team's
+        // leaders for the result instead of opening the match, so it gets
+        // entered.
         final promptForResult = match != null &&
-            currentUser.isTeamOwner &&
+            currentUser.canManageTeam &&
             match.shouldPromptForResultAt(DateTime.now());
         final openDetails = match == null
             ? null
@@ -1032,7 +1069,8 @@ class _HeroTeamPanel extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  if (match != null && currentUser.isTeamOwner)
+                                  if (match != null &&
+                                      currentUser.canManageTeam)
                                     MatchResultReminderButton(
                                       match: match,
                                       backgroundColor: appColors.sunset,
@@ -1478,6 +1516,40 @@ class HomeMatchResponseCard extends StatelessWidget {
     final isPicked = match.isCurrentUserSelected == true;
     final going = squadSelection ? isPicked : isRegistered;
     final answered = going || isUnavailable;
+    final signups = _MatchSignupSummary(
+      count: match.registeredCount,
+      onTap: () => _openMatch(
+        context,
+        match,
+        'home_signups',
+        segment: MatchDetailSegment.attendance,
+      ),
+    );
+
+    // A leader who does not play matches is not asked whether they can come.
+    if (match.isMatch && !currentUser.playsMatches) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.md, vertical: Spacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.homeNotPlayingHint,
+                key: const ValueKey('match_response_not_playing'),
+                style: appTextStyles.body3.copyWith(
+                  color: appColors.dirt,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            signups,
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(
           horizontal: Spacing.md, vertical: Spacing.sm),
@@ -1506,7 +1578,7 @@ class HomeMatchResponseCard extends StatelessWidget {
                             fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: Spacing.sm),
-              _MatchSignupSummary(count: match.registeredCount),
+              signups,
             ],
           ),
           if (!answered && squadSelection) ...[
@@ -1618,10 +1690,12 @@ class _KopaChoiceButton extends StatelessWidget {
   }
 }
 
+/// "7 signed up" on the next match. Tapping it opens the list of who.
 class _MatchSignupSummary extends StatelessWidget {
   final int count;
+  final VoidCallback onTap;
 
-  const _MatchSignupSummary({required this.count});
+  const _MatchSignupSummary({required this.count, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1630,36 +1704,57 @@ class _MatchSignupSummary extends StatelessWidget {
     final appTextStyles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.sm,
-        vertical: Spacing.xs,
-      ),
-      decoration: BoxDecoration(
+    final radius = BorderRadius.circular(12);
+
+    return Semantics(
+      button: true,
+      child: Material(
         color: appColors.white.withValues(alpha: 0.58),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.groups_2_outlined, size: 16, color: appColors.primary),
-          const SizedBox(width: Spacing.xs),
-          Text(
-            '$count',
-            style: appTextStyles.subtitle2.copyWith(
-              color: appColors.dirt,
-              fontWeight: FontWeight.w700,
+        borderRadius: radius,
+        child: InkWell(
+          key: const ValueKey('home-match-signups'),
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.sm,
+              Spacing.xs,
+              Spacing.xs,
+              Spacing.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.groups_2_outlined,
+                  size: 16,
+                  color: appColors.primary,
+                ),
+                const SizedBox(width: Spacing.xs),
+                Text(
+                  '$count',
+                  style: appTextStyles.subtitle2.copyWith(
+                    color: appColors.dirt,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  AppLocalizations.of(context)!.uiRegistered2,
+                  style: appTextStyles.caption3.copyWith(
+                    color: appColors.grey5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 16,
+                  color: appColors.grey5,
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 3),
-          Text(
-            AppLocalizations.of(context)!.uiRegistered2,
-            style: appTextStyles.caption3.copyWith(
-              color: appColors.grey5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1802,11 +1897,13 @@ TextStyle _displayStyle(BuildContext context) {
   );
 }
 
+/// Opens the match, on [segment] when the tap asked for a specific tab.
 Future<void> _openMatch(
   BuildContext context,
   MatchDetails match,
-  String source,
-) async {
+  String source, {
+  MatchDetailSegment segment = MatchDetailSegment.overview,
+}) async {
   AppAnalytics.logEvent('match_opened', parameters: {'source': source});
   await Navigator.of(context).push(
     MaterialPageRoute(
@@ -1815,6 +1912,7 @@ Future<void> _openMatch(
         initialMatch: match,
         heroTag: _matchHeroTag(match, source),
         showBottomNavigationBar: false,
+        initialSegment: segment,
       ),
     ),
   );

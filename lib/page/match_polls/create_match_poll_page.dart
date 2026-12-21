@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/button/button.dart';
 import 'package:kopa/component/card/kopa_card.dart';
@@ -18,6 +20,11 @@ import 'package:kopa/theme/spacing.dart';
 import 'package:provider/provider.dart';
 
 PageRoute<T> createMatchPollPageRoute<T>({required Widget child}) {
+  // A custom transition has no swipe-back, so iOS uses its own page route.
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    return CupertinoPageRoute<T>(builder: (_) => child);
+  }
+
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => child,
     transitionDuration: const Duration(milliseconds: 320),
@@ -261,13 +268,13 @@ class _CreateMatchPollPageState extends State<CreateMatchPollPage> {
   Future<void> _showError(String message) {
     final l10n = AppLocalizations.of(context)!;
 
-    return showCupertinoDialog(
+    return showAdaptiveDialog(
       context: context,
-      builder: (BuildContext modalContext) => CupertinoAlertDialog(
+      builder: (BuildContext modalContext) => AlertDialog.adaptive(
         title: Text(l10n.matchPollErrorTitle),
         content: Text(message),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             child: Text(l10n.commonOk),
             onPressed: () => Navigator.of(modalContext).pop(),
           ),

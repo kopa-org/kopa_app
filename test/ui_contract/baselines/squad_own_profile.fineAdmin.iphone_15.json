@@ -1,0 +1,25 @@
+{
+  "screen": "squad_own_profile",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        59.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        768.0,
+        353.0,
+        64.0
+      ]
+    }
+  ]
+}

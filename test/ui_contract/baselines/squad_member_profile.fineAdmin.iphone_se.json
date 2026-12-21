@@ -1,0 +1,25 @@
+{
+  "screen": "squad_member_profile",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        20.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

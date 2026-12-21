@@ -7,7 +7,6 @@ import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
-import 'package:kopa/component/timeline/timeline_item.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/template/match_detail_template.dart';
@@ -275,7 +274,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigation scrolls away while the match card and tabs stay pinned.
+    // The back icon follows the platform; neither may still be tappable.
     expect(find.byIcon(CupertinoIcons.back).hitTestable(), findsNothing);
+    expect(find.byIcon(Icons.arrow_back).hitTestable(), findsNothing);
     expect(tester.getTopLeft(header).dy, lessThan(initialTop));
     expect(find.text('Row 0').hitTestable(), findsNothing);
     expect(
@@ -353,6 +354,8 @@ void main() {
         ),
         home: MatchDetailTemplate(
           heroCard: const SizedBox(height: 1),
+          // As for a real match: overview, attendance and line-up.
+          playerPositions: const SizedBox(),
           showTimelineSegment: false,
           onSegmentChanged: (segment) => selected = segment,
         ),
@@ -410,6 +413,7 @@ void main() {
           pageTitle: 'Kampdag',
           heroCard: const SizedBox(height: 120, child: Text('Match hero')),
           overviewWidgets: const [Text('Existing body content')],
+          playerPositions: const SizedBox(),
           showTimelineSegment: false,
         ),
       ),
@@ -541,7 +545,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('prematch overview reads information, tasks, events teaser',
+  testWidgets('prematch overview reads information, tasks, events',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -552,89 +556,17 @@ void main() {
           useDarkMatchHeader: true,
           usePrematchLayout: true,
           timelineInOverview: true,
-          timelinePreview: true,
-          timelinePreviewMessage: 'Events teaser',
+          timelineItems: const [Text('Events')],
           infoRows: const [Text('Information')],
           overviewWidgets: const [Text('Tasks')],
         ),
       ),
     );
 
-    final tops = ['Information', 'Tasks', 'Events teaser']
+    final tops = ['Information', 'Tasks', 'Events']
         .map((text) => tester.getTopLeft(find.text(text)).dy)
         .toList();
     expect(tops, [...tops]..sort());
-  });
-
-  testWidgets('prematch events segment shows a disabled timeline preview',
-      (tester) async {
-    const message =
-        'Kampbegivenheder bliver tilgængelige, når kampens resultat er indtastet.';
-
-    Widget buildTemplate(
-        {MatchDetailSegment selectedSegment = MatchDetailSegment.overview}) {
-      return MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MatchDetailTemplate(
-          selectedSegment: selectedSegment,
-          onSegmentChanged: (_) {},
-          heroCard: const SizedBox(height: 1),
-          usePrematchLayout: true,
-          timelineTitle: 'Kamp begivenheder',
-          timelineSegmentLabel: 'Kamp begivenheder',
-          timelinePreview: true,
-          timelinePreviewMessage: message,
-          timelineItems: const [
-            TimelineItem(
-              title: 'Kampstart',
-              time: "0'",
-              icon: Icons.play_arrow,
-            ),
-          ],
-        ),
-      );
-    }
-
-    await tester.pumpWidget(buildTemplate());
-
-    expect(
-      find.byKey(const ValueKey('match-details-segment-overview')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('match-details-segment-attendance')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('match-details-segment-timeline')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('match-details-events-preview-content')),
-      findsNothing,
-    );
-
-    await tester.pumpWidget(
-      buildTemplate(selectedSegment: MatchDetailSegment.timeline),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Kamp begivenheder'), findsNWidgets(2));
-    expect(find.text(message), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('match-details-events-preview-content')),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<Opacity>(
-            find.byKey(const ValueKey('match-details-events-preview-content')),
-          )
-          .opacity,
-      closeTo(0.38, 0.001),
-    );
-    expect(find.byType(TimelineItem), findsOneWidget);
   });
 
   testWidgets('prematch response content sits below the pinned tabs',

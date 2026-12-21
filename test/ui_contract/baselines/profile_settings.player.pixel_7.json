@@ -1,0 +1,43 @@
+{
+  "screen": "profile_settings",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        4.0,
+        28.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Vælg position",
+      "rect": [
+        336.0,
+        126.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Del brugsdata Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig",
+      "rect": [
+        16.0,
+        317.0,
+        380.0,
+        81.0
+      ]
+    },
+    {
+      "label": "Log ud",
+      "rect": [
+        16.0,
+        430.0,
+        380.0,
+        52.0
+      ]
+    }
+  ]
+}

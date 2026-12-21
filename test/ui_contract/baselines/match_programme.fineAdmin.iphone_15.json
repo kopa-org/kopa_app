@@ -1,0 +1,70 @@
+{
+  "screen": "match_programme",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Sæson Efterår ####. Skift sæson",
+      "rect": [
+        20.0,
+        108.0,
+        191.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK <day> ##. <month> Tilmeldt Sejr Kopa FC # Frederiksberg BK #",
+      "rect": [
+        16.0,
+        168.0,
+        361.0,
+        113.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs Vanløse IF <day> ##. <month> Tilmeldt ##:## Kopa FC Vanløse IF",
+      "rect": [
+        16.0,
+        289.0,
+        361.0,
+        113.0
+      ]
+    },
+    {
+      "label": "Åbn træning <day> ##. <month> ##:## Træning Fælledparken, bane #",
+      "rect": [
+        16.0,
+        410.0,
+        361.0,
+        97.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs B.## <day> ##. <month> Tilmeldt ##:## Kopa FC B.##",
+      "rect": [
+        16.0,
+        515.0,
+        361.0,
+        113.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        768.0,
+        281.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Opret begivenhed",
+      "rect": [
+        309.0,
+        768.0,
+        64.0,
+        64.0
+      ]
+    }
+  ]
+}

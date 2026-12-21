@@ -1,3 +1,7 @@
+import 'package:kopa/component/adaptive/platform.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'dart:convert';
 
 import 'package:kopa/utils/app_analytics.dart';
@@ -231,41 +235,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Future<DbuPublicClubTeam?> _choosePublicDbuCandidate(
       List<DbuPublicClubTeam> candidates,
       {required String teamLabel}) {
-    return showDialog<DbuPublicClubTeam>(
+    final l10n = AppLocalizations.of(context)!;
+    return showAppChoiceDialog<DbuPublicClubTeam>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: candidates.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final candidate = candidates[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(teamLabel),
-                subtitle: Text(
-                  [
-                    if (candidate.leaderNames.isNotEmpty)
-                      AppLocalizations.of(context)!
-                          .uiTeamLeaderNames(candidate.leaderNames.join(', ')),
-                    _seasonRowLabel(candidate),
-                  ].join('\n'),
-                ),
-                onTap: () => Navigator.of(dialogContext).pop(candidate),
-              );
-            },
+      title: l10n.uiChooseDbuTeam,
+      cancelLabel: l10n.fineBoxDeleteCancel,
+      choices: [
+        for (final candidate in candidates)
+          AppDialogChoice(
+            value: candidate,
+            title: teamLabel,
+            subtitle: [
+              if (candidate.leaderNames.isNotEmpty)
+                l10n.uiTeamLeaderNames(candidate.leaderNames.join(', ')),
+              _seasonRowLabel(candidate),
+            ].join('\n'),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -304,14 +290,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
         teamTitle = state.teamTitle ?? title;
 
         if (teamId == null) {
-          final colors =
-              Theme.of(context).extension<AppColors>() ?? AppColors.light;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context)!.onboardingFailure),
-              backgroundColor: colors.error,
-            ),
-          );
+          AppMessenger.of(context).show(
+              AppLocalizations.of(context)!.onboardingFailure,
+              tone: AppMessageTone.error);
           return;
         }
 
@@ -333,15 +314,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (!mounted) return;
 
       if (token == null) {
-        final colors =
-            Theme.of(context).extension<AppColors>() ?? AppColors.light;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                AppLocalizations.of(context)!.uiCouldNotFetchTheInviteLink),
-            backgroundColor: colors.error,
-          ),
-        );
+        AppMessenger.of(context).show(
+            AppLocalizations.of(context)!.uiCouldNotFetchTheInviteLink,
+            tone: AppMessageTone.error);
         return;
       }
 
@@ -379,9 +354,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       'source': 'onboarding',
     });
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.uiLinkCopied)),
-    );
+    AppMessenger.of(context).show(AppLocalizations.of(context)!.uiLinkCopied);
   }
 
   Future<void> _shareCreatedTeamInvite() async {
@@ -392,6 +365,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final shareResult = await SharePlus.instance.share(
       ShareParams(
         text: AppLocalizations.of(context)!.uiJoinOnKopa(teamTitle, inviteUri),
+        sharePositionOrigin: shareOriginOf(context),
       ),
     );
     AppAnalytics.logEvent('team_invite_shared', parameters: {
@@ -417,15 +391,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (mounted) context.read<AuthCubit>().updateUser(user);
     } catch (_) {
       if (!mounted) return;
-      final colors =
-          Theme.of(context).extension<AppColors>() ?? AppColors.light;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.uiCouldNotSaveThePositionTry),
-          backgroundColor: colors.error,
-        ),
-      );
+      AppMessenger.of(context).show(
+          AppLocalizations.of(context)!.uiCouldNotSaveThePositionTry,
+          tone: AppMessageTone.error);
       rethrow;
     } finally {
       if (mounted) setState(() => _savingPosition = false);
@@ -434,13 +402,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<void> _showDbuRecommendation() async {
     final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         content: Text(l10n.onboardingDbuRecommendation),
         actions: [
-          TextButton(
+          AppDialogAction(
+            isDefaultAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.commonOk),
           ),
@@ -603,12 +572,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
           }
           if (state.status == OnboardingStatus.failure &&
               state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage ?? l10n.onboardingFailure),
-                backgroundColor: colors.error,
-              ),
-            );
+            AppMessenger.of(context).show(
+                state.errorMessage ?? l10n.onboardingFailure,
+                tone: AppMessageTone.error);
           }
         },
         builder: (context, state) {
@@ -1460,7 +1426,7 @@ class _InviteTeamStep extends StatelessWidget {
               const SizedBox(height: 16),
               Button(
                 buttonText: AppLocalizations.of(context)!.uiShareLink,
-                icon: Icons.ios_share_rounded,
+                icon: Icons.adaptive.share,
                 width: double.infinity,
                 enabled: inviteUri != null,
                 onPressed: onShareInvite,
@@ -1494,7 +1460,7 @@ class _KopaHeader extends StatelessWidget {
           IconButton(
             key: const ValueKey('onboarding-back-button'),
             onPressed: onBack,
-            icon: const Icon(Icons.arrow_back),
+            icon: Icon(Icons.adaptive.arrow_back),
             color: colors.textPrimary,
             tooltip: AppLocalizations.of(context)!.uiBack,
           ),
@@ -1879,10 +1845,7 @@ class _BottomActionBar extends StatelessWidget {
                 icon: loading
                     ? SizedBox.square(
                         dimension: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colors.dirt,
-                        ),
+                        child: AppSpinner(radius: 9, color: colors.dirt),
                       )
                     : Icon(icon, size: 18),
                 label: Text(label),

@@ -30,6 +30,10 @@ class ExpandingSegment<T> {
 /// only their icon, and the selected one animates open into a grass-green
 /// pill with its label. The track is white with a white outline, and the
 /// pill runs flush to the track's ends.
+///
+/// With two tabs there is room for both labels, and a lone icon at the far
+/// end of the track reads as a stray button. So two tabs share the track
+/// evenly and both show their label.
 class ExpandingSegmentedControl<T> extends StatelessWidget {
   final List<ExpandingSegment<T>> segments;
   final T selected;
@@ -72,6 +76,35 @@ class ExpandingSegmentedControl<T> extends StatelessWidget {
     final selectedIndex =
         segments.indexWhere((segment) => segment.value == selected);
     final verticalPadding = ((height - _iconSize) / 2).clamp(0.0, 40.0);
+
+    if (segments.length <= 2) {
+      return _track(
+        colors,
+        Row(
+          children: [
+            for (var index = 0; index < segments.length; index++)
+              Expanded(
+                child: _EvenSegment<T>(
+                  segment: segments[index],
+                  selected: index == selectedIndex,
+                  height: height,
+                  foreground: index == selectedIndex
+                      ? activeForeground
+                      : inactiveForeground,
+                  background: index == selectedIndex
+                      ? selectedBackground ?? colors.grass
+                      : AppColors.transparent,
+                  textStyle: styles.body3.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  onTap: () => onChanged(segments[index].value),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
 
     final nav = GNav(
       selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
@@ -131,10 +164,14 @@ class ExpandingSegmentedControl<T> extends StatelessWidget {
       ),
     );
 
+    return _track(colors, fitted);
+  }
+
+  Widget _track(AppColors colors, Widget child) {
     if (!showTrack) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: fitted,
+        child: child,
       );
     }
 
@@ -151,7 +188,77 @@ class ExpandingSegmentedControl<T> extends StatelessWidget {
         border: Border.all(color: colors.white, width: 1.5),
         borderRadius: BorderRadius.circular(height / 2),
       ),
-      child: fitted,
+      child: child,
+    );
+  }
+}
+
+/// One half of a two-tab control: icon and label, always visible.
+class _EvenSegment<T> extends StatelessWidget {
+  final ExpandingSegment<T> segment;
+  final bool selected;
+  final double height;
+  final Color foreground;
+  final Color background;
+  final TextStyle textStyle;
+  final VoidCallback onTap;
+
+  const _EvenSegment({
+    required this.segment,
+    required this.selected,
+    required this.height,
+    required this.foreground,
+    required this.background,
+    required this.textStyle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final keyName = segment.keyName;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: segment.label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: keyName == null ? null : ValueKey<String>(keyName),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+          // Shrinks only when the label would not fit (large text, narrow
+          // phones), like the scrolling variant does.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                segment.customIcon?.call(foreground) ??
+                    Icon(
+                      segment.icon,
+                      size: ExpandingSegmentedControl._iconSize,
+                      color: foreground,
+                    ),
+                const SizedBox(width: 6),
+                Text(segment.label,
+                    style: textStyle.copyWith(color: foreground)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

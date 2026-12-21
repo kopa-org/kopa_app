@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 
 class LoadingIndicator extends StatelessWidget {
   final double radius;
@@ -17,7 +18,7 @@ class LoadingIndicator extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(height: topSpacing),
-          CupertinoActivityIndicator(
+          AppSpinner(
             radius: radius,
           ),
         ],

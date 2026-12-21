@@ -1,5 +1,8 @@
+import 'package:kopa/component/adaptive/app_pickers.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:kopa/cubits/match_programme_cubit.dart';
@@ -62,180 +65,63 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
   }
 
   Future<void> _pickDateTime() async {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    DateTime tempPickedDate = _selectedDate ?? DateTime.now();
-
-    await showCupertinoModalPopup(
+    final picked = await showAppDateTimePicker(
       context: context,
-      builder: (BuildContext context) {
-        return Container(
-          height: 300,
-          color: appColors.surface,
-          child: Column(
-            children: [
-              CupertinoNavigationBar(
-                backgroundColor: appColors.surface,
-                middle: Text(l10n.eventSelectDateTime,
-                    style: appTextStyles.sectionHeader),
-                leading: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  child: Text(l10n.commonCancel,
-                      style: TextStyle(color: appColors.error)),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                trailing: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  child: Text(l10n.commonOk,
-                      style: TextStyle(color: appColors.primary)),
-                  onPressed: () {
-                    setState(() {
-                      _selectedDate = tempPickedDate;
-                      if (_repeatTraining && _repeatTimes.isEmpty) {
-                        _repeatTimes[tempPickedDate.weekday] =
-                            TimeOfDay.fromDateTime(tempPickedDate);
-                      }
-                      if (_repeatTraining && _repeatUntil == null) {
-                        _repeatUntil = DateUtils.dateOnly(
-                          tempPickedDate.add(const Duration(days: 90)),
-                        );
-                      }
-                    });
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ),
-              Expanded(
-                child: CupertinoDatePicker(
-                  initialDateTime: tempPickedDate,
-                  mode: CupertinoDatePickerMode.dateAndTime,
-                  use24hFormat: true,
-                  onDateTimeChanged: (DateTime newDate) =>
-                      tempPickedDate = newDate,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      title: l10n.eventSelectDateTime,
+      initial: _selectedDate ?? DateTime.now(),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonOk,
     );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _selectedDate = picked;
+      if (_repeatTraining && _repeatTimes.isEmpty) {
+        _repeatTimes[picked.weekday] = TimeOfDay.fromDateTime(picked);
+      }
+      if (_repeatTraining && _repeatUntil == null) {
+        _repeatUntil = DateUtils.dateOnly(
+          picked.add(const Duration(days: 90)),
+        );
+      }
+    });
   }
 
   Future<void> _pickTrainingTime(int weekday) async {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
     final currentTime = _repeatTimes[weekday] ??
         TimeOfDay.fromDateTime(_selectedDate ?? DateTime.now());
-    var selectedTime = DateTime(
-      2000,
-      1,
-      1,
-      currentTime.hour,
-      currentTime.minute,
-    );
-
-    await showCupertinoModalPopup<void>(
+    final picked = await showAppDateTimePicker(
       context: context,
-      builder: (popupContext) => Container(
-        height: 270,
-        color: appColors.surface,
-        child: Column(
-          children: [
-            CupertinoNavigationBar(
-              backgroundColor: appColors.surface,
-              middle: Text(_weekdayLabel(l10n, weekday),
-                  style: appTextStyles.sectionHeader),
-              leading: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(popupContext).pop(),
-                child: Text(l10n.commonCancel,
-                    style: TextStyle(color: appColors.error)),
-              ),
-              trailing: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () {
-                  setState(() {
-                    _repeatTimes[weekday] =
-                        TimeOfDay.fromDateTime(selectedTime);
-                  });
-                  Navigator.of(popupContext).pop();
-                },
-                child: Text(l10n.commonOk,
-                    style: TextStyle(color: appColors.primary)),
-              ),
-            ),
-            Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.time,
-                initialDateTime: selectedTime,
-                use24hFormat: true,
-                onDateTimeChanged: (value) => selectedTime = value,
-              ),
-            ),
-          ],
-        ),
-      ),
+      title: _weekdayLabel(l10n, weekday),
+      mode: AppDateTimePickerMode.time,
+      initial: DateTime(2000, 1, 1, currentTime.hour, currentTime.minute),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonOk,
     );
+    if (picked == null || !mounted) return;
+
+    setState(() => _repeatTimes[weekday] = TimeOfDay.fromDateTime(picked));
   }
 
   Future<void> _pickRepeatUntil() async {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
     final startDate = DateUtils.dateOnly(_selectedDate ?? DateTime.now());
-    var selectedDate = DateUtils.dateOnly(
-      _repeatUntil ?? startDate.add(const Duration(days: 90)),
-    );
-    if (selectedDate.isBefore(startDate)) selectedDate = startDate;
-
-    await showCupertinoModalPopup<void>(
+    final picked = await showAppDateTimePicker(
       context: context,
-      builder: (popupContext) => Container(
-        height: 300,
-        color: appColors.surface,
-        child: Column(
-          children: [
-            CupertinoNavigationBar(
-              backgroundColor: appColors.surface,
-              middle: Text(l10n.eventRepeatUntil,
-                  style: appTextStyles.sectionHeader),
-              leading: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(popupContext).pop(),
-                child: Text(l10n.commonCancel,
-                    style: TextStyle(color: appColors.error)),
-              ),
-              trailing: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () {
-                  setState(() => _repeatUntil = selectedDate);
-                  Navigator.of(popupContext).pop();
-                },
-                child: Text(l10n.commonOk,
-                    style: TextStyle(color: appColors.primary)),
-              ),
-            ),
-            Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.date,
-                initialDateTime: selectedDate,
-                minimumDate: startDate,
-                onDateTimeChanged: (value) =>
-                    selectedDate = DateUtils.dateOnly(value),
-              ),
-            ),
-          ],
-        ),
+      title: l10n.eventRepeatUntil,
+      mode: AppDateTimePickerMode.date,
+      initial: DateUtils.dateOnly(
+        _repeatUntil ?? startDate.add(const Duration(days: 90)),
       ),
+      minimumDate: startDate,
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonOk,
     );
+    if (picked == null || !mounted) return;
+
+    setState(() => _repeatUntil = DateUtils.dateOnly(picked));
   }
 
   @override
@@ -276,7 +162,7 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
                         }
                       },
                 child: state.isCreating || _isSaving
-                    ? const CupertinoActivityIndicator()
+                    ? const AppSpinner()
                     : Text(
                         isEditing
                             ? l10n.eventSaveTraining
@@ -349,29 +235,32 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
                     appTextStyles,
                   ),
                 if (isTraining && !isEditing) ...[
-                  CupertinoFormRow(
-                    prefix: Text(l10n.eventRepeatWeekly,
-                        style: appTextStyles.bodyBold),
-                    child: CupertinoSwitch(
-                      value: _repeatTraining,
-                      onChanged: (value) {
-                        setState(() {
-                          _repeatTraining = value;
-                          if (value &&
-                              _repeatTimes.isEmpty &&
-                              _selectedDate != null) {
-                            _repeatTimes[_selectedDate!.weekday] =
-                                TimeOfDay.fromDateTime(_selectedDate!);
-                          }
-                          if (value &&
-                              _repeatUntil == null &&
-                              _selectedDate != null) {
-                            _repeatUntil = DateUtils.dateOnly(
-                              _selectedDate!.add(const Duration(days: 90)),
-                            );
-                          }
-                        });
-                      },
+                  // One node: the switch named by its label.
+                  MergeSemantics(
+                    child: CupertinoFormRow(
+                      prefix: Text(l10n.eventRepeatWeekly,
+                          style: appTextStyles.bodyBold),
+                      child: Switch.adaptive(
+                        value: _repeatTraining,
+                        onChanged: (value) {
+                          setState(() {
+                            _repeatTraining = value;
+                            if (value &&
+                                _repeatTimes.isEmpty &&
+                                _selectedDate != null) {
+                              _repeatTimes[_selectedDate!.weekday] =
+                                  TimeOfDay.fromDateTime(_selectedDate!);
+                            }
+                            if (value &&
+                                _repeatUntil == null &&
+                                _selectedDate != null) {
+                              _repeatUntil = DateUtils.dateOnly(
+                                _selectedDate!.add(const Duration(days: 90)),
+                              );
+                            }
+                          });
+                        },
+                      ),
                     ),
                   ),
                   if (_repeatTraining) ...[
@@ -405,20 +294,27 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
                                       .copyWith(color: appColors.primary),
                                 ),
                               ),
-                            CupertinoSwitch(
-                              value: _repeatTimes.containsKey(weekday),
-                              onChanged: (selected) {
-                                setState(() {
-                                  if (selected) {
-                                    final start =
-                                        _selectedDate ?? DateTime.now();
-                                    _repeatTimes[weekday] =
-                                        TimeOfDay.fromDateTime(start);
-                                  } else {
-                                    _repeatTimes.remove(weekday);
-                                  }
-                                });
-                              },
+                            // Names the switch: the weekday is the row's prefix, which
+                            // screen readers would otherwise read apart from it.
+                            MergeSemantics(
+                              child: Semantics(
+                                label: _weekdayLabel(l10n, weekday),
+                                child: Switch.adaptive(
+                                  value: _repeatTimes.containsKey(weekday),
+                                  onChanged: (selected) {
+                                    setState(() {
+                                      if (selected) {
+                                        final start =
+                                            _selectedDate ?? DateTime.now();
+                                        _repeatTimes[weekday] =
+                                            TimeOfDay.fromDateTime(start);
+                                      } else {
+                                        _repeatTimes.remove(weekday);
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -607,13 +503,13 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
   Future<void> _showError(String message) async {
-    await showCupertinoDialog(
+    await showAdaptiveDialog(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
         content: Text(message),
-        actions: <CupertinoDialogAction>[
-          CupertinoDialogAction(
+        actions: <Widget>[
+          AppDialogAction(
             onPressed: () {
               Navigator.of(dialogContext).pop(); // Close the dialog
             },

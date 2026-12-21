@@ -65,6 +65,48 @@ void main() {
     expect(find.text('Udtaget'), findsOneWidget);
   });
 
+  testWidgets('a coach who does not play cannot be picked or asked',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final coach = _user(1, 'Coach', owner: true, playsMatches: false);
+    final auth = _Auth(coach);
+    addTearDown(auth.close);
+
+    await tester.pumpWidget(_wrap(
+      auth: auth,
+      MatchDetailsPage(
+        matchId: 42,
+        showBottomNavigationBar: false,
+        loadMatch: (_) async => _match(),
+        loadSquad: () async => [
+          coach,
+          _user(2, 'Picked'),
+          _user(3, 'Withdrawn'),
+          _user(4, 'Free'),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // The coach is not asked whether they can come.
+    expect(find.byType(MatchRsvpCard), findsNothing);
+
+    await tester
+        .tap(find.byKey(const ValueKey('match-details-segment-attendance')));
+    await tester.pumpAndSettle();
+
+    // Only the free player is left to pick: the coach is not available.
+    expect(find.text('Til rådighed (1)'), findsOneWidget);
+    await tester.tap(find.text('Til rådighed (1)'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('squad-pick-4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('squad-pick-1')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final leader in [true, false]) {
     testWidgets(
         '${leader ? 'leader picks from' : 'player sees'} the whole squad',
@@ -173,11 +215,18 @@ MatchDetails _match({int? maxSignups}) {
   });
 }
 
-UserDetails _user(int id, String name, {bool owner = false}) => UserDetails(
+UserDetails _user(
+  int id,
+  String name, {
+  bool owner = false,
+  bool playsMatches = true,
+}) =>
+    UserDetails(
       id: id,
       name: name,
       email: '$name@example.com',
       isTeamOwner: owner,
+      playsMatches: playsMatches,
       roleId: 2,
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),

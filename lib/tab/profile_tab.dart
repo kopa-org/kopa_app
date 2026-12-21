@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/model/in_form.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,7 +64,7 @@ class _SquadTabView extends StatelessWidget {
         final cubit = context.read<TeamMembersCubit>();
         final hasRoster =
             !state.loading && !state.loadFailed && state.members.isNotEmpty;
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () async {
             if (state.savingUserId == null) await cubit.load();
           },
@@ -88,7 +90,7 @@ class _SquadTabView extends StatelessWidget {
               if (state.loading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: Spacing.xxl),
-                  child: CupertinoActivityIndicator(),
+                  child: AppSpinner(),
                 )
               else if (state.loadFailed)
                 TextButton(
@@ -277,11 +279,19 @@ class _RosterRow extends StatelessWidget {
     final appColors = theme.extension<AppColors>() ?? AppColors.light;
     final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final teamRole =
-        player.isTeamOwner ? l10n.onboardingTeamLeader : l10n.onboardingPlayer;
+    final teamRole = !player.isTeamOwner
+        ? l10n.onboardingPlayer
+        : player.playsMatches
+            ? l10n.onboardingTeamLeader
+            : '${l10n.onboardingTeamLeader} · ${l10n.teamRoleNotPlaying}';
     final role =
         player.isFineAdmin ? '$teamRole · ${l10n.teamRoleFineAdmin}' : teamRole;
-    final position = player.position?.trim();
+    final rawPosition = player.position?.trim();
+    // Known positions are API values ("centre_back"); show their name. Older
+    // free-text positions are shown as typed.
+    final position = inFormPositions.contains(rawPosition)
+        ? inFormPositionLabel(rawPosition)
+        : rawPosition;
 
     return Material(
       color: appColors.surface,

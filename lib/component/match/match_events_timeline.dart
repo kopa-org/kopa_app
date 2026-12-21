@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/card/kopa_card.dart';
@@ -260,11 +261,8 @@ class _MatchEventsTimelineState extends State<MatchEventsTimeline> {
       setState(() {
         _events = previousEvents;
       });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.matchEventReorderFailed),
-        ),
-      );
+      AppMessenger.of(context)
+          .show(AppLocalizations.of(context)!.matchEventReorderFailed);
     } finally {
       if (mounted) {
         setState(() {

@@ -1,0 +1,160 @@
+{
+  "screen": "fine_box_add_menu",
+  "role": "admin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Overblik Overblik",
+      "rect": [
+        16.0,
+        101.0,
+        107.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Bødetyper",
+      "rect": [
+        212.0,
+        101.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Bøder",
+      "rect": [
+        348.0,
+        101.0,
+        48.0,
+        44.0
+      ]
+    },
+    {
+      "label": "HOLDETS KASSE ### kr ##% af alle bøder er betalt Indsamlet ### kr Mangler ### kr Se alle spilleres bøder",
+      "rect": [
+        16.0,
+        161.0,
+        380.0,
+        273.0
+      ]
+    },
+    {
+      "label": "MobilePay Box mangler Indsæt betalingslinket fra Del i din MobilePay Box. Det korte Box-nummer kan ikke åbne et betalingslink. Tilføj Box-link",
+      "rect": [
+        16.0,
+        446.0,
+        380.0,
+        162.0
+      ]
+    },
+    {
+      "label": "Se alle",
+      "rect": [
+        326.0,
+        632.0,
+        70.0,
+        48.0
+      ]
+    },
+    {
+      "label": "MT Mads ## kr #",
+      "rect": [
+        28.0,
+        782.0,
+        113.5,
+        133.0
+      ]
+    },
+    {
+      "label": "AA Ahmed ### kr #",
+      "rect": [
+        149.5,
+        712.0,
+        113.5,
+        203.0
+      ]
+    },
+    {
+      "label": "Giv bøde | Giv bøde",
+      "rect": [
+        257.5,
+        559.0,
+        134.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Indbetal | Indbetal",
+      "rect": [
+        264.0,
+        623.0,
+        128.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Hæv | Hæv",
+      "rect": [
+        290.5,
+        687.0,
+        101.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Ny registrering",
+      "rect": [
+        340.0,
+        755.0,
+        56.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        8.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        73.5,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        139.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Bødekasse Bødekasse",
+      "rect": [
+        204.0,
+        835.0,
+        134.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        356.0,
+        835.0,
+        48.0,
+        48.0
+      ]
+    }
+  ]
+}

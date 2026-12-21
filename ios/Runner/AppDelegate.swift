@@ -3,7 +3,7 @@ import UserNotifications
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let deepLinkChannelName = "dk.kopa.app/deep_links"
   private let deepLinkEventChannelName = "dk.kopa.app/deep_link_events"
   private var initialDeepLink: String?
@@ -15,62 +15,39 @@ import UIKit
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
     application.registerForRemoteNotifications()
-    GeneratedPluginRegistrant.register(with: self)
-
-    if let controller = window?.rootViewController as? FlutterViewController {
-      FlutterMethodChannel(
-        name: deepLinkChannelName,
-        binaryMessenger: controller.binaryMessenger
-      ).setMethodCallHandler { [weak self] call, result in
-        guard call.method == "getInitialLink" else {
-          result(FlutterMethodNotImplemented)
-          return
-        }
-
-        result(self?.initialDeepLink)
-        self?.initialDeepLink = nil
-      }
-
-      FlutterEventChannel(
-        name: deepLinkEventChannelName,
-        binaryMessenger: controller.binaryMessenger
-      ).setStreamHandler(self)
-    }
-
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  override func application(
-    _ application: UIApplication,
-    continue userActivity: NSUserActivity,
-    restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-  ) -> Bool {
-    if userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-       let url = userActivity.webpageURL,
-       handleKopaDeepLink(url) {
-      return true
+  // With the UIScene lifecycle the Flutter engine is created by the scene, so
+  // plugins and app-level channels are registered here instead of in
+  // didFinishLaunchingWithOptions.
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let messenger = engineBridge.applicationRegistrar.messenger()
+
+    FlutterMethodChannel(
+      name: deepLinkChannelName,
+      binaryMessenger: messenger
+    ).setMethodCallHandler { [weak self] call, result in
+      guard call.method == "getInitialLink" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+
+      result(self?.initialDeepLink)
+      self?.initialDeepLink = nil
     }
 
-    return super.application(
-      application,
-      continue: userActivity,
-      restorationHandler: restorationHandler
-    )
+    FlutterEventChannel(
+      name: deepLinkEventChannelName,
+      binaryMessenger: messenger
+    ).setStreamHandler(self)
   }
 
-  override func application(
-    _ app: UIApplication,
-    open url: URL,
-    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-  ) -> Bool {
-    if handleKopaDeepLink(url) {
-      return true
-    }
-
-    return super.application(app, open: url, options: options)
-  }
-
-  private func handleKopaDeepLink(_ url: URL) -> Bool {
+  /// Called by SceneDelegate for URLs and universal links. Returns true when
+  /// the link is a Kopa invite link and has been handled.
+  func handleKopaDeepLink(_ url: URL) -> Bool {
     guard isKopaInviteLink(url) else {
       return false
     }

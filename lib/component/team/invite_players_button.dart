@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/button/full_width_button.dart';
@@ -38,6 +39,7 @@ class _InvitePlayersButtonState extends State<InvitePlayersButton> {
       _errorMessage = null;
     });
 
+    final shareOrigin = shareOriginOf(context);
     try {
       final token =
           await context.read<OnboardingCubit>().fetchTeamJoinToken(team.id);
@@ -58,7 +60,10 @@ class _InvitePlayersButtonState extends State<InvitePlayersButton> {
       });
 
       final shareResult = await SharePlus.instance.share(
-        ShareParams(text: l10n.uiJoinOnKopa(team.title, inviteUri)),
+        ShareParams(
+          text: l10n.uiJoinOnKopa(team.title, inviteUri),
+          sharePositionOrigin: shareOrigin,
+        ),
       );
       AppAnalytics.logEvent(
         'team_invite_shared',

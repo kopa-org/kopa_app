@@ -1,8 +1,11 @@
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kopa/component/card/player_positions_card.dart';
 import 'package:kopa/component/dialog/lineup_visibility_confirmation_dialog.dart';
@@ -34,7 +37,6 @@ import 'package:kopa/theme/spacing.dart';
 import 'package:kopa/utils/app_analytics.dart';
 import 'package:kopa/utils/crash_reporting.dart';
 import 'package:kopa/template/match_detail_template.dart';
-import 'package:kopa/component/timeline/timeline_item.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/component/info_row/info_row.dart';
 import 'package:kopa/component/list_item/player_list_item.dart';
@@ -92,12 +94,16 @@ class MatchDetailsPage extends StatefulWidget {
   final Future<MatchDetails> Function(int) loadMatch;
   final Future<List<UserDetails>> Function() loadSquad;
 
+  /// The tab the page opens on.
+  final MatchDetailSegment initialSegment;
+
   const MatchDetailsPage({
     super.key,
     required this.matchId,
     this.initialMatch,
     this.heroTag,
     this.showBottomNavigationBar = true,
+    this.initialSegment = MatchDetailSegment.overview,
     this.loadMatch = MatchRepository.getMatch,
     this.loadSquad = UsersRepository.getSquad,
   });
@@ -122,7 +128,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   bool _isAddingExternalPlayer = false;
   int? _homeGoals;
   int? _awayGoals;
-  MatchDetailSegment _selectedSegment = MatchDetailSegment.overview;
+  late MatchDetailSegment _selectedSegment = widget.initialSegment;
 
   @override
   void initState() {
@@ -204,6 +210,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         : _buildAttendanceList(matchDetails, squad, user);
     final hasBeenPlayed = matchDetails.hasMatchBeenPlayed;
     final isTraining = matchDetails.isTraining;
+    final hasKickedOff =
+        !isTraining && !matchDetails.date.isAfter(DateTime.now());
+    final canRsvp = isTraining || user.playsMatches;
     final rsvpState = _matchRsvpStateFor(matchDetails, user.id);
     final attendeeCount = data == null
         ? matchDetails.registeredCount
@@ -335,14 +344,17 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       headerAction: headerAction,
       usePrematchLayout: true,
       attendanceHeaderInBody: true,
-      attendanceHeader: MatchRsvpCard(
-        status: rsvpState,
-        isTraining: isTraining,
-        isSaving: _isUpdatingRegistration,
-        onAccept: () => _registerForMatch(matchDetails),
-        onDecline: () => _unregisterFromMatch(matchDetails),
-        squadSelection: matchDetails.usesSquadSelection,
-      ),
+      // A leader who does not play is not asked whether they can come.
+      attendanceHeader: !canRsvp
+          ? null
+          : MatchRsvpCard(
+              status: rsvpState,
+              isTraining: isTraining,
+              isSaving: _isUpdatingRegistration,
+              onAccept: () => _registerForMatch(matchDetails),
+              onDecline: () => _unregisterFromMatch(matchDetails),
+              squadSelection: matchDetails.usesSquadSelection,
+            ),
       bottomNavigationBar: bottomNavigationBar,
       useParentBottomNavigationBar: !widget.showBottomNavigationBar,
       floatingActionButton: externalPlayerFab,
@@ -351,26 +363,24 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       attendanceSegmentLabel: l10n.matchRsvpAttendeeCount(attendeeCount),
       timelineTitle: l10n.matchDetailsMatchEvents,
       timelineSegmentLabel: l10n.matchDetailsMatchEvents,
-      showTimelineSegment: !isTraining,
+      // Nothing has happened before kickoff, so the section stays away
+      // until then.
+      showTimelineSegment: hasKickedOff,
       timelineInOverview: true,
-      timelinePreview: !isTraining && matchDetails.date.isAfter(DateTime.now()),
-      timelinePreviewMessage: l10n.matchDetailsMatchEventsUnavailable,
-      timelineItems: isTraining
-          ? const []
-          : matchDetails.date.isAfter(DateTime.now())
-              ? _buildMatchEventsPreviewItems(l10n)
-              : [
-                  MatchEventsTimeline(
-                    events: matchDetails.matchEventDetailsList ?? const [],
-                    canAddEvent: true,
-                    canReorderEvents: true,
-                    onAddEvent: () => addMatchEvent(user),
-                    onDeleteEvent: _deleteMatchEvent,
-                    onReorderEvents: _reorderMatchEvents,
-                    showFullTime: false,
-                    showTitle: false,
-                  )
-                ],
+      timelineItems: hasKickedOff
+          ? [
+              MatchEventsTimeline(
+                events: matchDetails.matchEventDetailsList ?? const [],
+                canAddEvent: true,
+                canReorderEvents: true,
+                onAddEvent: () => addMatchEvent(user),
+                onDeleteEvent: _deleteMatchEvent,
+                onReorderEvents: _reorderMatchEvents,
+                showFullTime: false,
+                showTitle: false,
+              )
+            ]
+          : const [],
       infoRows: _buildPracticalInfoRows(matchDetails),
       overviewWidgets: [if (tasksSection != null) tasksSection],
       votingModule: null,
@@ -388,32 +398,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     setState(() {
       _selectedSegment = segment;
     });
-  }
-
-  List<Widget> _buildMatchEventsPreviewItems(AppLocalizations l10n) {
-    return [
-      TimelineItem(
-        title: l10n.matchTimelineKickoff,
-        time: "0'",
-        icon: Icons.play_arrow,
-      ),
-      TimelineItem(
-        title: l10n.matchTimelineGoal,
-        time: "23'",
-        icon: Icons.sports_soccer,
-      ),
-      TimelineItem(
-        title: l10n.matchTimelineSubstitution,
-        time: "67'",
-        icon: Icons.swap_horiz,
-      ),
-      TimelineItem(
-        title: l10n.matchTimelineFullTime,
-        time: "90'",
-        icon: Icons.flag,
-        isLast: true,
-      ),
-    ];
   }
 
   Widget _buildMatchDetailsBottomNavigationBar(BuildContext context) {
@@ -685,7 +669,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final pickedIds = {for (final player in picked) player.id};
     final available = squad
         .where((member) =>
-            !withdrawnIds.contains(member.id) && !pickedIds.contains(member.id))
+            member.playsMatches &&
+            !withdrawnIds.contains(member.id) &&
+            !pickedIds.contains(member.id))
         .toList();
     final external = match.externalPlayerDetailsList ?? const [];
 
@@ -700,7 +686,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         trailing: !canPick
             ? null
             : saving
-                ? const CupertinoActivityIndicator()
+                ? const AppSpinner()
                 : isPicked
                     ? IconButton(
                         key: ValueKey('squad-unpick-${player.id}'),
@@ -772,11 +758,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.matchSquadSelectFailed),
-          ),
-        );
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.matchSquadSelectFailed);
       }
     } finally {
       if (mounted) setState(() => _savingSquadPickUserIds.remove(userId));
@@ -876,8 +859,11 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         .map((attendance) => attendance.userDetails.id)
         .toSet();
 
+    // A leader who does not play matches is not expected to answer.
     return squad
-        .where((member) => !attendanceUserIds.contains(member.id))
+        .where((member) =>
+            !attendanceUserIds.contains(member.id) &&
+            (member.playsMatches || match.isTraining))
         .toList();
   }
 
@@ -993,12 +979,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                AppLocalizations.of(context)!.uiCouldNotUpdateTheApprovalTry),
-          ),
-        );
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.uiCouldNotUpdateTheApprovalTry);
       }
     } finally {
       if (mounted) {
@@ -1036,11 +1018,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!
-                .uiCouldNotApproveEveryoneTryAgain),
-          ),
+        AppMessenger.of(context).show(
+          AppLocalizations.of(context)!.uiCouldNotApproveEveryoneTryAgain,
         );
       }
     } finally {
@@ -1135,7 +1114,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   Future<void> _openLineupEditor(MatchDetails match, UserDetails user) async {
     final updatedMatch = await Navigator.of(context).push<MatchDetails>(
-      CupertinoPageRoute(
+      MaterialPageRoute(
         builder: (context) => LineupEditorPage(
           match: match,
           playerCount: _teamPlayerCount(match, user),
@@ -1159,7 +1138,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     if (_isUpdatingLineupVisibility) return;
 
     if (!match.lineupVisible) {
-      final shouldReveal = await showCupertinoDialog<bool>(
+      final shouldReveal = await showAdaptiveDialog<bool>(
             context: context,
             builder: (_) => const LineupVisibilityConfirmationDialog(),
           ) ??
@@ -1191,12 +1170,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                AppLocalizations.of(context)!.uiCouldNotChangeTheVisibilityTry),
-          ),
-        );
+        AppMessenger.of(context).show(
+            AppLocalizations.of(context)!.uiCouldNotChangeTheVisibilityTry);
       }
     } finally {
       if (mounted) {
@@ -1221,11 +1196,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-                  Text(AppLocalizations.of(context)!.externalPlayerAddFailed)),
-        );
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.externalPlayerAddFailed);
       }
     } finally {
       if (mounted) setState(() => _isAddingExternalPlayer = false);
@@ -1248,11 +1220,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.eventRsvpFailed),
-          ),
-        );
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.eventRsvpFailed);
       }
     } finally {
       if (mounted) {
@@ -1279,11 +1248,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.eventRsvpFailed),
-          ),
-        );
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.eventRsvpFailed);
       }
     } finally {
       if (mounted) {
@@ -1348,17 +1314,17 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   Future<bool> _confirmDeletion(String title) async {
     final l10n = AppLocalizations.of(context)!;
-    return await showCupertinoDialog<bool>(
+    return await showAdaptiveDialog<bool>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
+          builder: (dialogContext) => AlertDialog.adaptive(
             title: Text(title),
             content: Text(l10n.matchDeleteConfirmation),
             actions: [
-              CupertinoDialogAction(
+              AppDialogAction(
                 child: Text(l10n.commonCancel),
                 onPressed: () => Navigator.of(dialogContext).pop(false),
               ),
-              CupertinoDialogAction(
+              AppDialogAction(
                 isDestructiveAction: true,
                 child: Text(l10n.commonDelete),
                 onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -1371,12 +1337,12 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   Future<void> _showDeletionError(String message) async {
     if (!mounted) return;
-    await showCupertinoDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         content: Text(message),
         actions: [
-          CupertinoDialogAction(
+          AppDialogAction(
             child: Text(AppLocalizations.of(context)!.commonOk),
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
@@ -1702,7 +1668,7 @@ class _AttendanceApprovalRow extends StatelessWidget {
               const SizedBox(
                 width: 32,
                 height: 32,
-                child: CupertinoActivityIndicator(),
+                child: AppSpinner(),
               )
             else if (!isEditing && attendance.isSelected != null)
               _AttendanceSelectionBadge(
@@ -1935,7 +1901,7 @@ class _ApproveAllAttendancesButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isSaving)
-                CupertinoActivityIndicator(color: AppColors.of(context).white)
+                AppSpinner(color: AppColors.of(context).white)
               else ...[
                 Icon(
                   CupertinoIcons.checkmark_alt_circle,

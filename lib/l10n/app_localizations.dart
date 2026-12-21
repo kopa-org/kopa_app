@@ -614,12 +614,6 @@ abstract class AppLocalizations {
   /// **'Match events'**
   String get matchDetailsMatchEvents;
 
-  /// No description provided for @matchDetailsMatchEventsUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Match events will become available once the match result has been entered.'**
-  String get matchDetailsMatchEventsUnavailable;
-
   /// No description provided for @externalPlayerTitle.
   ///
   /// In en, this message translates to:
@@ -973,6 +967,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit poll'**
   String get matchPollEdit;
+
+  /// No description provided for @matchPollShowAllVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all votes'**
+  String get matchPollShowAllVotes;
+
+  /// No description provided for @matchPollHideVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide votes'**
+  String get matchPollHideVotes;
 
   /// No description provided for @matchPollCreateTitle.
   ///
@@ -1712,6 +1718,18 @@ abstract class AppLocalizations {
   /// **'Outstanding'**
   String get fineBoxOutstanding;
 
+  /// No description provided for @fineBoxWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get fineBoxWithdrawn;
+
+  /// No description provided for @fineBoxInBoxNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In the box right now'**
+  String get fineBoxInBoxNow;
+
   /// No description provided for @fineBoxPaidPercent.
   ///
   /// In en, this message translates to:
@@ -1724,17 +1742,17 @@ abstract class AppLocalizations {
   /// **'Give fine'**
   String get fineBoxGiveFine;
 
-  /// No description provided for @fineBoxGiveFineHint.
-  ///
-  /// In en, this message translates to:
-  /// **'To one or more players'**
-  String get fineBoxGiveFineHint;
-
   /// No description provided for @fineBoxDeposit.
   ///
   /// In en, this message translates to:
   /// **'Deposit'**
   String get fineBoxDeposit;
+
+  /// No description provided for @fineBoxAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get fineBoxAddEntry;
 
   /// No description provided for @fineBoxPodiumTitle.
   ///
@@ -1748,11 +1766,17 @@ abstract class AppLocalizations {
   /// **'No outstanding fines. The squad has a clean sheet!'**
   String get fineBoxPodiumEmpty;
 
-  /// No description provided for @fineBoxRecentTitle.
+  /// No description provided for @fineBoxActivityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Latest fines'**
-  String get fineBoxRecentTitle;
+  /// **'Activity'**
+  String get fineBoxActivityTitle;
+
+  /// No description provided for @fineBoxActivityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet.'**
+  String get fineBoxActivityEmpty;
 
   /// No description provided for @fineBoxRecentEmpty.
   ///
@@ -2114,6 +2138,30 @@ abstract class AppLocalizations {
   /// **'Remove as fine admin'**
   String get teamRoleRemoveFineAdmin;
 
+  /// No description provided for @teamRoleStopPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not play matches'**
+  String get teamRoleStopPlaying;
+
+  /// No description provided for @teamRoleStartPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Also plays matches'**
+  String get teamRoleStartPlaying;
+
+  /// No description provided for @teamRoleNotPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Not playing'**
+  String get teamRoleNotPlaying;
+
+  /// No description provided for @homeNotPlayingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not play matches'**
+  String get homeNotPlayingHint;
+
   /// No description provided for @fineBoxWithdraw.
   ///
   /// In en, this message translates to:
@@ -2167,12 +2215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not record the withdrawal. Try again.'**
   String get fineBoxWithdrawFailed;
-
-  /// No description provided for @fineBoxWithdrawalsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdrawals'**
-  String get fineBoxWithdrawalsTitle;
 
   /// No description provided for @fineBoxWithdrawalNoNote.
   ///
@@ -2233,12 +2275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All fines'**
   String get fineBoxAllFinesTitle;
-
-  /// No description provided for @fineBoxInBox.
-  ///
-  /// In en, this message translates to:
-  /// **'In the box'**
-  String get fineBoxInBox;
 
   /// No description provided for @fineBoxAllPaid.
   ///
@@ -4466,12 +4502,6 @@ abstract class AppLocalizations {
   /// **'SHOW FULL TABLE'**
   String get uiShowFullTable;
 
-  /// No description provided for @uiTheFineBox.
-  ///
-  /// In en, this message translates to:
-  /// **'THE FINE BOX'**
-  String get uiTheFineBox;
-
   /// No description provided for @uiTotalFines.
   ///
   /// In en, this message translates to:
@@ -6001,6 +6031,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Me'**
   String get settingsSectionMe;
+
+  /// No description provided for @settingsSectionFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get settingsSectionFeatures;
+
+  /// No description provided for @settingsFeatureStatisticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get settingsFeatureStatisticsTitle;
+
+  /// No description provided for @settingsFeatureStatisticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, assists and leaderboards for the team'**
+  String get settingsFeatureStatisticsSubtitle;
+
+  /// No description provided for @settingsFeatureFineBoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine box'**
+  String get settingsFeatureFineBoxTitle;
+
+  /// No description provided for @settingsFeatureFineBoxSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fines, payments and the team kitty'**
+  String get settingsFeatureFineBoxSubtitle;
+
+  /// No description provided for @settingsFeaturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching a feature off hides it for the whole team. Nothing is deleted, and you can switch it back on.'**
+  String get settingsFeaturesHint;
+
+  /// No description provided for @settingsPlaysMatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I play matches'**
+  String get settingsPlaysMatchesTitle;
+
+  /// No description provided for @settingsPlaysMatchesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off if you don\'t play yourself. Then you can\'t be picked.'**
+  String get settingsPlaysMatchesSubtitle;
 
   /// No description provided for @settingsInvitePlayers.
   ///

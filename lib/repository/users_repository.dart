@@ -75,6 +75,38 @@ class UsersRepository {
     return UserDetails.fromJson(jsonDecode(response.body)['user']);
   }
 
+  /// Sets whether a team leader also plays matches (team leaders only).
+  static Future<UserDetails> updatePlaysMatches({
+    required int teamId,
+    required int userId,
+    required bool playsMatches,
+  }) async {
+    final response = await _apiClient.patchJson(
+      Uri.parse(
+          '${ApiConfig.baseUrl}/teams/$teamId/members/$userId/plays_matches'),
+      body: {'plays_matches': playsMatches},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update plays matches');
+    }
+    return UserDetails.fromJson(jsonDecode(response.body)['user']);
+  }
+
+  /// Saves which of the team's available features are switched off.
+  static Future<TeamDetails> updateTeamFeatures({
+    required int teamId,
+    required List<String> disabledFeatures,
+  }) async {
+    final response = await _apiClient.patchJson(
+      Uri.parse('${ApiConfig.baseUrl}/teams/$teamId/settings'),
+      body: {'disabled_features': disabledFeatures},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update team features');
+    }
+    return TeamDetails.fromJson(jsonDecode(response.body)['team']);
+  }
+
   static Future<int> createPlayer(String name, String email) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/user');
 

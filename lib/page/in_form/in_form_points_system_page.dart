@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -42,7 +43,7 @@ class _InFormPointsSystemPageState extends State<InFormPointsSystemPage> {
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return Center(
-              child: CircularProgressIndicator(color: colors.grass),
+              child: AppSpinner.large(color: colors.grass),
             );
           }
           if (!snapshot.hasData) {

@@ -42,9 +42,12 @@ class SeasonSelectorButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final borderRadius = BorderRadius.circular(Spacing.borderRadiusFull);
 
+    // excludeSemantics drops the InkWell's tap action, so the node must
+    // carry it, or screen readers can't open the picker.
     return Semantics(
       button: onTap != null,
       label: l10n.matchSeasonSelectorLabel(season.name),
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: colors.white,

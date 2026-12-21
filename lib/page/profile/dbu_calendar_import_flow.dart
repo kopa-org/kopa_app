@@ -1,3 +1,4 @@
+import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'dart:convert';
 
 import 'package:kopa/l10n/current_l10n.dart';
@@ -143,23 +144,24 @@ class DbuCalendarImportFlow {
       return _CalendarImportMode.startNewSeason;
     }
 
-    final startNewSeason = await showDialog<bool>(
+    final startNewSeason = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(AppLocalizations.of(context)!.uiStartNewSeason),
         content: Text(
           AppLocalizations.of(context)!.uiNewSeasonBody,
         ),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(null),
             child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
           ),
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(AppLocalizations.of(context)!.uiUpdateCurrent),
           ),
-          FilledButton(
+          AppDialogAction(
+            isPrimary: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(AppLocalizations.of(context)!.uiStartNewSeason2),
           ),
@@ -218,19 +220,20 @@ class DbuCalendarImportFlow {
         ? AppLocalizations.of(context)!.uiMatchSingular
         : AppLocalizations.of(context)!.uiMatchPlural;
 
-    return showDialog<bool>(
+    return showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(AppLocalizations.of(context)!.uiMissingResults),
         content: Text(
           AppLocalizations.of(context)!.uiMissingResultsBody(count, matchLabel),
         ),
         actions: [
-          TextButton(
+          AppDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(AppLocalizations.of(context)!.uiGoBack),
           ),
-          FilledButton(
+          AppDialogAction(
+            isPrimary: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(AppLocalizations.of(context)!.uiStartAnyway),
           ),
@@ -377,19 +380,20 @@ class DbuCalendarImportFlow {
     BuildContext context,
     String teamLabel,
   ) async {
-    final searchManually = await showDialog<bool>(
+    final searchManually = await showAdaptiveDialog<bool>(
       context: context,
       builder: (dialogContext) {
         final l10n = AppLocalizations.of(dialogContext)!;
-        return AlertDialog(
+        return AlertDialog.adaptive(
           title: Text(l10n.uiDbuNoCurrentProgramTitle),
           content: Text(l10n.uiDbuNoCurrentProgram(teamLabel)),
           actions: [
-            TextButton(
+            AppDialogAction(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(l10n.commonOk),
             ),
-            FilledButton(
+            AppDialogAction(
+              isPrimary: true,
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(l10n.uiDbuFindTeamYourself),
             ),
@@ -404,11 +408,11 @@ class DbuCalendarImportFlow {
     BuildContext context,
     DbuPublicClubTeam candidate,
   ) {
-    return showDialog<_PublicChoice>(
+    return showAdaptiveDialog<_PublicChoice>(
       context: context,
       builder: (dialogContext) {
         final l10n = AppLocalizations.of(dialogContext)!;
-        return AlertDialog(
+        return AlertDialog.adaptive(
           title: Text(l10n.uiDbuIsThisYourTeam),
           content: Text(
             [
@@ -418,12 +422,13 @@ class DbuCalendarImportFlow {
             ].join('\n'),
           ),
           actions: [
-            TextButton(
+            AppDialogAction(
               onPressed: () => Navigator.of(dialogContext)
                   .pop(const _PublicChoice.searchManually()),
               child: Text(l10n.uiDbuNotOurTeam),
             ),
-            FilledButton(
+            AppDialogAction(
+              isPrimary: true,
               onPressed: () => Navigator.of(dialogContext)
                   .pop(_PublicChoice.team(candidate)),
               child: Text(l10n.uiDbuImportThisTeam),
@@ -439,51 +444,40 @@ class DbuCalendarImportFlow {
     List<DbuPublicClubTeam> candidates, {
     String? legacyTitle,
   }) {
-    return showDialog<_PublicChoice>(
+    final l10n = AppLocalizations.of(context)!;
+    return showAppChoiceDialog<_PublicChoice>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.uiChooseDbuTeam),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: candidates.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final candidate = candidates[index];
-              final details = [
-                if (candidate.leaderNames.isNotEmpty)
-                  AppLocalizations.of(context)!.uiTeamLeaderNames(
-                    candidate.leaderNames.join(', '),
-                  ),
-                if (legacyTitle != null) _seasonRowLabel(candidate),
-              ];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                // Every candidate came from the same Mit DBU label, so show
-                // the DBU pool itself to tell them apart.
-                title: Text(legacyTitle ?? _seasonRowLabel(candidate)),
-                subtitle: details.isEmpty ? null : Text(details.join('\n')),
-                onTap: () => Navigator.of(dialogContext)
-                    .pop(_PublicChoice.team(candidate)),
-              );
-            },
+      title: l10n.uiChooseDbuTeam,
+      cancelLabel: l10n.fineBoxDeleteCancel,
+      choices: [
+        for (final candidate in candidates)
+          AppDialogChoice(
+            value: _PublicChoice.team(candidate),
+            // Every candidate came from the same Mit DBU label, so show
+            // the DBU pool itself to tell them apart.
+            title: legacyTitle ?? _seasonRowLabel(candidate),
+            subtitle: _candidateDetails(l10n, candidate, legacyTitle),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.fineBoxDeleteCancel),
+        if (legacyTitle == null)
+          AppDialogChoice(
+            value: const _PublicChoice.searchManually(),
+            title: l10n.uiDbuTeamNotListed,
           ),
-          if (legacyTitle == null)
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext)
-                  .pop(const _PublicChoice.searchManually()),
-              child: Text(AppLocalizations.of(context)!.uiDbuTeamNotListed),
-            ),
-        ],
-      ),
+      ],
     );
+  }
+
+  static String? _candidateDetails(
+    AppLocalizations l10n,
+    DbuPublicClubTeam candidate,
+    String? legacyTitle,
+  ) {
+    final details = [
+      if (candidate.leaderNames.isNotEmpty)
+        l10n.uiTeamLeaderNames(candidate.leaderNames.join(', ')),
+      if (legacyTitle != null) _seasonRowLabel(candidate),
+    ];
+    return details.isEmpty ? null : details.join('\n');
   }
 
   static String _seasonRowLabel(DbuPublicClubTeam team) {
