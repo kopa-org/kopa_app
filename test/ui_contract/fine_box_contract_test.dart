@@ -5,6 +5,7 @@ import 'package:kopa/navigation/app_router.dart';
 
 import 'support/app_harness.dart';
 import 'support/screen_contract.dart';
+import 'support/test_roles.dart';
 
 Finder _segment(String name) => find.byKey(ValueKey('fine-box-segment-$name'));
 
@@ -59,6 +60,41 @@ void main() {
         () => find.text(da.mobilePayBoxAdd),
         roles: leaders,
         scrollIntoView: true,
+      ),
+    ],
+  ));
+
+  // A new box: no breakdown of zeros, but the way in to the players' fines.
+  testScreenContract(ScreenContract(
+    name: 'fine_box_overview_empty',
+    location: AppRouter.fineBox,
+    roles: const {TestRole.teamLeader},
+    fixtures: (backend, _) => backend.get(
+      '/fine/fine_box',
+      (_) => {
+        'fine_box': {
+          'id': 1,
+          'mobilepay_box_id': null,
+          'current_amount': 0,
+          'total_owed_amount': 0,
+          'user_fine_details': <dynamic>[],
+          'withdrawals': <dynamic>[],
+          'created_at': '2026-01-01T12:00:00Z',
+          'updated_at': '2026-01-01T12:00:00Z',
+        },
+      },
+    ),
+    open: (tester, _) => tapAndSettle(tester, _segment('overview')),
+    controls: [
+      UiControl(
+        'see all players\' fines',
+        () => find.text(da.fineBoxHeroSeePlayers),
+        roles: allRoles,
+      ),
+      UiControl(
+        'collected and outstanding',
+        () => find.text(da.fineBoxCollected),
+        roles: const {},
       ),
     ],
   ));

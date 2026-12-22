@@ -36,14 +36,14 @@
         16.0,
         157.0,
         343.0,
-        273.0
+        285.0
       ]
     },
     {
       "label": "MobilePay Box mangler Indsæt betalingslinket fra Del i din MobilePay Box. Det korte Box-nummer kan ikke åbne et betalingslink. Tilføj Box-link",
       "rect": [
         16.0,
-        442.0,
+        454.0,
         343.0,
         162.0
       ]
@@ -52,9 +52,9 @@
       "label": "Se alle",
       "rect": [
         289.0,
-        628.0,
+        640.0,
         70.0,
-        39.0
+        27.0
       ]
     },
     {

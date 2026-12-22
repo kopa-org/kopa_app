@@ -413,7 +413,9 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
                   ? l10n.fineBoxPodiumNoFines
                   : l10n.fineBoxPodiumEmpty,
               mascot: _heartMascot,
-              color: AppColors.of(context).lightGrass,
+              // The hero above is the page's one mint panel.
+              color: AppColors.of(context).surface,
+              mascotColor: AppColors.of(context).grass,
             )
           else
             _FinePodium(
@@ -971,6 +973,13 @@ class _TeamHero extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
 
+    final hasActivity = hasFines || collected > 0 || withdrawn != null;
+    // The unpaid part of the bar and its legend.
+    final outstandingColor = Color.alphaBlend(
+      appColors.divider.withValues(alpha: .55),
+      appColors.surface,
+    );
+
     final hero = _HeroShell(
       color: appColors.lightGrass,
       mascot: _thumbMascot,
@@ -996,39 +1005,42 @@ class _TeamHero extends StatelessWidget {
         ),
       ],
       footer: [
-        _AnimatedProgressBar(
-          value: progress,
-          trackColor: appColors.surface.withValues(alpha: .7),
-          fillColor: appColors.grass,
-        ),
-        const SizedBox(height: Spacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: _HeroStat(
-                label: l10n.fineBoxCollected,
-                value: _kr(collected.round()),
-                dotColor: appColors.grass,
-              ),
-            ),
-            Expanded(
-              child: _HeroStat(
-                label: l10n.fineBoxOutstanding,
-                value: _kr(outstanding.round()),
-                dotColor: appColors.surface,
-              ),
-            ),
-            if (withdrawn != null)
+        // A new box has nothing to break down yet.
+        if (hasActivity) ...[
+          _AnimatedProgressBar(
+            value: progress,
+            trackColor: outstandingColor,
+            fillColor: appColors.grass,
+          ),
+          const SizedBox(height: Spacing.md),
+          Row(
+            children: [
               Expanded(
                 child: _HeroStat(
-                  label: l10n.fineBoxWithdrawn,
-                  value: _kr(withdrawn!.round()),
-                  dotColor: appColors.dirt,
+                  label: l10n.fineBoxCollected,
+                  value: _kr(collected.round()),
+                  dotColor: appColors.grass,
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: Spacing.md),
+              Expanded(
+                child: _HeroStat(
+                  label: l10n.fineBoxOutstanding,
+                  value: _kr(outstanding.round()),
+                  dotColor: outstandingColor,
+                ),
+              ),
+              if (withdrawn != null)
+                Expanded(
+                  child: _HeroStat(
+                    label: l10n.fineBoxWithdrawn,
+                    value: _kr(withdrawn!.round()),
+                    dotColor: appColors.dirt,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: Spacing.md),
+        ],
         Row(
           children: [
             Expanded(
@@ -1144,6 +1156,8 @@ class _DebtFreeHero extends StatelessWidget {
   }
 }
 
+/// A panel with the main figure on [color] and any details on white below,
+/// so the colour points at the figure instead of filling the screen.
 class _HeroShell extends StatelessWidget {
   final Color color;
   final String mascot;
@@ -1164,35 +1178,44 @@ class _HeroShell extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: color,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(Spacing.borderRadiusLargeIncreased),
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned(
-            top: 8,
-            right: -6,
-            child: _FloatingMascot(asset: mascot, color: mascotColor),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(Spacing.lg - 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ColoredBox(
+            color: color,
+            child: Stack(
               children: [
+                Positioned(
+                  top: 8,
+                  right: -6,
+                  child: _FloatingMascot(asset: mascot, color: mascotColor),
+                ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 96),
+                  padding: const EdgeInsets.all(Spacing.lg - 4).copyWith(
+                    right: Spacing.lg - 4 + 96,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: header,
                   ),
                 ),
-                if (footer.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.lg - 4),
-                  ...footer,
-                ],
               ],
             ),
           ),
+          if (footer.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.lg - 4,
+                vertical: Spacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: footer,
+              ),
+            ),
         ],
       ),
     );
@@ -2415,10 +2438,14 @@ class _MascotMessage extends StatelessWidget {
   final String mascot;
   final Color color;
 
+  /// Defaults to the text colour.
+  final Color? mascotColor;
+
   const _MascotMessage({
     required this.text,
     required this.mascot,
     required this.color,
+    this.mascotColor,
   });
 
   @override
@@ -2432,7 +2459,11 @@ class _MascotMessage extends StatelessWidget {
       padding: const EdgeInsets.all(Spacing.md),
       child: Row(
         children: [
-          InFormMascot(asset: mascot, size: 64, color: appColors.dirt),
+          InFormMascot(
+            asset: mascot,
+            size: 64,
+            color: mascotColor ?? appColors.dirt,
+          ),
           const SizedBox(width: Spacing.md),
           Expanded(
             child: Text(
