@@ -424,7 +424,7 @@ class _MainTabNavigationBar extends StatelessWidget {
             : GlassTabBarExtraButton(
                 icon: KeyedSubtree(
                   key: add.buttonKey,
-                  child: const Icon(CupertinoIcons.add),
+                  child: Icon(add.icon),
                 ),
                 label: add.label,
                 iconColor: AppColors.of(context).dirt,

@@ -43,7 +43,7 @@ snackbar, refresh indicator or switch is used outside these helpers.
    banner that drops in from the top, above every page and sheet, so it can
    no longer be hidden under a page.
 4. **Where "+" lives.** iPhone: at the trailing end of the tab bar, as iOS 26
-   apps do, for pages under the tab bar (Matches, Fine box). A page opened
+   apps do, for pages under the tab bar (Matches, Fine box, and inviting players on Squad). A page opened
    without the tab bar keeps "+" in its header. Android: floating button, as
    before. A page declares its actions with `TabBarAddActions`
    (`component/button/tab_bar_add_button.dart`).

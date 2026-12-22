@@ -4,19 +4,10 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "Inviter spillere",
-      "rect": [
-        16.0,
-        107.0,
-        380.0,
-        48.0
-      ]
-    },
-    {
       "label": "JK Jonas Kasserer Målmand · Spiller · Bødeansvarlig",
       "rect": [
         16.0,
-        192.0,
+        128.0,
         380.0,
         76.0
       ]
@@ -25,7 +16,7 @@
       "label": "SH Sofie Holdleder Stopper · Holdleder",
       "rect": [
         16.0,
-        313.0,
+        249.0,
         380.0,
         77.0
       ]
@@ -34,7 +25,7 @@
       "label": "LL Lise Libero Back / wingback · Spiller",
       "rect": [
         16.0,
-        390.0,
+        326.0,
         380.0,
         76.0
       ]
@@ -43,7 +34,7 @@
       "label": "MT Mads Testesen Midtbane · Holdleder",
       "rect": [
         16.0,
-        511.0,
+        447.0,
         380.0,
         77.0
       ]
@@ -52,7 +43,7 @@
       "label": "PP Peter Playmaker Offensiv midtbane · Spiller",
       "rect": [
         16.0,
-        588.0,
+        524.0,
         380.0,
         76.0
       ]
@@ -61,9 +52,18 @@
       "label": "AA Ahmed Angriber Angriber · Spiller",
       "rect": [
         16.0,
-        709.0,
+        645.0,
         380.0,
         76.0
+      ]
+    },
+    {
+      "label": "Inviter spillere",
+      "rect": [
+        229.0,
+        755.0,
+        167.0,
+        56.0
       ]
     },
     {

@@ -10,7 +10,10 @@ import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/scaffold/tab_page_header.dart';
-import 'package:kopa/component/team/invite_players_button.dart';
+import 'package:kopa/component/button/nav_bar_add_button.dart';
+import 'package:kopa/component/button/tab_bar_add_button.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/team/invite_players.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/page/profile/player_profile_page.dart';
 import 'package:kopa/theme/app_colors.dart';
@@ -29,91 +32,140 @@ class ProfileTab extends StatelessWidget {
       );
 }
 
-class _SquadTabView extends StatelessWidget {
+class _SquadTabView extends StatefulWidget {
   const _SquadTabView();
+
+  @override
+  State<_SquadTabView> createState() => _SquadTabViewState();
+}
+
+class _SquadTabViewState extends State<_SquadTabView> {
+  static const _inviteKey = ValueKey('invite-players');
+
+  bool _isInviting = false;
+
+  Future<void> _invite() async {
+    if (_isInviting) return;
+    final messenger = AppMessenger.of(context);
+    setState(() => _isInviting = true);
+    final error = await sharePlayerInvite(context, source: 'squad');
+    if (!mounted) return;
+    setState(() => _isInviting = false);
+    if (error != null) messenger.show(error);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return PageScaffold.tab(
-      title: l10n.teamSquadTitle,
-      backgroundColor: colors.background,
-      systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: colors.background,
-        systemNavigationBarColor: colors.surface,
-      ),
-      body: BlocConsumer<TeamMembersCubit, TeamMembersState>(
-          listener: (context, state) {
-        if (state.loading || state.loadFailed || state.savingUserId != null) {
-          return;
-        }
-        final auth = context.read<AuthCubit>();
-        final current = auth.state.user;
-        if (current == null) return;
-        for (final member in state.members) {
-          if (member.id == current.id &&
-              (member.isTeamOwner != current.isTeamOwner ||
-                  member.isFineAdmin != current.isFineAdmin)) {
-            auth.updateUser(current.withTeamRole(member.isTeamOwner,
-                isFineAdmin: member.isFineAdmin));
-            break;
-          }
-        }
-      }, builder: (context, state) {
-        final cubit = context.read<TeamMembersCubit>();
-        final hasRoster =
-            !state.loading && !state.loadFailed && state.members.isNotEmpty;
-        return RefreshIndicator.adaptive(
-          onRefresh: () async {
-            if (state.savingUserId == null) await cubit.load();
-          },
-          // One list for every state so the title always stays in place.
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              Spacing.md,
-              Spacing.sm,
-              Spacing.md,
-              Spacing.md + mainTabBottomContentPadding(context),
-            ),
-            children: [
-              TabPageHeader(
-                title: l10n.teamSquadTitle,
-                subtitle: hasRoster
-                    ? l10n.teamSquadCount(state.members.length)
-                    : null,
-              ),
-              const SizedBox(height: 20),
-              const InvitePlayersButton(source: 'squad'),
-              const SizedBox(height: Spacing.md),
-              if (state.loading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: Spacing.xxl),
-                  child: AppSpinner(),
-                )
-              else if (state.loadFailed)
-                TextButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.teamSquadLoadFailed),
-                )
-              else if (state.members.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-                  child: Text(l10n.teamSquadEmpty),
-                )
-              else
-                ..._positionGroups(l10n, state.members).expand((group) => [
-                      _RosterGroupTitle(
-                          title: group.title, count: group.players.length),
-                      const SizedBox(height: Spacing.sm),
-                      _RosterCard(squad: group.players),
-                      const SizedBox(height: Spacing.lg),
-                    ]),
-            ],
+    // Like creating a match: iPhone has the button in the tab bar, Android
+    // floats it above the bar.
+    final inTabBar = usesNavBarAddButton(context);
+    return TabBarAddActions(
+      buttonKey: _inviteKey,
+      label: l10n.settingsInvitePlayers,
+      icon: CupertinoIcons.person_add,
+      actions: [
+        if (inTabBar)
+          AddAction(
+            label: l10n.settingsInvitePlayers,
+            icon: CupertinoIcons.person_add,
+            onPressed: _invite,
           ),
-        );
-      }),
+      ],
+      child: PageScaffold.tab(
+        title: l10n.teamSquadTitle,
+        floatingActionButton: inTabBar
+            ? null
+            : FloatingActionButton.extended(
+                key: _inviteKey,
+                heroTag: 'invite-players-fab',
+                backgroundColor: AppColors.matchDetailsHeader,
+                foregroundColor: colors.white,
+                onPressed: _isInviting ? null : _invite,
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: Text(_isInviting
+                    ? l10n.uiFetchingLink
+                    : l10n.settingsInvitePlayers),
+              ),
+        backgroundColor: colors.background,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: colors.background,
+          systemNavigationBarColor: colors.surface,
+        ),
+        body: BlocConsumer<TeamMembersCubit, TeamMembersState>(
+            listener: (context, state) {
+          if (state.loading || state.loadFailed || state.savingUserId != null) {
+            return;
+          }
+          final auth = context.read<AuthCubit>();
+          final current = auth.state.user;
+          if (current == null) return;
+          for (final member in state.members) {
+            if (member.id == current.id &&
+                (member.isTeamOwner != current.isTeamOwner ||
+                    member.isFineAdmin != current.isFineAdmin)) {
+              auth.updateUser(current.withTeamRole(member.isTeamOwner,
+                  isFineAdmin: member.isFineAdmin));
+              break;
+            }
+          }
+        }, builder: (context, state) {
+          final cubit = context.read<TeamMembersCubit>();
+          final hasRoster =
+              !state.loading && !state.loadFailed && state.members.isNotEmpty;
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              if (state.savingUserId == null) await cubit.load();
+            },
+            // One list for every state so the title always stays in place.
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                Spacing.md,
+                Spacing.sm,
+                Spacing.md,
+                // Android: the last player scrolls clear of the button.
+                Spacing.md +
+                    mainTabBottomContentPadding(context) +
+                    (inTabBar ? 0 : 72),
+              ),
+              children: [
+                TabPageHeader(
+                  title: l10n.teamSquadTitle,
+                  subtitle: hasRoster
+                      ? l10n.teamSquadCount(state.members.length)
+                      : null,
+                ),
+                const SizedBox(height: 20),
+                if (state.loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: Spacing.xxl),
+                    child: AppSpinner(),
+                  )
+                else if (state.loadFailed)
+                  TextButton(
+                    onPressed: cubit.load,
+                    child: Text(l10n.teamSquadLoadFailed),
+                  )
+                else if (state.members.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+                    child: Text(l10n.teamSquadEmpty),
+                  )
+                else
+                  ..._positionGroups(l10n, state.members).expand((group) => [
+                        _RosterGroupTitle(
+                            title: group.title, count: group.players.length),
+                        const SizedBox(height: Spacing.sm),
+                        _RosterCard(squad: group.players),
+                        const SizedBox(height: Spacing.lg),
+                      ]),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

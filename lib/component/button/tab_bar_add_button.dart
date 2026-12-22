@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
@@ -19,11 +20,13 @@ class TabBarAddEntry {
 
   /// Put on the "+" itself, so tests find it the same way as the FAB.
   final Key? buttonKey;
+  final IconData icon;
 
   const TabBarAddEntry({
     required this.label,
     required this.actions,
     this.buttonKey,
+    this.icon = CupertinoIcons.add,
   });
 
   bool get isEnabled => actions.any((action) => action.onPressed != null);
@@ -48,6 +51,7 @@ class TabBarAddController extends ChangeNotifier {
     // actions themselves are read when it is tapped.
     final looksTheSame = before?.label == after?.label &&
         before?.buttonKey == after?.buttonKey &&
+        before?.icon == after?.icon &&
         before?.isEnabled == after?.isEnabled &&
         (before == null) == (after == null);
     if (!looksTheSame) _notify();
@@ -136,6 +140,9 @@ class TabBarAddActions extends StatefulWidget {
 
   /// Key for the "+" in the tab bar.
   final Key? buttonKey;
+
+  /// Replaces the "+" when the page's one action has a clearer icon.
+  final IconData icon;
   final Widget child;
 
   const TabBarAddActions({
@@ -144,6 +151,7 @@ class TabBarAddActions extends StatefulWidget {
     required this.actions,
     required this.child,
     this.buttonKey,
+    this.icon = CupertinoIcons.add,
   });
 
   @override
@@ -171,6 +179,7 @@ class _TabBarAddActionsState extends State<TabBarAddActions> {
               label: widget.label,
               actions: widget.actions,
               buttonKey: widget.buttonKey,
+              icon: widget.icon,
             )
           : null,
     );
