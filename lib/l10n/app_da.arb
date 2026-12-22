@@ -9,8 +9,6 @@
   "onboardingInviteLinkHint": "Har du fået et invitationslink? Åbn det, så kommer du direkte ind på holdet.",
   "onboardingPlayer": "Spiller",
   "onboardingTeamLeader": "Holdleder",
-  "matchDetailsLineupTab": "Opstilling",
-  "matchFabExternalPlayerLabel": "Tilføj ekst. spiller",
   "matchLineupWaiting": "Venter på holdopstilling",
   "loginForgotPassword": "Glemt adgangskode?",
   "forgotPasswordTitle": "Glemt adgangskode",
@@ -50,7 +48,6 @@
   "matchDetailsRsvpRegistered": "Tilmeldt",
   "matchDetailsRsvpDeclineAction": "Meld afbud",
   "matchDetailsRsvpDeclined": "Ikke tilmeldt",
-  "matchDetailsRsvpPendingSelection": "Afventer holdlederens valg",
   "teamRsvpSelectionModeLabel": "Tilmeldingsmetode",
   "teamRsvpSelectionModeDescription": "Vælg om spillere automatisk er med, eller om holdlederen vælger blandt dem, der melder sig.",
   "teamRsvpFirstComeOption": "Først til mølle",
@@ -83,15 +80,11 @@
   "onboardingMatches": "Kampe",
   "onboardingNoResults": "Ingen hold fundet",
   "onboardingFailure": "Noget gik galt",
-  "matchEventChooseEvent": "Vælg begivenhed",
-  "matchDetailsMatchEvents": "Kamp begivenheder",
   "externalPlayerTitle": "Tilføj lånespiller",
   "externalPlayerNameHint": "Navn på spiller",
   "externalPlayerAdd": "Tilføj",
   "externalPlayerCancel": "Annuller",
-  "externalPlayerLabel": "Lånespillere",
   "externalPlayerCreateButton": "Opret lånespiller",
-  "externalPlayerSubstitute": "Lånespiller · På bænken",
   "externalPlayerAddFailed": "Lånespilleren kunne ikke tilføjes. Prøv igen.",
   "matchDelete": "Slet kamp",
   "matchEventDelete": "Slet hændelse",
@@ -223,17 +216,10 @@
   "matchEventPlayerOut": "Spiller ud",
   "matchEventShooter": "Skytte",
   "matchEventAssist": "Assist (valgfrit)",
-  "matchEventChooseMinute": "Vælg minut (valgfrit)",
-  "matchEventAddMinute": "Tilføj minut (valgfrit)",
-  "matchEventChangeMinute": "Ret minut",
-  "matchEventWithoutMinute": "Uden minut",
-  "matchEventUseMinute": "Brug minut",
   "matchEventYellowCard": "Gult kort",
   "matchEventRedCard": "Rødt kort",
   "matchEventPenalty": "Straffespark",
   "matchEventSaveFailed": "Hændelserne kunne ikke gemmes. Prøv igen.",
-  "matchEventAddMore": "Tilføj mere",
-  "matchEventSaveAndClose": "Gem og afslut",
   "matchEventTimelineTitle": "Kampforløb",
   "matchEventEmptyTitle": "Ingen hændelser endnu",
   "matchEventEmptyDescription": "Tilføj mål, kort og udskiftninger. Minut er valgfrit.",
@@ -293,7 +279,6 @@
   "matchActionsMore": "Kampindstillinger",
   "matchActionsEditResult": "Rediger kampresultat",
   "matchFabEnterResult": "Indtast kampresultat",
-  "matchFabAddExternalPlayers": "Tilføj eksterne spillere",
   "onboardingPositionTitle": "Vælg din position",
   "onboardingPositionDescription": "Tryk på din position på banen",
   "onboardingSearchDescription": "Find dit hold, før du vælger din position.",
@@ -391,9 +376,8 @@
   "fineBoxMarkCashPaid": "Eller markér som kontant betalt",
   "fineBoxMobilePayConnected": "MobilePay Box tilknyttet",
   "matchTasksTitle": "Opgaver",
-  "matchTasksNoAssignee": "Ingen udtaget endnu",
+  "matchTasksNoAssignee": "Ingen valgt endnu",
   "matchTasksNextInLine": "Næste i køen",
-  "matchTasksChosenByLeader": "Valgt af holdleder",
   "matchTasksUpNext": "Derefter: {names}",
   "@matchTasksUpNext": {
     "placeholders": {
@@ -403,23 +387,6 @@
     }
   },
   "matchTasksOneOffBadge": "Kun denne kamp",
-  "matchTasksMarkDone": "Udført",
-  "matchTasksConfirmTitle": "Er {task} klaret?",
-  "@matchTasksConfirmTitle": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      }
-    }
-  },
-  "matchTasksCompletedBy": "Udført af {name}",
-  "@matchTasksCompletedBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "matchTasksAddOneOff": "Tilføj opgave til kampen",
   "matchTasksNameLabel": "Opgavens navn",
   "matchTasksOneOffNameHint": "Fx bolde eller vand",
@@ -427,7 +394,7 @@
   "matchTasksNobodyYet": "Vælg senere",
   "matchTasksSelectedTag": "Udtaget",
   "matchTasksNotSelected": "Ikke udtaget",
-  "matchTasksChangeResponsible": "Skift ansvarlig",
+  "matchTasksChangeResponsible": "Tryk på en spiller for at give opgaven videre.",
   "matchTasksQueueTitle": "Køen",
   "matchTasksCreateConfirm": "Opret",
   "matchTasksCancel": "Annuller",
@@ -455,7 +422,7 @@
   "matchTasksEmptyLeader": "Ingen opgaver endnu. Opret faste opgaver som øl og vasketøj under holdindstillingerne.",
   "matchTasksManage": "Faste opgaver",
   "teamTasksTitle": "Opgaver til kampe",
-  "teamTasksIntro": "Faste opgaver går på skift ved hver kamp. Den øverste spiller i køen, der er udtaget, får opgaven. Når den er klaret, rykker spilleren bagerst.",
+  "teamTasksIntro": "Faste opgaver går på skift ved hver kamp. Den øverste spiller i køen, der er udtaget, får opgaven og rykker bagerst, når kampen er spillet. Ingen skal krydse noget af. Tog en anden opgaven, så vælg dem på kampen: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.",
   "teamTasksEmpty": "Ingen faste opgaver endnu. Opret fx øl, vasketøj eller godteposen.",
   "teamTasksCreate": "Ny fast opgave",
   "teamTasksNameHint": "Fx øl eller vasketøj",
@@ -609,16 +576,10 @@
   "uiLocation": "Lokation",
   "uiCountdown": "Countdown",
   "uiRegistrations": "Tilmeldinger",
-  "uiRegistered": "{a} tilmeldte",
   "uiMeetingTime": "Mødetid",
-  "uiYourSelection": "Din udtagelse",
   "uiNotes": "Noter",
   "uiNoResponse": "Mangler svar",
   "uiDeclined": "Frameldt",
-  "uiAvailable": "Til Rådighed ({a})",
-  "uiSelected": "Udtaget ({a})",
-  "uiNoResponse2": "Mangler svar ({a})",
-  "uiDeclined2": "Frameldte ({a})",
   "uiCouldNotUpdateTheApprovalTry": "Kunne ikke opdatere godkendelsen. Prøv igen.",
   "uiCouldNotApproveEveryoneTryAgain": "Kunne ikke godkende alle. Prøv igen.",
   "uiCouldNotChangeTheVisibilityTry": "Kunne ikke ændre synligheden. Prøv igen.",
@@ -626,11 +587,7 @@
   "uiDaysHours": "{a} dage {b} timer",
   "uiReject": "Afvis {a}",
   "uiApprove": "Godkend {a}",
-  "uiApproved": "Godkendt",
-  "uiRejected": "Afvist",
-  "uiEditChoiceFor": "Rediger valg for {a}",
   "uiNoPlayersAreAwaitingApproval": "Ingen spillere afventer godkendelse.",
-  "uiApproveAll": "Godkend alle",
   "uiNoPlayersHere": "Ingen spillere her.",
   "uiCouldNotSaveTheLineupTry": "Kunne ikke gemme holdopstillingen. Prøv igen.",
   "uiChoosePlayer": "Vælg spiller",
@@ -1251,5 +1208,134 @@
   "appExitConfirmStay": "Bliv",
   "settingsSectionPrivacy": "Privatliv",
   "settingsAnalyticsTitle": "Del brugsdata",
-  "settingsAnalyticsSubtitle": "Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig"
+  "settingsAnalyticsSubtitle": "Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig",
+  "matchEventOpponentGoal": "Modstandermål",
+  "matchEventOpponentGoalFor": "Mål til {team}",
+  "@matchEventOpponentGoalFor": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchEventOpponentGoalHint": "Målet vises i kampforløbet uden spiller.",
+  "matchEventAddTitle": "Tilføj hændelse",
+  "matchEventSaved": "Hændelsen er gemt",
+  "matchEventPlayersInMatch": "Med i kampen",
+  "matchEventPlayersRest": "Resten af truppen",
+  "matchEventMinuteLabel": "Minut (valgfrit)",
+  "matchEventSaveAndAddAnother": "Gem og tilføj ny",
+  "matchEventSave": "Gem",
+  "matchEventChoosePlayer": "Vælg spiller",
+  "matchEventClearPlayer": "Fjern {name}",
+  "@matchEventClearPlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerTag": "Lånespiller",
+  "externalPlayerSavedTitle": "Tidligere lånespillere",
+  "externalPlayerNewTitle": "Ny lånespiller",
+  "externalPlayerPhoneLabel": "Mobilnummer (valgfrit)",
+  "externalPlayerPhoneInvalid": "Tjek nummeret. Brug kun tal og eventuelt + først.",
+  "externalPlayerPhoneHint": "Med et mobilnummer kan du sende en sms om kampen. Spilleren gemmes, så du nemt kan tilføje dem igen.",
+  "externalPlayerAlreadyAdded": "Er med i kampen",
+  "externalPlayerRemoveSaved": "Fjern fra listen",
+  "externalPlayerRemoveSavedConfirm": "Fjern {name} fra listen over lånespillere? Kampe, de har spillet, ændres ikke.",
+  "@externalPlayerRemoveSavedConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSendSms": "Skriv sms",
+  "externalPlayerSmsPromptTitle": "Send sms til {name}?",
+  "@externalPlayerSmsPromptTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsPromptBody": "Vi åbner din sms-app med en besked om kampen. Du sender den selv.",
+  "externalPlayerSmsSkip": "Ikke nu",
+  "externalPlayerSmsSend": "Skriv sms",
+  "externalPlayerSmsBody": "Hej {name}! Du er med som lånespiller til {match} {date} kl. {time}. Sted: {location}.",
+  "@externalPlayerSmsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "match": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsMatch": "kampen",
+  "externalPlayerSmsMatchAgainst": "kampen mod {opponent}",
+  "@externalPlayerSmsMatchAgainst": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsMeeting": "Vi mødes kl. {time}.",
+  "@externalPlayerSmsMeeting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsSignature": "Hilsen {team}",
+  "@externalPlayerSmsSignature": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsFailed": "Sms-appen kunne ikke åbnes.",
+  "matchTasksYours": "Din opgave",
+  "matchTasksHandOverHint": "Tryk på en spiller for at give opgaven videre. Køen rykker af sig selv, når kampen er spillet. Tog en anden opgaven, så vælg dem her: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.",
+  "matchRsvpYouAreSelected": "Du er udtaget",
+  "matchRsvpYouAreNotSelected": "Du er ikke udtaget",
+  "matchRsvpAvailabilityQuestion": "Kan du spille?",
+  "matchRsvpAvailabilityHint": "Træneren udtager holdet blandt dem, der er til rådighed.",
+  "matchRsvpAvailableAccept": "Ja, til rådighed",
+  "matchRsvpAvailableOption": "Jeg er til rådighed",
+  "homeSignupsSelected": "udtaget",
+  "homeSignupsAvailable": "til rådighed",
+  "matchSquadTabLabel": "Trup",
+  "matchInfoYourStatus": "Din status",
+  "matchSelectedCount": "{count} udtaget",
+  "@matchSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchAvailableCount": "{count} til rådighed",
+  "@matchAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSelectAll": "Udtag alle"
 }

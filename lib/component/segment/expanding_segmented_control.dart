@@ -9,10 +9,6 @@ class ExpandingSegment<T> {
   final String label;
   final IconData icon;
 
-  /// Replaces [icon] for custom artwork (e.g. an SVG), drawn in the colour
-  /// the tab currently uses.
-  final Widget Function(Color color)? customIcon;
-
   /// Key for the tab button.
   final String? keyName;
 
@@ -20,7 +16,6 @@ class ExpandingSegment<T> {
     required this.value,
     required this.label,
     required this.icon,
-    this.customIcon,
     this.keyName,
   });
 }
@@ -138,11 +133,6 @@ class ExpandingSegmentedControl<T> extends StatelessWidget {
             icon: segments[index].icon,
             text: segments[index].label,
             semanticLabel: segments[index].label,
-            leading: segments[index].customIcon?.call(
-                  index == selectedIndex
-                      ? activeForeground
-                      : inactiveForeground,
-                ),
           ),
       ],
     );
@@ -227,34 +217,37 @@ class _EvenSegment<T> extends StatelessWidget {
         key: keyName == null ? null : ValueKey<String>(keyName),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
+        // The height is not animated: in the collapsing match header it has to
+        // follow the scroll exactly, or the header overflows.
+        child: SizedBox(
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(height / 2),
-          ),
-          // Shrinks only when the label would not fit (large text, narrow
-          // phones), like the scrolling variant does.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                segment.customIcon?.call(foreground) ??
-                    Icon(
-                      segment.icon,
-                      size: ExpandingSegmentedControl._iconSize,
-                      color: foreground,
-                    ),
-                const SizedBox(width: 6),
-                Text(segment.label,
-                    style: textStyle.copyWith(color: foreground)),
-              ],
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(height / 2),
+            ),
+            // Shrinks only when the label would not fit (large text, narrow
+            // phones), like the scrolling variant does.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    segment.icon,
+                    size: ExpandingSegmentedControl._iconSize,
+                    color: foreground,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(segment.label,
+                      style: textStyle.copyWith(color: foreground)),
+                ],
+              ),
             ),
           ),
         ),

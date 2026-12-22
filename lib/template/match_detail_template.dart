@@ -6,7 +6,6 @@ import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/component/segment/expanding_segmented_control.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/component/pitch_markings.dart';
@@ -21,7 +20,8 @@ import 'package:kopa/theme/spacing.dart';
 enum MatchDetailSegment {
   overview,
   attendance,
-  lineup,
+
+  /// The match events ("Kampforløb"), once the match has kicked off.
   timeline,
 }
 
@@ -34,7 +34,6 @@ class MatchDetailTemplate extends StatelessWidget {
   final List<Widget> timelineItems;
   final Widget? votingModule;
   final Widget? ratingsSection;
-  final Widget? playerPositions;
   final Future<void> Function()? onRefresh;
   final MatchDetailSegment selectedSegment;
   final ValueChanged<MatchDetailSegment>? onSegmentChanged;
@@ -47,10 +46,16 @@ class MatchDetailTemplate extends StatelessWidget {
   final String? attendanceEmptyMessage;
   final String? timelineEmptyMessage;
   final bool showTimelineSegment;
-  final bool timelineInOverview;
   final bool usePrematchLayout;
   final List<Widget> leadingOverviewWidgets;
-  final bool timelineBeforeInfo;
+
+  /// The lineup, shown as a section of the overview.
+  final Widget? playerPositions;
+  final String? lineupTitle;
+
+  /// Puts the lineup ahead of the practical information. After the match
+  /// who played matters more than where and when.
+  final bool lineupBeforeInfo;
   final Widget? attendanceHeader;
   final bool attendanceHeaderInBody;
   final Widget? stickyActionBar;
@@ -78,6 +83,8 @@ class MatchDetailTemplate extends StatelessWidget {
     this.votingModule,
     this.ratingsSection,
     this.playerPositions,
+    this.lineupTitle,
+    this.lineupBeforeInfo = false,
     this.onRefresh,
     this.selectedSegment = MatchDetailSegment.overview,
     this.onSegmentChanged,
@@ -89,11 +96,9 @@ class MatchDetailTemplate extends StatelessWidget {
     this.timelineSegmentLabel,
     this.attendanceEmptyMessage,
     this.timelineEmptyMessage,
-    this.timelineInOverview = false,
     this.showTimelineSegment = true,
     this.usePrematchLayout = false,
     this.leadingOverviewWidgets = const [],
-    this.timelineBeforeInfo = false,
     this.attendanceHeader,
     this.attendanceHeaderInBody = false,
     this.stickyActionBar,
@@ -109,6 +114,11 @@ class MatchDetailTemplate extends StatelessWidget {
   });
 
   static const double _navBarExtent = 52;
+
+  /// Space between two sections of the overview.
+  static const double _sectionGap = 28;
+
+  String get _lineupTitle => lineupTitle ?? currentL10n.uiLineup;
 
   String get _overviewTitle =>
       overviewTitle ?? currentL10n.uiPracticalInformation;
@@ -482,11 +492,6 @@ class MatchDetailTemplate extends StatelessWidget {
     final segments = <({MatchDetailSegment segment, String label})>[
       (segment: MatchDetailSegment.overview, label: _overviewSegmentLabel),
       (segment: MatchDetailSegment.attendance, label: _attendanceSegmentLabel),
-      if (playerPositions != null)
-        (
-          segment: MatchDetailSegment.lineup,
-          label: AppLocalizations.of(context)!.matchDetailsLineupTab
-        ),
       if (_hasTimelineSegment)
         (segment: MatchDetailSegment.timeline, label: _timelineSegmentLabel),
     ];
@@ -504,9 +509,6 @@ class MatchDetailTemplate extends StatelessWidget {
               label: item.label,
               keyName: 'match-details-segment-${item.segment.name}',
               icon: _segmentIconData(item.segment),
-              customIcon: item.segment == MatchDetailSegment.lineup
-                  ? (color) => _segmentIcon(item.segment, color)
-                  : null,
             ),
         ],
         selected: _effectiveSelectedSegment,
@@ -563,29 +565,10 @@ class MatchDetailTemplate extends StatelessWidget {
   IconData _segmentIconData(MatchDetailSegment segment) => switch (segment) {
         MatchDetailSegment.overview => Icons.info_outline_rounded,
         MatchDetailSegment.attendance => Icons.groups_outlined,
-        MatchDetailSegment.lineup => Icons.grid_view_rounded,
         MatchDetailSegment.timeline => Icons.timeline_rounded,
       };
 
-  Widget _segmentIcon(MatchDetailSegment segment, Color color) =>
-      switch (segment) {
-        MatchDetailSegment.lineup => SvgPicture.asset(
-            'assets/icons/match/lineup.svg',
-            key: const ValueKey('match-details-lineup-icon'),
-            width: 20,
-            height: 20,
-            fit: BoxFit.contain,
-            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-          ),
-        MatchDetailSegment.overview =>
-          Icon(Icons.info_outline_rounded, size: 20, color: color),
-        MatchDetailSegment.attendance =>
-          Icon(Icons.groups_outlined, size: 20, color: color),
-        MatchDetailSegment.timeline =>
-          Icon(Icons.timeline_rounded, size: 20, color: color),
-      };
-
-  bool get _hasTimelineSegment => showTimelineSegment && !timelineInOverview;
+  bool get _hasTimelineSegment => showTimelineSegment;
 
   bool get _showAttendanceHeader =>
       attendanceHeader != null &&
@@ -594,10 +577,6 @@ class MatchDetailTemplate extends StatelessWidget {
   MatchDetailSegment get _effectiveSelectedSegment {
     if (!_hasTimelineSegment &&
         selectedSegment == MatchDetailSegment.timeline) {
-      return MatchDetailSegment.overview;
-    }
-    if (playerPositions == null &&
-        selectedSegment == MatchDetailSegment.lineup) {
       return MatchDetailSegment.overview;
     }
 
@@ -618,24 +597,36 @@ class MatchDetailTemplate extends StatelessWidget {
             if (_usesSheetHeader && _showAttendanceHeader) ...[
               const SizedBox(height: Spacing.md),
               attendanceHeader!,
-              const SizedBox(height: Spacing.md),
             ],
           ];
-          final timeline = [
-            if (timelineInOverview && showTimelineSegment) ...[
-              const SizedBox(height: 20),
-              ..._buildTimelineSection(),
+          final lineup = [
+            if (playerPositions != null) ...[
+              _PrematchSectionTitle(title: _lineupTitle),
+              KeyedSubtree(
+                key: const ValueKey('match-details-lineup'),
+                child: playerPositions!,
+              ),
             ],
+          ];
+          // One order for every match: what stands out first, then the
+          // sections, each under its own title and the same gap apart. The
+          // widgets in [overviewWidgets] bring their own gap, because they
+          // can be empty.
+          final leadingSections = [
+            if (leadingOverviewWidgets.isNotEmpty) leadingOverviewWidgets,
+            if (lineupBeforeInfo && lineup.isNotEmpty) lineup,
+            if (info.isNotEmpty) info,
           ];
           return [
-            ...leadingOverviewWidgets,
-            if (timelineBeforeInfo) ...[
-              ...timeline,
-              const SizedBox(height: 20),
+            for (var i = 0; i < leadingSections.length; i++) ...[
+              if (i > 0) const SizedBox(height: _sectionGap),
+              ...leadingSections[i],
             ],
-            ...info,
             ...overviewWidgets,
-            if (!timelineBeforeInfo) ...timeline,
+            if (!lineupBeforeInfo && lineup.isNotEmpty) ...[
+              const SizedBox(height: _sectionGap),
+              ...lineup,
+            ],
           ];
         }
 
@@ -657,8 +648,6 @@ class MatchDetailTemplate extends StatelessWidget {
             ratingsSection!,
           ],
         ];
-      case MatchDetailSegment.lineup:
-        return [playerPositions!];
       case MatchDetailSegment.attendance:
         return [
           if (attendanceList.isEmpty)
@@ -673,9 +662,8 @@ class MatchDetailTemplate extends StatelessWidget {
 
   List<Widget> _buildTimelineSection() {
     return [
-      if (usePrematchLayout)
-        _PrematchSectionTitle(title: _timelineTitle)
-      else ...[
+      // On a match the tab already names the section.
+      if (!usePrematchLayout) ...[
         SectionHeader(title: _timelineTitle),
         const SizedBox(height: Spacing.md),
       ],
@@ -748,7 +736,6 @@ class _MatchDetailSegmentButton extends StatelessWidget {
   IconData? get _icon => switch (segment) {
         MatchDetailSegment.overview => Icons.info_outline_rounded,
         MatchDetailSegment.attendance => Icons.groups_outlined,
-        MatchDetailSegment.lineup => null,
         MatchDetailSegment.timeline => Icons.timeline_rounded,
       };
 

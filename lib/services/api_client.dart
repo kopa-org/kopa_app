@@ -14,6 +14,13 @@ class ApiClient {
 
   static final ApiClient shared = ApiClient();
 
+  /// Tells the server what this app version understands, so it can leave
+  /// out data an older version would not know how to show.
+  ///
+  /// 2: opponent goals in the match timeline.
+  static const clientApiLevel = 2;
+  static const clientApiHeader = 'x-kopa-client-api';
+
   final http.Client _client;
   final Duration timeout;
 
@@ -129,7 +136,10 @@ class ApiClient {
     Map<String, String>? headers, {
     required bool authenticated,
   }) async {
-    final merged = <String, String>{...?headers};
+    final merged = <String, String>{
+      clientApiHeader: '$clientApiLevel',
+      ...?headers,
+    };
 
     if (authenticated && !merged.containsKey('Authorization')) {
       final token = await SecureStorageService.getToken();

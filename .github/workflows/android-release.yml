@@ -59,7 +59,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze
+        # Infos, such as deprecations in a new stable Flutter, do not stop a release.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test --no-pub

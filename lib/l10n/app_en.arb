@@ -9,8 +9,6 @@
   "onboardingInviteLinkHint": "Got an invite link? Open it to go straight to the team.",
   "onboardingPlayer": "Player",
   "onboardingTeamLeader": "Team leader",
-  "matchDetailsLineupTab": "Lineup",
-  "matchFabExternalPlayerLabel": "Add Ext Player",
   "matchLineupWaiting": "Waiting for lineup",
   "loginForgotPassword": "Forgot password?",
   "forgotPasswordTitle": "Forgot password",
@@ -50,7 +48,6 @@
   "matchDetailsRsvpRegistered": "Registered",
   "matchDetailsRsvpDeclineAction": "Cancel attendance",
   "matchDetailsRsvpDeclined": "Not registered",
-  "matchDetailsRsvpPendingSelection": "Waiting for the team leader's selection",
   "teamRsvpSelectionModeLabel": "Signup method",
   "teamRsvpSelectionModeDescription": "Choose whether players are automatically included or the team leader selects from the players who sign up.",
   "teamRsvpFirstComeOption": "First come, first served",
@@ -83,15 +80,11 @@
   "onboardingMatches": "Matches",
   "onboardingNoResults": "No teams found",
   "onboardingFailure": "Something went wrong",
-  "matchEventChooseEvent": "Choose event",
-  "matchDetailsMatchEvents": "Match events",
   "externalPlayerTitle": "Add external player",
   "externalPlayerNameHint": "Player name",
   "externalPlayerAdd": "Add",
   "externalPlayerCancel": "Cancel",
-  "externalPlayerLabel": "External players",
   "externalPlayerCreateButton": "Create external player",
-  "externalPlayerSubstitute": "External player · On the bench",
   "externalPlayerAddFailed": "The external player could not be added. Please try again.",
   "matchDelete": "Delete match",
   "matchEventDelete": "Delete event",
@@ -223,17 +216,10 @@
   "matchEventPlayerOut": "Player off",
   "matchEventShooter": "Taker",
   "matchEventAssist": "Assist (optional)",
-  "matchEventChooseMinute": "Choose minute (optional)",
-  "matchEventAddMinute": "Add minute (optional)",
-  "matchEventChangeMinute": "Change minute",
-  "matchEventWithoutMinute": "Without minute",
-  "matchEventUseMinute": "Use minute",
   "matchEventYellowCard": "Yellow card",
   "matchEventRedCard": "Red card",
   "matchEventPenalty": "Penalty kick",
   "matchEventSaveFailed": "Could not save the events. Please try again.",
-  "matchEventAddMore": "Add more",
-  "matchEventSaveAndClose": "Save and close",
   "matchEventTimelineTitle": "Match events",
   "matchEventEmptyTitle": "No events yet",
   "matchEventEmptyDescription": "Add goals, cards and substitutions. The minute is optional.",
@@ -293,7 +279,6 @@
   "matchActionsMore": "Match options",
   "matchActionsEditResult": "Edit match result",
   "matchFabEnterResult": "Enter match result",
-  "matchFabAddExternalPlayers": "Add external players",
   "onboardingPositionTitle": "Choose your position",
   "onboardingPositionDescription": "Tap your position on the pitch",
   "onboardingSearchDescription": "Find your team before choosing your position.",
@@ -391,9 +376,8 @@
   "fineBoxMarkCashPaid": "Or mark as paid in cash",
   "fineBoxMobilePayConnected": "MobilePay Box connected",
   "matchTasksTitle": "Tasks",
-  "matchTasksNoAssignee": "Nobody selected yet",
+  "matchTasksNoAssignee": "Nobody chosen yet",
   "matchTasksNextInLine": "Next in line",
-  "matchTasksChosenByLeader": "Chosen by team leader",
   "matchTasksUpNext": "Then: {names}",
   "@matchTasksUpNext": {
     "placeholders": {
@@ -403,23 +387,6 @@
     }
   },
   "matchTasksOneOffBadge": "This match only",
-  "matchTasksMarkDone": "Done",
-  "matchTasksConfirmTitle": "Is {task} done?",
-  "@matchTasksConfirmTitle": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      }
-    }
-  },
-  "matchTasksCompletedBy": "Done by {name}",
-  "@matchTasksCompletedBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "matchTasksAddOneOff": "Add task for this match",
   "matchTasksNameLabel": "Task name",
   "matchTasksOneOffNameHint": "E.g. balls or water",
@@ -427,7 +394,7 @@
   "matchTasksNobodyYet": "Choose later",
   "matchTasksSelectedTag": "Selected",
   "matchTasksNotSelected": "Not selected",
-  "matchTasksChangeResponsible": "Change responsible",
+  "matchTasksChangeResponsible": "Tap a player to hand the task over.",
   "matchTasksQueueTitle": "Queue",
   "matchTasksCreateConfirm": "Create",
   "matchTasksCancel": "Cancel",
@@ -455,7 +422,7 @@
   "matchTasksEmptyLeader": "No tasks yet. Create recurring tasks such as beer and laundry in the team settings.",
   "matchTasksManage": "Recurring tasks",
   "teamTasksTitle": "Match tasks",
-  "teamTasksIntro": "Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task. Once it is done, that player moves to the back.",
+  "teamTasksIntro": "Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task and moves to the back once the match is played. Nobody has to tick anything off. If somebody else did it, pick them on the match: they move to the back, and whoever should have done it is first in line next time.",
   "teamTasksEmpty": "No recurring tasks yet. Create e.g. beer, laundry or the candy bag.",
   "teamTasksCreate": "New recurring task",
   "teamTasksNameHint": "E.g. beer or laundry",
@@ -674,51 +641,10 @@
   "uiLocation": "Location",
   "uiCountdown": "Countdown",
   "uiRegistrations": "Registrations",
-  "uiRegistered": "{a} registered",
-  "@uiRegistered": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
   "uiMeetingTime": "Meeting time",
-  "uiYourSelection": "Your selection",
   "uiNotes": "Notes",
   "uiNoResponse": "No response",
   "uiDeclined": "Declined",
-  "uiAvailable": "Available ({a})",
-  "@uiAvailable": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiSelected": "Selected ({a})",
-  "@uiSelected": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiNoResponse2": "No response ({a})",
-  "@uiNoResponse2": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiDeclined2": "Declined ({a})",
-  "@uiDeclined2": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
   "uiCouldNotUpdateTheApprovalTry": "Could not update the approval. Try again.",
   "uiCouldNotApproveEveryoneTryAgain": "Could not approve everyone. Try again.",
   "uiCouldNotChangeTheVisibilityTry": "Could not change the visibility. Try again.",
@@ -750,18 +676,7 @@
       }
     }
   },
-  "uiApproved": "Approved",
-  "uiRejected": "Rejected",
-  "uiEditChoiceFor": "Edit choice for {a}",
-  "@uiEditChoiceFor": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
   "uiNoPlayersAreAwaitingApproval": "No players are awaiting approval.",
-  "uiApproveAll": "Approve all",
   "uiNoPlayersHere": "No players here.",
   "uiCouldNotSaveTheLineupTry": "Could not save the lineup. Try again.",
   "uiChoosePlayer": "Choose player",
@@ -2011,5 +1926,134 @@
   "appExitConfirmStay": "Stay",
   "settingsSectionPrivacy": "Privacy",
   "settingsAnalyticsTitle": "Share usage data",
-  "settingsAnalyticsSubtitle": "Helps us improve Kopa. Your name and email are never shared"
+  "settingsAnalyticsSubtitle": "Helps us improve Kopa. Your name and email are never shared",
+  "matchEventOpponentGoal": "Opponent goal",
+  "matchEventOpponentGoalFor": "Goal for {team}",
+  "@matchEventOpponentGoalFor": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchEventOpponentGoalHint": "The goal is shown in the match events without a player.",
+  "matchEventAddTitle": "Add event",
+  "matchEventSaved": "Event saved",
+  "matchEventPlayersInMatch": "In the match",
+  "matchEventPlayersRest": "Rest of the squad",
+  "matchEventMinuteLabel": "Minute (optional)",
+  "matchEventSaveAndAddAnother": "Save and add new",
+  "matchEventSave": "Save",
+  "matchEventChoosePlayer": "Choose player",
+  "matchEventClearPlayer": "Remove {name}",
+  "@matchEventClearPlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerTag": "Loan player",
+  "externalPlayerSavedTitle": "Previous loan players",
+  "externalPlayerNewTitle": "New loan player",
+  "externalPlayerPhoneLabel": "Mobile number (optional)",
+  "externalPlayerPhoneInvalid": "Check the number. Use digits only, with an optional + first.",
+  "externalPlayerPhoneHint": "With a mobile number you can text them about the match. The player is saved, so they are easy to add again.",
+  "externalPlayerAlreadyAdded": "Already in the match",
+  "externalPlayerRemoveSaved": "Remove from list",
+  "externalPlayerRemoveSavedConfirm": "Remove {name} from the list of loan players? Matches they have played are not changed.",
+  "@externalPlayerRemoveSavedConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSendSms": "Write text message",
+  "externalPlayerSmsPromptTitle": "Text {name}?",
+  "@externalPlayerSmsPromptTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsPromptBody": "We open your messaging app with a message about the match. You send it yourself.",
+  "externalPlayerSmsSkip": "Not now",
+  "externalPlayerSmsSend": "Write text",
+  "externalPlayerSmsBody": "Hi {name}! You are in as a loan player for {match} on {date} at {time}. Place: {location}.",
+  "@externalPlayerSmsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "match": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsMatch": "the match",
+  "externalPlayerSmsMatchAgainst": "the match against {opponent}",
+  "@externalPlayerSmsMatchAgainst": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsMeeting": "We meet at {time}.",
+  "@externalPlayerSmsMeeting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsSignature": "Regards, {team}",
+  "@externalPlayerSmsSignature": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "externalPlayerSmsFailed": "The messaging app could not be opened.",
+  "matchTasksYours": "Your task",
+  "matchTasksHandOverHint": "Tap a player to hand the task over. The queue moves on by itself once the match is played. If somebody else did it, pick them here: they move to the back, and whoever should have done it is first in line next time.",
+  "matchRsvpYouAreSelected": "You're selected",
+  "matchRsvpYouAreNotSelected": "You're not selected",
+  "matchRsvpAvailabilityQuestion": "Can you play?",
+  "matchRsvpAvailabilityHint": "The coach picks the team from the available players.",
+  "matchRsvpAvailableAccept": "Yes, I'm available",
+  "matchRsvpAvailableOption": "I'm available",
+  "homeSignupsSelected": "selected",
+  "homeSignupsAvailable": "available",
+  "matchSquadTabLabel": "Squad",
+  "matchInfoYourStatus": "Your status",
+  "matchSelectedCount": "{count} selected",
+  "@matchSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchAvailableCount": "{count} available",
+  "@matchAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSelectAll": "Select everybody"
 }

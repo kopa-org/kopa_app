@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(_wrap(Scaffold(
       body: MatchRsvpCard(
         status: MatchRsvpStatus.available,
-        squadSelection: true,
+        coachPicks: true,
         isSaving: false,
         onAccept: () {},
         onDecline: () => withdrawn++,
@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(_wrap(Scaffold(
       body: MatchRsvpCard(
         status: MatchRsvpStatus.available,
-        squadSelection: true,
+        coachPicks: true,
         isSaving: true,
         onAccept: () {},
         onDecline: () => withdrawn++,
@@ -56,14 +56,82 @@ void main() {
     await tester.pumpWidget(_wrap(Scaffold(
       body: MatchRsvpCard(
         status: MatchRsvpStatus.attending,
-        squadSelection: true,
+        coachPicks: true,
         isSaving: false,
         onAccept: () {},
         onDecline: () {},
       ),
     )));
-    expect(find.text('Udtaget'), findsOneWidget);
+    expect(find.text('Du er udtaget'), findsOneWidget);
   });
+
+  for (final (mode, selected, lineupVisible, expected) in [
+    ('first_come_first_served', null, false, MatchRsvpStatus.attending),
+    ('team_leader_selection', null, false, MatchRsvpStatus.awaitingSelection),
+    ('team_leader_selection', true, false, MatchRsvpStatus.attending),
+    // Taken out of the team after being selected.
+    ('team_leader_selection', false, false, MatchRsvpStatus.notSelected),
+    ('squad_selection', true, false, MatchRsvpStatus.attending),
+    ('squad_selection', null, false, MatchRsvpStatus.available),
+    ('squad_selection', false, false, MatchRsvpStatus.available),
+    ('squad_selection', false, true, MatchRsvpStatus.notSelected),
+  ]) {
+    test('$mode, selected=$selected, lineup=$lineupVisible is $expected', () {
+      final match = _match(
+        mode: mode,
+        lineupVisible: lineupVisible,
+        currentUserAttending: true,
+        currentUserSelected: selected,
+      );
+      expect(matchRsvpStatusFor(match, 1), expected);
+    });
+  }
+
+  for (final leader in [true, false]) {
+    testWidgets('left out is not listed as selected: leader=$leader',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(700, 1400);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final user = _user(1, 'Leader', owner: leader);
+      final auth = _Auth(user);
+      addTearDown(auth.close);
+      await tester.pumpWidget(_wrap(
+        auth: auth,
+        MatchDetailsPage(
+          matchId: 42,
+          showBottomNavigationBar: false,
+          loadMatch: (_) async => _match(
+            mode: 'team_leader_selection',
+            attendance: [
+              _attendance(2, 'Picked', attending: true, selected: true),
+              _attendance(3, 'Dropped', attending: true, selected: false),
+              _attendance(4, 'Waiting', attending: true),
+            ],
+          ),
+          loadSquad: () async => [user],
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester
+          .tap(find.byKey(const ValueKey('match-details-segment-attendance')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Udtaget (1)'), findsOneWidget);
+      expect(find.text('Til rådighed (1)'), findsOneWidget);
+      expect(find.text('Ikke udtaget (1)'), findsOneWidget);
+      expect(find.text('Picked'), findsOneWidget);
+      expect(find.text('Dropped'), findsNothing);
+      // Only leaders change who is selected.
+      expect(find.byKey(const ValueKey('attendance-unselect-2')),
+          leader ? findsOneWidget : findsNothing);
+      await tester.tap(find.text('Ikke udtaget (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dropped'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a coach who does not play cannot be picked or asked',
       (tester) async {
@@ -194,7 +262,14 @@ Map<String, dynamic> _attendance(int userId, String name,
       'updated_at': '2026-01-01T00:00:00Z',
     };
 
-MatchDetails _match({int? maxSignups}) {
+MatchDetails _match({
+  int? maxSignups,
+  String mode = 'squad_selection',
+  bool lineupVisible = false,
+  bool? currentUserAttending,
+  bool? currentUserSelected,
+  List<Map<String, dynamic>>? attendance,
+}) {
   final date = DateTime.now().add(const Duration(days: 3)).toUtc();
   return MatchDetails.fromJson({
     'id': 42,
@@ -206,12 +281,16 @@ MatchDetails _match({int? maxSignups}) {
     'location': 'Stadium',
     'created_at': '2026-01-01T00:00:00Z',
     'updated_at': '2026-01-01T00:00:00Z',
-    'rsvp_selection_mode': 'squad_selection',
+    'rsvp_selection_mode': mode,
+    'lineup_visible': lineupVisible,
+    'is_current_user_attending': currentUserAttending,
+    'is_current_user_selected': currentUserSelected,
     'max_signups': maxSignups,
-    'attendance_details_list': [
-      _attendance(2, 'Picked', attending: true, selected: true),
-      _attendance(3, 'Withdrawn', attending: false),
-    ],
+    'attendance_details_list': attendance ??
+        [
+          _attendance(2, 'Picked', attending: true, selected: true),
+          _attendance(3, 'Withdrawn', attending: false),
+        ],
   });
 }
 

@@ -1,49 +1,56 @@
-import 'package:kopa/component/adaptive/app_message.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/component/button/button.dart';
+import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/create_match_event_command.dart';
 import 'package:kopa/model/match_event_type.dart';
 import 'package:kopa/model/match_player.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repository/match_repository.dart';
-import 'package:kopa/utils/crash_reporting.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
-import 'package:kopa/component/list_item/player_list_item.dart';
-import 'package:kopa/component/avatar/app_avatar.dart';
-import 'package:kopa/l10n/app_localizations.dart';
+import 'package:kopa/theme/spacing.dart';
 import 'package:kopa/utils/app_analytics.dart';
+import 'package:kopa/utils/crash_reporting.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 
-class _EventDraft {
-  MatchEventType? type;
-  MatchPlayer? primaryPlayer;
-  MatchPlayer? secondaryPlayer;
-  int? minute;
+typedef SaveMatchEvents = Future<List<int>> Function(
+    List<CreateMatchEventCommand> commands);
 
-  _EventDraft();
-}
-
+/// Adds match events from one screen: the type on top (a goal unless told
+/// otherwise), the players below, the minute and the save buttons at the
+/// bottom. A goal is two taps: the scorer, then save.
+///
+/// [matchDayPlayerIds] are the [MatchPlayer.stableId]s of the players in the
+/// match; they are listed first, ahead of the rest of the squad.
 Future<void> showAddMatchEventModal(
   BuildContext context,
   int matchId,
   List<MatchPlayer> players,
   UserDetails currentUserData,
-  Future<void> Function() onSaved,
-) async {
+  Future<void> Function() onSaved, {
+  Set<int> matchDayPlayerIds = const {},
+  String? opponentName,
+  SaveMatchEvents saveEvents = MatchRepository.createMatchEvents,
+}) async {
   await showCupertinoModalBottomSheet(
     context: context,
     expand: true,
+    // The player list scrolls, so a downward drag must not close the sheet.
     enableDrag: false,
     builder: (modalContext) => _AddMatchEventScreen(
       matchId: matchId,
       players: players,
+      matchDayPlayerIds: matchDayPlayerIds,
+      opponentName: opponentName,
       currentUserData: currentUserData,
       onSaved: onSaved,
+      saveEvents: saveEvents,
     ),
   );
 }
@@ -51,944 +58,706 @@ Future<void> showAddMatchEventModal(
 class _AddMatchEventScreen extends StatefulWidget {
   final int matchId;
   final List<MatchPlayer> players;
+  final Set<int> matchDayPlayerIds;
+  final String? opponentName;
   final UserDetails currentUserData;
   final Future<void> Function() onSaved;
+  final SaveMatchEvents saveEvents;
 
   const _AddMatchEventScreen({
     required this.matchId,
     required this.players,
+    required this.matchDayPlayerIds,
+    required this.opponentName,
     required this.currentUserData,
     required this.onSaved,
+    required this.saveEvents,
   });
 
   @override
   State<_AddMatchEventScreen> createState() => _AddMatchEventScreenState();
 }
 
-class _AddMatchEventScreenState extends State<_AddMatchEventScreen>
-    with TickerProviderStateMixin {
-  late PageController _pageController;
-  late FixedExtentScrollController _minuteScrollController;
-  int _currentStep = 0;
-  _EventDraft _draft = _EventDraft();
-  final List<_EventDraft> _staged = [];
+class _AddMatchEventScreenState extends State<_AddMatchEventScreen> {
+  static const _types = [
+    MatchEventType.goal,
+    MatchEventType.opponentGoal,
+    MatchEventType.yellowCard,
+    MatchEventType.redCard,
+    MatchEventType.substitution,
+    MatchEventType.penaltyKick,
+  ];
+
+  /// Extra time included; anything above is a typo.
+  static const _maxMinute = 130;
+
+  final _minuteController = TextEditingController();
+  MatchEventType _type = MatchEventType.goal;
+  MatchPlayer? _primary;
+  MatchPlayer? _secondary;
+
+  /// Whether the player list fills the second slot (assist or player off).
+  bool _fillingSecondary = false;
   bool _isSaving = false;
-  bool _isFlyingDown = false;
-  bool _isSelecting = false;
-
-  int _animatingIndex = -1;
-  final GlobalKey _newItemKey = GlobalKey();
-
-  final ScrollController _stagedScrollController = ScrollController();
-
-  // Keys to track positions
-  final GlobalKey _headerTypeKey = GlobalKey();
-  final GlobalKey _headerTimeKey = GlobalKey();
-  final GlobalKey _headerPrimaryKey = GlobalKey();
-  final GlobalKey _headerSecondaryKey = GlobalKey();
-  final GlobalKey _draftContainerKey = GlobalKey();
-
-  final List<GlobalKey> _minuteKeys =
-      List.generate(121, (index) => GlobalKey());
-
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController(initialPage: _currentStep);
-    _minuteScrollController = FixedExtentScrollController(initialItem: 0);
-  }
 
   @override
   void dispose() {
-    _pageController.dispose();
-    _minuteScrollController.dispose();
-    _stagedScrollController.dispose();
+    _minuteController.dispose();
     super.dispose();
   }
 
-  void _animateSelection({
-    required GlobalKey sourceKey,
-    required GlobalKey targetKey,
-    required Widget child,
-    required VoidCallback onComplete,
-    Size? customSourceSize,
-  }) {
-    if (_isSelecting || !mounted) return;
-    setState(() => _isSelecting = true);
-    final RenderBox? sourceBox =
-        sourceKey.currentContext?.findRenderObject() as RenderBox?;
-    final RenderBox? targetBox =
-        targetKey.currentContext?.findRenderObject() as RenderBox?;
-
-    if (sourceBox == null || targetBox == null) {
-      setState(() => _isSelecting = false);
-      onComplete();
-      return;
-    }
-
-    final sourcePos = sourceBox.localToGlobal(Offset.zero);
-    final targetPos = targetBox.localToGlobal(Offset.zero);
-    final sourceSize = customSourceSize ?? sourceBox.size;
-
-    final controller = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 260));
-
-    final scaleAnimation = TweenSequence([
-      TweenSequenceItem(tween: Tween<double>(begin: 1.0, end: 1.2), weight: 30),
-      TweenSequenceItem(tween: Tween<double>(begin: 1.2, end: 1.0), weight: 70),
-    ]).animate(CurvedAnimation(parent: controller, curve: Curves.easeOut));
-
-    final positionAnimation = Tween<Offset>(begin: sourcePos, end: targetPos)
-        .animate(CurvedAnimation(
-            parent: controller,
-            curve: const Interval(0.2, 1.0, curve: Curves.easeInOutBack)));
-
-    final OverlayEntry entry = OverlayEntry(
-      builder: (context) => AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) => Positioned(
-          left: positionAnimation.value.dx,
-          top: positionAnimation.value.dy,
-          child: Transform.scale(
-            scale: scaleAnimation.value,
-            child: SizedBox(
-              width: sourceSize.width,
-              height: sourceSize.height,
-              child: Material(color: AppColors.transparent, child: child),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(entry);
-    controller.forward().then((_) {
-      entry.remove();
-      controller.dispose();
-      if (!mounted) return;
-      setState(() => _isSelecting = false);
-      onComplete();
-    });
+  bool get _canSave {
+    if (_isSaving) return false;
+    if (!_type.hasPlayer) return true;
+    if (_primary == null) return false;
+    return !_type.requiresSecondPlayer || _secondary != null;
   }
 
-  void _onStepComplete(int nextStep) {
-    _pageController.animateToPage(nextStep,
-        duration: const Duration(milliseconds: 200), curve: Curves.easeInOut);
-    setState(() => _currentStep = nextStep);
+  int? get _minute {
+    final minute = int.tryParse(_minuteController.text.trim());
+    if (minute == null) return null;
+    return minute.clamp(0, _maxMinute);
   }
 
-  void _syncAndConfirm({required bool thenSave}) {
-    final List<(GlobalKey, Widget)> itemsToFly = [];
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    if (_draft.type != null) {
-      itemsToFly.add((
-        _headerTypeKey,
-        Center(
-            child: Text(_getEmoji(_draft.type),
-                style: const TextStyle(
-                    fontSize: 24, decoration: TextDecoration.none)))
-      ));
-    }
-    if (_draft.minute != null) {
-      itemsToFly.add((
-        _headerTimeKey,
-        Center(
-            child: Text('${_draft.minute}\'',
-                style: appTextStyles.bodyBold
-                    .copyWith(decoration: TextDecoration.none)))
-      ));
-    }
-    if (_draft.primaryPlayer != null) {
-      itemsToFly.add((
-        _headerPrimaryKey,
-        Center(
-            child: AppAvatar(
-          initials: _getInitials(_draft.primaryPlayer!.name),
-          radius: 15,
-        ))
-      ));
-    }
-    if (_draft.secondaryPlayer != null) {
-      itemsToFly.add((
-        _headerSecondaryKey,
-        Center(
-            child: AppAvatar(
-          initials: _getInitials(_draft.secondaryPlayer!.name),
-          radius: 15,
-        ))
-      ));
-    }
-
-    if (itemsToFly.isEmpty) {
-      setState(() {
-        _staged.add(_draft);
-        _draft = _EventDraft();
-        _currentStep = 0;
-        _pageController.jumpToPage(0);
-      });
-      if (thenSave) saveAll();
-      return;
-    }
-
+  void _selectType(MatchEventType type) {
+    if (type == _type) return;
     setState(() {
-      _isFlyingDown = true;
-      _staged.add(_draft);
-      _animatingIndex = _staged.length - 1;
-      _draft = _EventDraft();
-      _currentStep = 0;
-      _pageController.jumpToPage(0);
+      _type = type;
+      // An assist and a player going off are not the same thing.
+      _secondary = null;
+      _fillingSecondary = type.hasSecondPlayer && _primary != null;
     });
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_stagedScrollController.hasClients) {
-        _stagedScrollController
-            .jumpTo(_stagedScrollController.position.maxScrollExtent);
+  void _selectPlayer(MatchPlayer player) {
+    setState(() {
+      if (_fillingSecondary) {
+        _secondary = player;
+      } else {
+        _primary = player;
+        // Straight on to the assist or the player going off.
+        _fillingSecondary = _type.hasSecondPlayer;
       }
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final RenderBox? targetBox =
-            _newItemKey.currentContext?.findRenderObject() as RenderBox?;
-        final Offset targetPos;
-
-        if (targetBox != null) {
-          targetPos =
-              targetBox.localToGlobal(targetBox.size.center(Offset.zero));
-        } else {
-          final RenderBox? containerBox = _draftContainerKey.currentContext
-              ?.findRenderObject() as RenderBox?;
-          targetPos = containerBox
-                  ?.localToGlobal(containerBox.size.center(Offset.zero)) ??
-              Offset.zero;
-        }
-
-        _animateFlyDown(
-          items: itemsToFly,
-          targetPos: targetPos,
-          onComplete: () {
-            setState(() {
-              _isFlyingDown = false;
-              _animatingIndex = -1;
-            });
-            if (thenSave) saveAll();
-          },
-        );
-      });
     });
   }
 
-  void _animateFlyDown({
-    required List<(GlobalKey, Widget)> items,
-    required Offset targetPos,
-    required VoidCallback onComplete,
-  }) {
-    final controller = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 360));
-    final List<OverlayEntry> entries = [];
-
-    for (final item in items) {
-      final RenderBox? sourceBox =
-          item.$1.currentContext?.findRenderObject() as RenderBox?;
-      if (sourceBox == null) continue;
-
-      final sourcePos = sourceBox.localToGlobal(Offset.zero);
-      final sourceSize = sourceBox.size;
-
-      final endPos =
-          targetPos - Offset(sourceSize.width / 2, sourceSize.height / 2);
-
-      final posAnim = Tween<Offset>(begin: sourcePos, end: endPos).animate(
-          CurvedAnimation(parent: controller, curve: Curves.easeInOutCubic));
-
-      final opacityAnim = TweenSequence([
-        TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 80),
-        TweenSequenceItem(
-            tween: Tween<double>(begin: 1.0, end: 0.0), weight: 20),
-      ]).animate(CurvedAnimation(parent: controller, curve: Curves.linear));
-
-      final scaleAnim = TweenSequence([
-        TweenSequenceItem(
-            tween: Tween<double>(begin: 1.0, end: 1.1), weight: 20),
-        TweenSequenceItem(
-            tween: Tween<double>(begin: 1.1, end: 0.5), weight: 80),
-      ]).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
-
-      entries.add(OverlayEntry(
-        builder: (context) => AnimatedBuilder(
-          animation: controller,
-          builder: (context, _) => Positioned(
-            left: posAnim.value.dx,
-            top: posAnim.value.dy,
-            child: Opacity(
-              opacity: opacityAnim.value,
-              child: Transform.scale(
-                scale: scaleAnim.value,
-                child: SizedBox(
-                    width: sourceSize.width,
-                    height: sourceSize.height,
-                    child:
-                        Material(color: AppColors.transparent, child: item.$2)),
-              ),
-            ),
-          ),
-        ),
-      ));
-    }
-
-    for (var entry in entries) {
-      Overlay.of(context).insert(entry);
-    }
-
-    controller.forward().then((_) {
-      for (var entry in entries) {
-        entry.remove();
+  void _clearSlot({required bool secondary}) {
+    setState(() {
+      if (secondary) {
+        _secondary = null;
+      } else {
+        _primary = null;
       }
-      controller.dispose();
-      if (mounted) onComplete();
+      _fillingSecondary = secondary && _primary != null;
     });
   }
 
-  String _getInitials(String name) {
-    if (name.isEmpty) {
-      return '?';
-    }
-    final parts = name.trim().split(' ');
-    if (parts.length > 1) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return name.substring(0, 1).toUpperCase();
-  }
-
-  String _getEmoji(MatchEventType? type) {
-    if (type == null) return '❓';
-    switch (type) {
-      case MatchEventType.goal:
-        return '⚽';
-      case MatchEventType.substitution:
-        return '🔄';
-      case MatchEventType.yellowCard:
-        return '🟨';
-      case MatchEventType.redCard:
-        return '🟥';
-      case MatchEventType.penaltyKick:
-        return '🎯';
-    }
-  }
-
-  String getPrimaryLabel(MatchEventType? type) {
+  Future<void> _save({required bool addAnother}) async {
+    if (!_canSave) return;
     final l10n = AppLocalizations.of(context)!;
-    if (type == null) return l10n.matchEventPlayer;
-    switch (type) {
-      case MatchEventType.goal:
-        return l10n.matchEventScorer;
-      case MatchEventType.substitution:
-        return l10n.matchEventPlayerIn;
-      case MatchEventType.penaltyKick:
-        return l10n.matchEventShooter;
-      case MatchEventType.yellowCard:
-      case MatchEventType.redCard:
-        return l10n.matchEventPlayer;
-    }
-  }
-
-  String? getSecondaryLabel(MatchEventType? type) {
-    final l10n = AppLocalizations.of(context)!;
-    if (type == null) return null;
-    switch (type) {
-      case MatchEventType.goal:
-        return l10n.matchEventAssist;
-      case MatchEventType.substitution:
-        return l10n.matchEventPlayerOut;
-      default:
-        return null;
-    }
-  }
-
-  Future<void> saveAll() async {
-    if (_staged.isEmpty || _isSaving) return;
+    final messenger = AppMessenger.of(context);
+    FocusScope.of(context).unfocus();
     setState(() => _isSaving = true);
+
     try {
-      final commands = _staged
-          .where((d) => d.primaryPlayer != null && d.type != null)
-          .map((d) => CreateMatchEventCommand(
-                eventId: widget.matchId,
-                type: d.type!,
-                minute: d.minute,
-                teamId: widget.currentUserData.teamDetails!.id,
-                goalscorerUserId: d.primaryPlayer!.userId,
-                goalscorerExternalPlayerId: d.primaryPlayer!.externalPlayerId,
-                assistMakerUserId: d.secondaryPlayer?.userId,
-                assistMakerExternalPlayerId:
-                    d.secondaryPlayer?.externalPlayerId,
-              ))
-          .toList();
-
-      if (commands.isEmpty) {
-        setState(() => _isSaving = false);
-        return;
-      }
-
-      await MatchRepository.createMatchEvents(commands);
-      for (final command in commands) {
-        AppAnalytics.logEvent(
-          'match_event_added',
-          parameters: {'event_type': command.type.name},
-        );
-      }
-      if (mounted) Navigator.of(context).pop();
-      // The events are saved, so the page can catch up after the modal closes.
+      final command = CreateMatchEventCommand(
+        eventId: widget.matchId,
+        type: _type,
+        minute: _minute,
+        teamId: widget.currentUserData.teamDetails!.id,
+        goalscorerUserId: _type.hasPlayer ? _primary?.userId : null,
+        goalscorerExternalPlayerId:
+            _type.hasPlayer ? _primary?.externalPlayerId : null,
+        assistMakerUserId: _type.hasSecondPlayer ? _secondary?.userId : null,
+        assistMakerExternalPlayerId:
+            _type.hasSecondPlayer ? _secondary?.externalPlayerId : null,
+      );
+      await widget.saveEvents([command]);
+      AppAnalytics.logEvent(
+        'match_event_added',
+        parameters: {'event_type': command.type.name},
+      );
+      // The event is saved, so the page behind can catch up on its own.
       unawaited(widget.onSaved().catchError((Object error, StackTrace stack) {
         CrashReporting.logWebError(error, stack);
       }));
-    } catch (e) {
+      if (!mounted) return;
+
+      if (!addAnother) {
+        Navigator.of(context).pop();
+        return;
+      }
+      messenger.show(l10n.matchEventSaved, tone: AppMessageTone.success);
+      setState(() {
+        _isSaving = false;
+        _primary = null;
+        _secondary = null;
+        _fillingSecondary = false;
+        _minuteController.clear();
+      });
+    } catch (error, stack) {
+      CrashReporting.logWebError(error, stack);
       if (!mounted) return;
       setState(() => _isSaving = false);
-      AppMessenger.of(context)
-          .show(AppLocalizations.of(context)!.matchEventSaveFailed);
+      messenger.show(l10n.matchEventSaveFailed);
     }
   }
 
+  String _typeLabel(AppLocalizations l10n, MatchEventType type) =>
+      switch (type) {
+        MatchEventType.goal => l10n.matchTimelineGoal,
+        MatchEventType.opponentGoal => l10n.matchEventOpponentGoal,
+        MatchEventType.yellowCard => l10n.matchEventYellowCard,
+        MatchEventType.redCard => l10n.matchEventRedCard,
+        MatchEventType.substitution => l10n.matchTimelineSubstitution,
+        MatchEventType.penaltyKick => l10n.matchEventPenalty,
+      };
+
+  /// The same icons as the timeline, so a type looks the same when it is
+  /// picked and when it is read.
+  (IconData, Color) _typeIcon(AppColors colors, MatchEventType type) =>
+      switch (type) {
+        MatchEventType.goal => (Icons.sports_soccer, colors.primary),
+        MatchEventType.opponentGoal => (Icons.sports_soccer, colors.grey4),
+        MatchEventType.yellowCard => (Icons.square, colors.sun),
+        MatchEventType.redCard => (Icons.square, colors.error),
+        MatchEventType.substitution => (Icons.swap_horiz, colors.primary),
+        MatchEventType.penaltyKick => (Icons.sports_soccer, colors.sunset),
+      };
+
+  String _primaryLabel(AppLocalizations l10n) => switch (_type) {
+        MatchEventType.goal => l10n.matchEventScorer,
+        MatchEventType.substitution => l10n.matchEventPlayerIn,
+        MatchEventType.penaltyKick => l10n.matchEventShooter,
+        _ => l10n.matchEventPlayer,
+      };
+
+  String _secondaryLabel(AppLocalizations l10n) =>
+      _type == MatchEventType.substitution
+          ? l10n.matchEventPlayerOut
+          : l10n.matchEventAssist;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
     return Scaffold(
-      backgroundColor: appColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
-        child: AbsorbPointer(
-          absorbing: _isSaving || _isFlyingDown || _isSelecting,
-          child: Column(
-            children: [
-              CupertinoNavigationBar(
-                backgroundColor: appColors.background,
-                middle: Text(_flowTitle(), style: appTextStyles.sectionHeader),
-                leading: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  child: Icon(
-                      _currentStep == 0
-                          ? CupertinoIcons.xmark
-                          : CupertinoIcons.chevron_back,
-                      color: appColors.primary),
-                  onPressed: () {
-                    if (_currentStep == 0) {
-                      Navigator.of(context).pop();
-                    } else {
-                      _onStepComplete(_currentStep == 3
-                          ? (getSecondaryLabel(_draft.type) != null ? 2 : 1)
-                          : _currentStep - 1);
-                    }
-                  },
-                ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    key: const ValueKey('match-event-close'),
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(CupertinoIcons.xmark, color: colors.dirt),
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.matchEventAddTitle,
+                      textAlign: TextAlign.center,
+                      style: styles.sectionHeader,
+                    ),
+                  ),
+                  // Balances the close button so the title stays centred.
+                  const SizedBox(width: 48),
+                ],
               ),
-              _buildHeader(appTextStyles, appColors),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    _buildTypeStep(appTextStyles, appColors),
-                    _buildPrimaryPlayerStep(appColors),
-                    _buildSecondaryPlayerStep(appColors),
-                    _buildTimeStep(appTextStyles, appColors),
+            ),
+            Expanded(
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(
+                    Spacing.md, Spacing.sm, Spacing.md, Spacing.lg),
+                children: [
+                  Wrap(
+                    spacing: Spacing.sm,
+                    runSpacing: Spacing.sm,
+                    children: [
+                      for (final type in _types)
+                        _TypeChip(
+                          key: ValueKey('match-event-type-${type.name}'),
+                          label: _typeLabel(l10n, type),
+                          icon: _typeIcon(colors, type),
+                          selected: type == _type,
+                          onTap: _isSaving ? null : () => _selectType(type),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.md),
+                  if (!_type.hasPlayer)
+                    _OpponentGoalNote(opponentName: widget.opponentName)
+                  else ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _PlayerSlot(
+                            key: const ValueKey('match-event-slot-primary'),
+                            label: _primaryLabel(l10n),
+                            player: _primary,
+                            active: !_fillingSecondary,
+                            onTap: () =>
+                                setState(() => _fillingSecondary = false),
+                            onClear: () => _clearSlot(secondary: false),
+                          ),
+                        ),
+                        if (_type.hasSecondPlayer) ...[
+                          const SizedBox(width: Spacing.sm),
+                          Expanded(
+                            child: _PlayerSlot(
+                              key: const ValueKey('match-event-slot-secondary'),
+                              label: _secondaryLabel(l10n),
+                              player: _secondary,
+                              active: _fillingSecondary,
+                              // The second player follows the first.
+                              onTap: _primary == null
+                                  ? null
+                                  : () =>
+                                      setState(() => _fillingSecondary = true),
+                              onClear: () => _clearSlot(secondary: true),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: Spacing.md),
+                    ..._buildPlayerGroups(l10n, colors, styles),
                   ],
-                ),
+                ],
               ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                height: _staged.isEmpty && !_isFlyingDown ? 0 : 90,
-                key: _draftContainerKey,
-                child: ClipRect(
-                    child: _buildStagedDraft(appTextStyles, appColors)),
-              ),
-              _buildBottomTray(appColors, appTextStyles),
-            ],
-          ),
+            ),
+            _buildBottomBar(l10n, colors, styles),
+          ],
         ),
       ),
     );
   }
 
-  String _flowTitle() {
-    switch (_currentStep) {
-      case 0:
-        return AppLocalizations.of(context)!.matchEventChooseEvent;
-      case 1:
-        return getPrimaryLabel(_draft.type);
-      case 2:
-        return getSecondaryLabel(_draft.type) ??
-            AppLocalizations.of(context)!.matchEventPlayer;
-      case 3:
-        return AppLocalizations.of(context)!.matchEventChooseMinute;
-      default:
-        return AppLocalizations.of(context)!.matchEventChooseEvent;
-    }
+  List<Widget> _buildPlayerGroups(
+    AppLocalizations l10n,
+    AppColors colors,
+    AppTextStyles styles,
+  ) {
+    final taken = _fillingSecondary ? _primary : _secondary;
+    final selected = _fillingSecondary ? _secondary : _primary;
+    final candidates = widget.players
+        .where((player) => player.stableId != taken?.stableId)
+        .toList();
+    final inMatch = candidates
+        .where((player) => widget.matchDayPlayerIds.contains(player.stableId))
+        .toList();
+    final rest = candidates
+        .where((player) => !widget.matchDayPlayerIds.contains(player.stableId))
+        .toList();
+    // Without anybody marked as playing there is nothing to group by.
+    final grouped = inMatch.isNotEmpty && rest.isNotEmpty;
+
+    Widget group(List<MatchPlayer> players) => _PlayerGroup(
+          players: players,
+          selected: selected,
+          enabled: !_isSaving,
+          onSelect: _selectPlayer,
+        );
+
+    Widget label(String text) => Padding(
+          padding: const EdgeInsets.only(left: Spacing.xs, bottom: Spacing.sm),
+          child: Text(
+            text,
+            style: styles.caption1.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+
+    if (!grouped) return [group(candidates)];
+    return [
+      label(l10n.matchEventPlayersInMatch),
+      group(inMatch),
+      const SizedBox(height: Spacing.md),
+      label(l10n.matchEventPlayersRest),
+      group(rest),
+    ];
   }
 
-  Widget _buildHeader(AppTextStyles appTextStyles, AppColors appColors) {
+  Widget _buildBottomBar(
+    AppLocalizations l10n,
+    AppColors colors,
+    AppTextStyles styles,
+  ) {
     return Container(
-      height: 60,
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(color: appColors.background),
-      child: Row(
+      decoration: BoxDecoration(
+        color: colors.background,
+        border: Border(
+          top: BorderSide(color: colors.grey4.withValues(alpha: 0.2)),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+          Spacing.md, Spacing.itemGap, Spacing.md, Spacing.itemGap),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _buildHeaderChip(
-              _headerTypeKey,
-              _draft.type != null ? _getEmoji(_draft.type) : null,
-              appColors,
-              appTextStyles),
-          _buildHeaderChip(
-              _headerTimeKey,
-              _draft.minute != null ? '${_draft.minute}\'' : null,
-              appColors,
-              appTextStyles),
-          _buildHeaderAvatarChip(
-              _headerPrimaryKey,
-              _draft.primaryPlayer != null
-                  ? _getInitials(_draft.primaryPlayer!.name)
-                  : null,
-              appColors,
-              appTextStyles),
-          _buildHeaderAvatarChip(
-              _headerSecondaryKey,
-              _draft.secondaryPlayer != null
-                  ? _getInitials(_draft.secondaryPlayer!.name)
-                  : null,
-              appColors,
-              appTextStyles),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.matchEventMinuteLabel,
+                  style: styles.body3.copyWith(color: colors.textSecondary),
+                ),
+              ),
+              SizedBox(
+                width: 96,
+                child: TextField(
+                  key: const ValueKey('match-event-minute-field'),
+                  controller: _minuteController,
+                  enabled: !_isSaving,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  textAlign: TextAlign.center,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  style: styles.bodyBold,
+                  decoration: InputDecoration(
+                    hintText: '–',
+                    suffixText: "'",
+                    isDense: true,
+                    filled: true,
+                    fillColor: colors.surface,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.itemGap, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(Spacing.borderRadiusMedium),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.itemGap),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Button(
+                  key: const ValueKey('match-event-save-and-add'),
+                  buttonText: l10n.matchEventSaveAndAddAnother,
+                  variant: ButtonVariant.secondary,
+                  width: double.infinity,
+                  enabled: _canSave,
+                  onPressed: () => _save(addAnother: true),
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Expanded(
+                flex: 2,
+                child: Button(
+                  key: const ValueKey('match-event-save'),
+                  buttonText: l10n.matchEventSave,
+                  width: double.infinity,
+                  enabled: _canSave || _isSaving,
+                  loading: _isSaving,
+                  onPressed: () => _save(addAnother: false),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TypeChip extends StatelessWidget {
+  final String label;
+  final (IconData, Color) icon;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _TypeChip({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final radius = BorderRadius.circular(Spacing.borderRadiusFull);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.black : colors.surface,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon.$1, size: 16, color: icon.$2),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: styles.body3.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: selected ? colors.white : colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the event's players: who it is, or that it still needs picking.
+/// The outlined slot is the one the list below fills.
+class _PlayerSlot extends StatelessWidget {
+  final String label;
+  final MatchPlayer? player;
+  final bool active;
+  final VoidCallback? onTap;
+  final VoidCallback onClear;
+
+  const _PlayerSlot({
+    super.key,
+    required this.label,
+    required this.player,
+    required this.active,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final radius = BorderRadius.circular(Spacing.borderRadiusMedium);
+    final player = this.player;
+
+    return Opacity(
+      opacity: onTap == null && player == null ? 0.55 : 1,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: active ? colors.grass : AppColors.transparent,
+            width: 2,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.caption1
+                            .copyWith(color: colors.textSecondary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        player?.name ?? l10n.matchEventChoosePlayer,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.bodyBold.copyWith(
+                          color: player == null
+                              ? colors.textSecondary
+                              : colors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (player != null)
+                  IconButton(
+                    tooltip: l10n.matchEventClearPlayer(player.name),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClear,
+                    icon: Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      size: 20,
+                      color: colors.grey4,
+                    ),
+                  )
+                else
+                  const SizedBox(width: 8, height: 40),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayerGroup extends StatelessWidget {
+  final List<MatchPlayer> players;
+  final MatchPlayer? selected;
+  final bool enabled;
+  final ValueChanged<MatchPlayer> onSelect;
+
+  const _PlayerGroup({
+    required this.players,
+    required this.selected,
+    required this.enabled,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(Spacing.borderRadius),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < players.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 60,
+                color: colors.grey4.withValues(alpha: 0.2),
+              ),
+            _row(players[i], l10n, colors, styles),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildHeaderChip(GlobalKey key, String? value, AppColors appColors,
-      AppTextStyles appTextStyles) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: Container(
-        key: key,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: value != null ? appColors.surface : AppColors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(value ?? '-',
-            style: appTextStyles.bodyBold.copyWith(
-                fontSize: 13,
-                color: value != null
-                    ? appColors.primary
-                    : appColors.textSecondary.withValues(alpha: 0.5))),
-      ),
-    );
-  }
+  Widget _row(
+    MatchPlayer player,
+    AppLocalizations l10n,
+    AppColors colors,
+    AppTextStyles styles,
+  ) {
+    final isSelected = selected?.stableId == player.stableId;
 
-  Widget _buildHeaderAvatarChip(GlobalKey key, String? initials,
-      AppColors appColors, AppTextStyles appTextStyles) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: Container(
-        key: key,
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: initials != null ? appColors.surface : AppColors.transparent,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: initials != null
-            ? AppAvatar(
-                initials: initials,
-                radius: 17,
-              )
-            : Text('-',
-                style: appTextStyles.bodyBold.copyWith(
-                    color: appColors.textSecondary.withValues(alpha: 0.5))),
-      ),
-    );
-  }
-
-  Widget _buildTypeStep(AppTextStyles appTextStyles, AppColors appColors) {
-    final l10n = AppLocalizations.of(context)!;
-    final types = [
-      (MatchEventType.goal, l10n.matchTimelineGoal, '⚽', GlobalKey()),
-      (
-        MatchEventType.substitution,
-        l10n.matchTimelineSubstitution,
-        '🔄',
-        GlobalKey()
-      ),
-      (MatchEventType.yellowCard, l10n.matchEventYellowCard, '🟨', GlobalKey()),
-      (MatchEventType.redCard, l10n.matchEventRedCard, '🟥', GlobalKey()),
-      (MatchEventType.penaltyKick, l10n.matchEventPenalty, '🎯', GlobalKey()),
-    ];
-
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 1.3),
-      itemCount: types.length,
-      itemBuilder: (context, index) {
-        final type = types[index];
-        return GestureDetector(
-          onTap: () {
-            _animateSelection(
-              sourceKey: type.$4,
-              targetKey: _headerTypeKey,
-              child: Center(
-                  child: Text(type.$3,
-                      style: const TextStyle(
-                          fontSize: 32, decoration: TextDecoration.none))),
-              onComplete: () {
-                setState(() => _draft.type = type.$1);
-                _onStepComplete(1);
-              },
-            );
-          },
-          child: Container(
-            key: type.$4,
-            decoration: BoxDecoration(
-              color: appColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: appColors.black.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(type.$3, style: const TextStyle(fontSize: 32)),
-              const SizedBox(height: 12),
-              Text(type.$2, style: appTextStyles.bodyBold)
-            ]),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildTimeStep(AppTextStyles appTextStyles, AppColors appColors) {
-    return Column(
-      children: [
-        const SizedBox(height: 24),
-        Expanded(
-          child: CupertinoPicker(
-            scrollController: _minuteScrollController,
-            itemExtent: 48.0,
-            onSelectedItemChanged: (index) {},
-            children: List.generate(
-                121,
-                (index) => Center(
-                    child: Text(
-                        key: _minuteKeys[index],
-                        "$index'",
-                        style: appTextStyles.body.copyWith(fontSize: 20)))),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Row(
-            children: [
-              Expanded(
-                  child: Button(
-                      buttonText:
-                          AppLocalizations.of(context)!.matchEventWithoutMinute,
-                      width: double.infinity,
-                      onPressed: () {
-                        setState(() => _draft.minute = null);
-                        _onStepComplete(
-                            getSecondaryLabel(_draft.type) != null ? 2 : 1);
-                      })),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Button(
-                      buttonText:
-                          AppLocalizations.of(context)!.matchEventUseMinute,
-                      width: double.infinity,
-                      onPressed: () {
-                        final selectedIndex =
-                            _minuteScrollController.selectedItem;
-                        _animateSelection(
-                          sourceKey: _minuteKeys[selectedIndex],
-                          targetKey: _headerTimeKey,
-                          child: Center(
-                              child: Text("$selectedIndex'",
-                                  style: appTextStyles.body.copyWith(
-                                      fontSize: 20,
-                                      decoration: TextDecoration.none))),
-                          onComplete: () {
-                            setState(() => _draft.minute = selectedIndex);
-                            _onStepComplete(
-                                getSecondaryLabel(_draft.type) != null ? 2 : 1);
-                          },
-                        );
-                      })),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPrimaryPlayerStep(AppColors appColors) {
-    return Column(
-      children: [
-        const SizedBox(height: 24),
-        Expanded(
-          child: ListView.builder(
-            itemCount: widget.players.length,
-            itemBuilder: (context, index) {
-              final player = widget.players[index];
-              final itemKey = GlobalKey();
-              final initials = _getInitials(player.name);
-              return _buildPlayerOption(
-                itemKey: itemKey,
-                player: player,
-                appColors: appColors,
-                onTap: () {
-                  // Capture specific avatar position relative to the whole item
-                  _animateSelection(
-                    sourceKey: itemKey,
-                    targetKey: _headerPrimaryKey,
-                    customSourceSize: const Size(40, 40),
-                    child: AppAvatar(
-                      initials: initials,
-                      radius: 20,
-                    ),
-                    onComplete: () {
-                      setState(() => _draft.primaryPlayer = player);
-                      if (getSecondaryLabel(_draft.type) != null) {
-                        _onStepComplete(2);
-                      }
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSecondaryPlayerStep(AppColors appColors) {
-    if (getSecondaryLabel(_draft.type) == null) {
-      return const SizedBox.shrink();
-    }
-
-    final filteredSquad = widget.players
-        .where((player) => player.stableId != _draft.primaryPlayer?.stableId)
-        .toList();
-
-    return Column(
-      children: [
-        const SizedBox(height: 24),
-        Expanded(
-          child: ListView.builder(
-            itemCount: filteredSquad.length,
-            itemBuilder: (context, index) {
-              final player = filteredSquad[index];
-              final itemKey = GlobalKey();
-              final initials = _getInitials(player.name);
-              return _buildPlayerOption(
-                itemKey: itemKey,
-                player: player,
-                appColors: appColors,
-                onTap: () {
-                  _animateSelection(
-                    sourceKey: itemKey,
-                    targetKey: _headerSecondaryKey,
-                    customSourceSize: const Size(40, 40),
-                    child: AppAvatar(
-                      initials: initials,
-                      radius: 20,
-                    ),
-                    onComplete: () {
-                      setState(() => _draft.secondaryPlayer = player);
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPlayerOption({
-    required GlobalKey itemKey,
-    required MatchPlayer player,
-    required AppColors appColors,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        color: appColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: PlayerListItem(
-          key: itemKey,
-          name: player.name,
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStagedDraft(AppTextStyles appTextStyles, AppColors appColors) {
-    return Container(
-      decoration:
-          BoxDecoration(color: appColors.primary.withValues(alpha: 0.05)),
-      child: ListView.builder(
-        controller: _stagedScrollController,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        itemCount: _staged.length,
-        itemBuilder: (context, index) {
-          final event = _staged[index];
-          final isNew = index == _animatingIndex;
-
-          return AnimatedOpacity(
-            duration: const Duration(milliseconds: 300),
-            opacity: isNew ? 0.0 : 1.0,
-            child: Container(
-              key: isNew ? _newItemKey : null,
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                  color: appColors.surface,
-                  borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_getEmoji(event.type),
-                      style: const TextStyle(fontSize: 18)),
-                  const SizedBox(width: 8),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        key: ValueKey('match-event-player-${player.stableId}'),
+        onTap: enabled ? () => onSelect(player) : null,
+        child: ColoredBox(
+          color: isSelected ? colors.successSurface : AppColors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.itemGap, vertical: 10),
+            child: Row(
+              children: [
+                AppAvatar.forName(player.name, radius: 18),
+                const SizedBox(width: Spacing.itemGap),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                          event.primaryPlayer?.name ??
-                              AppLocalizations.of(context)!
-                                  .matchPollUnknownPlayer,
-                          style: appTextStyles.caption
-                              .copyWith(fontWeight: FontWeight.bold)),
-                      Text(
-                          event.minute != null
-                              ? '${event.minute}\''
-                              : AppLocalizations.of(context)!
-                                  .matchEventWithoutMinute,
-                          style: appTextStyles.caption.copyWith(fontSize: 10)),
+                        player.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.bodyBold,
+                      ),
+                      if (player.isExternal)
+                        Text(
+                          l10n.externalPlayerTag,
+                          style: styles.caption1
+                              .copyWith(color: colors.textSecondary),
+                        ),
                     ],
                   ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                      onTap: () => setState(() => _staged.removeAt(index)),
-                      child: Icon(CupertinoIcons.xmark_circle_fill,
-                          size: 16, color: appColors.textSecondary)),
-                ],
-              ),
+                ),
+                if (isSelected)
+                  Icon(
+                    CupertinoIcons.checkmark_alt,
+                    size: 20,
+                    color: colors.successForeground,
+                  ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildBottomTray(AppColors appColors, AppTextStyles appTextStyles) {
-    final isSubstitution = _draft.type == MatchEventType.substitution;
-    final hasRequired = _draft.type != null &&
-        _draft.primaryPlayer != null &&
-        (!isSubstitution || _draft.secondaryPlayer != null);
+class _OpponentGoalNote extends StatelessWidget {
+  final String? opponentName;
+
+  const _OpponentGoalNote({required this.opponentName});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final opponent = opponentName?.trim() ?? '';
 
     return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(color: appColors.surface, boxShadow: [
-        BoxShadow(
-            color: AppColors.of(context).black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -4))
-      ]),
+      key: const ValueKey('match-event-opponent-goal-note'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(Spacing.borderRadius),
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasRequired && _currentStep != 3)
-            CupertinoButton(
-              key: const ValueKey('match-event-add-minute'),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              onPressed: () {
-                _onStepComplete(3);
-              },
-              child: Text(_draft.minute == null
-                  ? AppLocalizations.of(context)!.matchEventAddMinute
-                  : AppLocalizations.of(context)!.matchEventChangeMinute),
-            ),
-          Row(
-            children: [
-              if (hasRequired)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => _syncAndConfirm(thenSave: false),
-                      child: Container(
-                        height: 50,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                            color: appColors.surface,
-                            borderRadius: BorderRadius.circular(12)),
-                        child: Text(
-                            AppLocalizations.of(context)!.matchEventAddMore,
-                            style: TextStyle(
-                                color: appColors.primary,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: hasRequired
-                      ? () => _syncAndConfirm(thenSave: true)
-                      : _staged.isNotEmpty
-                          ? saveAll
-                          : null,
-                  child: Container(
-                    height: 50,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: hasRequired || _staged.isNotEmpty
-                            ? appColors.primary
-                            : appColors.primary.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12)),
-                    child: _isSaving
-                        ? AppSpinner(color: AppColors.of(context).white)
-                        : Text(
-                            AppLocalizations.of(context)!
-                                .matchEventSaveAndClose,
-                            style: TextStyle(
-                                color: hasRequired || _staged.isNotEmpty
-                                    ? appColors.white
-                                    : appColors.textSecondary,
-                                fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            opponent.isEmpty
+                ? l10n.matchEventOpponentGoal
+                : l10n.matchEventOpponentGoalFor(opponent),
+            style: styles.bodyBold,
+          ),
+          const SizedBox(height: Spacing.xs),
+          Text(
+            l10n.matchEventOpponentGoalHint,
+            style: styles.body3.copyWith(color: colors.textSecondary),
           ),
         ],
       ),

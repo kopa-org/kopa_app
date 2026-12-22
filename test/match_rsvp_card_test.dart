@@ -18,8 +18,8 @@ void main() {
   });
   // "Available" (coach picks the team) has its own tests in
   // match_squad_selection_test.dart.
-  for (final status in MatchRsvpStatus.values
-      .where((status) => status != MatchRsvpStatus.available)) {
+  for (final status
+      in MatchRsvpStatus.values.where((status) => !status.isAvailable)) {
     for (final width in [320.0, 390.0]) {
       testWidgets('$status supports RSVP and attendee navigation at $width',
           (tester) async {
@@ -69,8 +69,8 @@ void main() {
               findsNothing);
           expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
           expect(
-              find.text(status == MatchRsvpStatus.awaitingSelection
-                  ? l10n.matchDetailsRsvpPendingSelection
+              find.text(status == MatchRsvpStatus.notSelected
+                  ? l10n.matchRsvpYouAreNotSelected
                   : status == MatchRsvpStatus.attending
                       ? l10n.homeAttendanceGoing
                       : l10n.homeAttendanceDeclined),
@@ -124,8 +124,8 @@ void main() {
 
   // "Available" (coach picks the team) has its own tests in
   // match_squad_selection_test.dart.
-  for (final status in MatchRsvpStatus.values
-      .where((status) => status != MatchRsvpStatus.available)) {
+  for (final status
+      in MatchRsvpStatus.values.where((status) => !status.isAvailable)) {
     testWidgets('saving disables response changes for $status', (tester) async {
       var changes = 0;
       await tester.pumpWidget(MaterialApp(

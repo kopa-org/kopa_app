@@ -1,0 +1,97 @@
+{
+  "screen": "match_details_attendance",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Tilmeldt (#)",
+      "rect": [
+        16.0,
+        270.0,
+        99.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Mangler svar (#)",
+      "rect": [
+        123.5,
+        270.0,
+        129.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Frameldt (#)",
+      "rect": [
+        260.5,
+        270.0,
+        98.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj lånespiller",
+      "rect": [
+        16.0,
+        322.0,
+        153.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        24.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Kopa FC VS B.##",
+      "rect": [
+        16.0,
+        82.5,
+        343.0,
+        97.0
+      ]
+    },
+    {
+      "label": "Overblik",
+      "rect": [
+        16.0,
+        198.0,
+        171.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        315.0,
+        24.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "# tilmeldte",
+      "rect": [
+        187.5,
+        198.0,
+        171.5,
+        52.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        20.0,
+        583.0,
+        335.0,
+        64.0
+      ]
+    }
+  ]
+}

@@ -363,6 +363,52 @@ void main() {
     expect(find.byKey(const ValueKey('match-result-reminder')), findsNothing);
     expect(find.byKey(const ValueKey('training-entry-20')), findsOneWidget);
   });
+
+  for (final (mode, selected, visible, past, plays, label) in [
+    ('squad_selection', null, false, false, true, 'Til rådighed'),
+    ('squad_selection', false, false, false, true, 'Til rådighed'),
+    ('squad_selection', false, true, false, true, 'Ikke udtaget'),
+    ('squad_selection', true, false, false, true, 'Udtaget'),
+    ('squad_selection', null, false, true, true, null),
+    ('squad_selection', null, false, false, false, null),
+    ('team_leader_selection', null, false, false, true, null),
+  ]) {
+    testWidgets(
+        'status is as on the match page: $mode $selected $visible $past $plays',
+        (tester) async {
+      final date = DateTime.now().add(Duration(days: past ? -3 : 3));
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('da'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AllGamesCard(
+            matches: [
+              MatchDetails(
+                id: 30,
+                homeTeam: 'Kopa',
+                awayTeam: 'B.93',
+                date: date,
+                location: 'Kopa Stadion',
+                createdAt: date,
+                updatedAt: date,
+                rsvpSelectionMode: mode,
+                lineupVisible: visible,
+                isCurrentUserSelected: selected,
+              ),
+            ],
+            currentUserId: 1,
+            currentUserPlaysMatches: plays,
+            canManageTeam: false,
+            onMatchTap: (_) {},
+          ),
+        ),
+      ));
+      for (final text in ['Til rådighed', 'Udtaget', 'Ikke udtaget']) {
+        expect(find.text(text), text == label ? findsOneWidget : findsNothing);
+      }
+    });
+  }
 }
 
 MatchOverviewChip _chipFor(WidgetTester tester, String label) {

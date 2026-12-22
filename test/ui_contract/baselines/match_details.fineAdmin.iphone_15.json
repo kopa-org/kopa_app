@@ -4,24 +4,6 @@
   "device": "iphone_15",
   "tappables": [
     {
-      "label": "Fælledparken, bane #",
-      "rect": [
-        189.0,
-        476.0,
-        168.0,
-        28.0
-      ]
-    },
-    {
-      "label": "Ændr dit svar Du er tilmeldt",
-      "rect": [
-        115.5,
-        645.0,
-        162.0,
-        40.0
-      ]
-    },
-    {
       "label": "Tilbage",
       "rect": [
         16.0,
@@ -40,11 +22,11 @@
       ]
     },
     {
-      "label": "Overblik Overblik",
+      "label": "Overblik",
       "rect": [
         16.0,
         237.0,
-        107.5,
+        180.5,
         52.0
       ]
     },
@@ -60,19 +42,37 @@
     {
       "label": "# tilmeldte",
       "rect": [
-        202.5,
+        196.5,
         237.0,
-        48.0,
+        180.5,
         52.0
       ]
     },
     {
-      "label": "Opstilling",
+      "label": "Fælledparken, bane #",
       "rect": [
-        329.0,
-        237.0,
-        48.0,
-        52.0
+        189.0,
+        476.0,
+        168.0,
+        28.0
+      ]
+    },
+    {
+      "label": "Ændr dit svar Du er tilmeldt",
+      "rect": [
+        115.5,
+        645.0,
+        162.0,
+        40.0
+      ]
+    },
+    {
+      "label": "Vask trøjer Derefter: Lise Ahmed Angriber",
+      "rect": [
+        16.0,
+        747.0,
+        361.0,
+        1.0
       ]
     },
     {

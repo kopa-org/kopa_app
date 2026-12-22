@@ -42,12 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTeamLeader => 'Team leader';
 
   @override
-  String get matchDetailsLineupTab => 'Lineup';
-
-  @override
-  String get matchFabExternalPlayerLabel => 'Add Ext Player';
-
-  @override
   String get matchLineupWaiting => 'Waiting for lineup';
 
   @override
@@ -173,10 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchDetailsRsvpDeclined => 'Not registered';
 
   @override
-  String get matchDetailsRsvpPendingSelection =>
-      'Waiting for the team leader\'s selection';
-
-  @override
   String get teamRsvpSelectionModeLabel => 'Signup method';
 
   @override
@@ -278,12 +268,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFailure => 'Something went wrong';
 
   @override
-  String get matchEventChooseEvent => 'Choose event';
-
-  @override
-  String get matchDetailsMatchEvents => 'Match events';
-
-  @override
   String get externalPlayerTitle => 'Add external player';
 
   @override
@@ -296,13 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get externalPlayerCancel => 'Cancel';
 
   @override
-  String get externalPlayerLabel => 'External players';
-
-  @override
   String get externalPlayerCreateButton => 'Create external player';
-
-  @override
-  String get externalPlayerSubstitute => 'External player · On the bench';
 
   @override
   String get externalPlayerAddFailed =>
@@ -670,21 +648,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchEventAssist => 'Assist (optional)';
 
   @override
-  String get matchEventChooseMinute => 'Choose minute (optional)';
-
-  @override
-  String get matchEventAddMinute => 'Add minute (optional)';
-
-  @override
-  String get matchEventChangeMinute => 'Change minute';
-
-  @override
-  String get matchEventWithoutMinute => 'Without minute';
-
-  @override
-  String get matchEventUseMinute => 'Use minute';
-
-  @override
   String get matchEventYellowCard => 'Yellow card';
 
   @override
@@ -696,12 +659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matchEventSaveFailed =>
       'Could not save the events. Please try again.';
-
-  @override
-  String get matchEventAddMore => 'Add more';
-
-  @override
-  String get matchEventSaveAndClose => 'Save and close';
 
   @override
   String get matchEventTimelineTitle => 'Match events';
@@ -810,9 +767,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchFabEnterResult => 'Enter match result';
-
-  @override
-  String get matchFabAddExternalPlayers => 'Add external players';
 
   @override
   String get onboardingPositionTitle => 'Choose your position';
@@ -998,13 +952,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchTasksTitle => 'Tasks';
 
   @override
-  String get matchTasksNoAssignee => 'Nobody selected yet';
+  String get matchTasksNoAssignee => 'Nobody chosen yet';
 
   @override
   String get matchTasksNextInLine => 'Next in line';
-
-  @override
-  String get matchTasksChosenByLeader => 'Chosen by team leader';
 
   @override
   String matchTasksUpNext(String names) {
@@ -1013,19 +964,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchTasksOneOffBadge => 'This match only';
-
-  @override
-  String get matchTasksMarkDone => 'Done';
-
-  @override
-  String matchTasksConfirmTitle(String task) {
-    return 'Is $task done?';
-  }
-
-  @override
-  String matchTasksCompletedBy(String name) {
-    return 'Done by $name';
-  }
 
   @override
   String get matchTasksAddOneOff => 'Add task for this match';
@@ -1049,7 +987,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchTasksNotSelected => 'Not selected';
 
   @override
-  String get matchTasksChangeResponsible => 'Change responsible';
+  String get matchTasksChangeResponsible =>
+      'Tap a player to hand the task over.';
 
   @override
   String get matchTasksQueueTitle => 'Queue';
@@ -1099,7 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamTasksIntro =>
-      'Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task. Once it is done, that player moves to the back.';
+      'Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task and moves to the back once the match is played. Nobody has to tick anything off. If somebody else did it, pick them on the match: they move to the back, and whoever should have done it is first in line next time.';
 
   @override
   String get teamTasksEmpty =>
@@ -1488,15 +1427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiRegistrations => 'Registrations';
 
   @override
-  String uiRegistered(Object a) {
-    return '$a registered';
-  }
-
-  @override
   String get uiMeetingTime => 'Meeting time';
-
-  @override
-  String get uiYourSelection => 'Your selection';
 
   @override
   String get uiNotes => 'Notes';
@@ -1506,26 +1437,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiDeclined => 'Declined';
-
-  @override
-  String uiAvailable(Object a) {
-    return 'Available ($a)';
-  }
-
-  @override
-  String uiSelected(Object a) {
-    return 'Selected ($a)';
-  }
-
-  @override
-  String uiNoResponse2(Object a) {
-    return 'No response ($a)';
-  }
-
-  @override
-  String uiDeclined2(Object a) {
-    return 'Declined ($a)';
-  }
 
   @override
   String get uiCouldNotUpdateTheApprovalTry =>
@@ -1558,22 +1469,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uiApproved => 'Approved';
-
-  @override
-  String get uiRejected => 'Rejected';
-
-  @override
-  String uiEditChoiceFor(Object a) {
-    return 'Edit choice for $a';
-  }
-
-  @override
   String get uiNoPlayersAreAwaitingApproval =>
       'No players are awaiting approval.';
-
-  @override
-  String get uiApproveAll => 'Approve all';
 
   @override
   String get uiNoPlayersHere => 'No players here.';
@@ -3721,4 +3618,173 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAnalyticsSubtitle =>
       'Helps us improve Kopa. Your name and email are never shared';
+
+  @override
+  String get matchEventOpponentGoal => 'Opponent goal';
+
+  @override
+  String matchEventOpponentGoalFor(String team) {
+    return 'Goal for $team';
+  }
+
+  @override
+  String get matchEventOpponentGoalHint =>
+      'The goal is shown in the match events without a player.';
+
+  @override
+  String get matchEventAddTitle => 'Add event';
+
+  @override
+  String get matchEventSaved => 'Event saved';
+
+  @override
+  String get matchEventPlayersInMatch => 'In the match';
+
+  @override
+  String get matchEventPlayersRest => 'Rest of the squad';
+
+  @override
+  String get matchEventMinuteLabel => 'Minute (optional)';
+
+  @override
+  String get matchEventSaveAndAddAnother => 'Save and add new';
+
+  @override
+  String get matchEventSave => 'Save';
+
+  @override
+  String get matchEventChoosePlayer => 'Choose player';
+
+  @override
+  String matchEventClearPlayer(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get externalPlayerTag => 'Loan player';
+
+  @override
+  String get externalPlayerSavedTitle => 'Previous loan players';
+
+  @override
+  String get externalPlayerNewTitle => 'New loan player';
+
+  @override
+  String get externalPlayerPhoneLabel => 'Mobile number (optional)';
+
+  @override
+  String get externalPlayerPhoneInvalid =>
+      'Check the number. Use digits only, with an optional + first.';
+
+  @override
+  String get externalPlayerPhoneHint =>
+      'With a mobile number you can text them about the match. The player is saved, so they are easy to add again.';
+
+  @override
+  String get externalPlayerAlreadyAdded => 'Already in the match';
+
+  @override
+  String get externalPlayerRemoveSaved => 'Remove from list';
+
+  @override
+  String externalPlayerRemoveSavedConfirm(String name) {
+    return 'Remove $name from the list of loan players? Matches they have played are not changed.';
+  }
+
+  @override
+  String get externalPlayerSendSms => 'Write text message';
+
+  @override
+  String externalPlayerSmsPromptTitle(String name) {
+    return 'Text $name?';
+  }
+
+  @override
+  String get externalPlayerSmsPromptBody =>
+      'We open your messaging app with a message about the match. You send it yourself.';
+
+  @override
+  String get externalPlayerSmsSkip => 'Not now';
+
+  @override
+  String get externalPlayerSmsSend => 'Write text';
+
+  @override
+  String externalPlayerSmsBody(
+      String name, String match, String date, String time, String location) {
+    return 'Hi $name! You are in as a loan player for $match on $date at $time. Place: $location.';
+  }
+
+  @override
+  String get externalPlayerSmsMatch => 'the match';
+
+  @override
+  String externalPlayerSmsMatchAgainst(String opponent) {
+    return 'the match against $opponent';
+  }
+
+  @override
+  String externalPlayerSmsMeeting(String time) {
+    return 'We meet at $time.';
+  }
+
+  @override
+  String externalPlayerSmsSignature(String team) {
+    return 'Regards, $team';
+  }
+
+  @override
+  String get externalPlayerSmsFailed =>
+      'The messaging app could not be opened.';
+
+  @override
+  String get matchTasksYours => 'Your task';
+
+  @override
+  String get matchTasksHandOverHint =>
+      'Tap a player to hand the task over. The queue moves on by itself once the match is played. If somebody else did it, pick them here: they move to the back, and whoever should have done it is first in line next time.';
+
+  @override
+  String get matchRsvpYouAreSelected => 'You\'re selected';
+
+  @override
+  String get matchRsvpYouAreNotSelected => 'You\'re not selected';
+
+  @override
+  String get matchRsvpAvailabilityQuestion => 'Can you play?';
+
+  @override
+  String get matchRsvpAvailabilityHint =>
+      'The coach picks the team from the available players.';
+
+  @override
+  String get matchRsvpAvailableAccept => 'Yes, I\'m available';
+
+  @override
+  String get matchRsvpAvailableOption => 'I\'m available';
+
+  @override
+  String get homeSignupsSelected => 'selected';
+
+  @override
+  String get homeSignupsAvailable => 'available';
+
+  @override
+  String get matchSquadTabLabel => 'Squad';
+
+  @override
+  String get matchInfoYourStatus => 'Your status';
+
+  @override
+  String matchSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String matchAvailableCount(int count) {
+    return '$count available';
+  }
+
+  @override
+  String get matchSelectAll => 'Select everybody';
 }

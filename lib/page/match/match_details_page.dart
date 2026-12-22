@@ -1,6 +1,5 @@
 import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:kopa/component/avatar/app_avatar.dart';
-import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +12,9 @@ import 'package:kopa/component/error_message.dart';
 import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/cubits/match_polls_cubit.dart';
 import 'package:kopa/helpers/date_helper.dart';
+import 'package:kopa/helpers/sms_composer.dart';
 import 'package:kopa/model/event_attendance_details.dart';
+import 'package:kopa/model/external_player_details.dart';
 import 'package:kopa/model/match_player.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/match_poll_details.dart';
@@ -39,52 +40,13 @@ import 'package:kopa/utils/crash_reporting.dart';
 import 'package:kopa/template/match_detail_template.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/component/info_row/info_row.dart';
-import 'package:kopa/component/list_item/player_list_item.dart';
 import 'package:kopa/component/match/match_events_timeline.dart';
 import 'package:kopa/component/match/match_rsvp_card.dart';
 import 'package:kopa/component/match/match_tasks_section.dart';
 import 'package:kopa/component/match/match_actions_menu.dart';
-import 'package:kopa/component/button/nav_bar_add_button.dart';
-import 'package:kopa/component/match/match_external_player_fab.dart';
 import 'package:kopa/config/app_feature_flags.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-MatchRsvpStatus _matchRsvpStateFor(MatchDetails match, int userId) {
-  EventAttendanceDetails? currentUserAttendance;
-  for (final attendance in match.attendanceDetailsList ?? []) {
-    if (attendance.userDetails.id == userId) {
-      currentUserAttendance = attendance;
-      break;
-    }
-  }
-
-  if (match.isCurrentUserAttending == false ||
-      currentUserAttendance?.isAttending == false) {
-    return MatchRsvpStatus.declined;
-  }
-
-  // The coach picks from the whole squad: picked, or simply available.
-  if (match.usesSquadSelection) {
-    return match.isCurrentUserSelected == true
-        ? MatchRsvpStatus.attending
-        : MatchRsvpStatus.available;
-  }
-
-  if (match.isCurrentUserAttending == true &&
-      match.usesTeamLeaderSelection &&
-      match.isCurrentUserSelected == null) {
-    return MatchRsvpStatus.awaitingSelection;
-  }
-
-  if (match.isCurrentUserAttending == true ||
-      match.isCurrentUserRegistered ||
-      currentUserAttendance?.isAttending == true) {
-    return MatchRsvpStatus.attending;
-  }
-
-  return MatchRsvpStatus.pending;
-}
 
 class MatchDetailsPage extends StatefulWidget {
   final int matchId;
@@ -121,7 +83,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
 
   /// Players the leader is picking or unpicking right now (squad selection).
   final Set<int> _savingSquadPickUserIds = {};
-  final Set<int> _editingAttendanceSelectionIds = {};
   bool _isApprovingAllAttendances = false;
   bool _isUpdatingRegistration = false;
   bool _isUpdatingLineupVisibility = false;
@@ -204,7 +165,8 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    final squad = data?['squad'] as List<UserDetails>? ?? const <UserDetails>[];
+    final loadedSquad = data?['squad'] as List<UserDetails>?;
+    final squad = loadedSquad ?? const <UserDetails>[];
     final attendanceList = data == null
         ? const <Widget>[LoadingIndicator()]
         : _buildAttendanceList(matchDetails, squad, user);
@@ -213,25 +175,17 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final hasKickedOff =
         !isTraining && !matchDetails.date.isAfter(DateTime.now());
     final canRsvp = isTraining || user.playsMatches;
-    final rsvpState = _matchRsvpStateFor(matchDetails, user.id);
-    final attendeeCount = data == null
-        ? matchDetails.registeredCount
-        : matchDetails.attendingAttendanceDetails.length +
-            (matchDetails.externalPlayerDetailsList?.length ?? 0);
+    final rsvpState = matchRsvpStatusFor(matchDetails, user.id);
+    final coachPicks = matchDetails.coachPicksTeam;
+    // "7 tilmeldte", or "7 udtaget" when the coach picks the team.
+    final attendanceSummary =
+        _attendanceSummary(matchDetails, loadedSquad, user);
+    final attendanceSegmentLabel = attendanceSummary ?? l10n.matchSquadTabLabel;
+    final infoRows =
+        _buildPracticalInfoRows(matchDetails, user, attendanceSummary);
+    final opponentName = matchDetails.opponentName(user.teamDetails?.title);
     final bottomNavigationBar = widget.showBottomNavigationBar
         ? _buildMatchDetailsBottomNavigationBar(context)
-        : null;
-    final canAddExternalPlayer =
-        !isTraining && _selectedSegment == MatchDetailSegment.attendance;
-    // iOS puts "+" in the header next to the menu; Android uses the FAB.
-    final addInHeader = usesNavBarAddButton(context);
-    final externalPlayerFab = canAddExternalPlayer && !addInHeader
-        ? MatchExternalPlayerFab(
-            matchId: matchDetails.id,
-            onPressed: _isAddingExternalPlayer
-                ? null
-                : () => _addExternalPlayer(matchDetails),
-          )
         : null;
 
     final heroCard = MatchHeroCard(
@@ -259,28 +213,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       onResult: isTraining ? null : () => setMatchScore(matchDetails),
       onDelete: () => _deleteMatch(matchDetails),
     );
-    final headerAction = canAddExternalPlayer && addInHeader
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NavBarAddButton(
-                key: const ValueKey('match-external-player-fab'),
-                label: l10n.matchFabAddExternalPlayers,
-                color: AppColors.of(context).textPrimary,
-                actions: [
-                  AddAction(
-                    label: l10n.matchFabAddExternalPlayers,
-                    icon: Icons.person_add_alt_1_outlined,
-                    onPressed: _isAddingExternalPlayer
-                        ? null
-                        : () => _addExternalPlayer(matchDetails),
-                  ),
-                ],
-              ),
-              actionsMenu,
-            ],
-          )
-        : actionsMenu;
+    final headerAction = actionsMenu;
 
     final lineupCard = !isTraining
         ? PlayerPositionsCard(
@@ -322,12 +255,11 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         onSegmentChanged: _selectSegment,
         bottomNavigationBar: bottomNavigationBar,
         useParentBottomNavigationBar: !widget.showBottomNavigationBar,
-        floatingActionButton: externalPlayerFab,
         playerPositions: lineupCard,
-        infoRows: _buildPracticalInfoRows(matchDetails),
+        infoRows: infoRows,
         tasksSection: tasksSection,
-        attendanceSegmentLabel: l10n.matchRsvpAttendeeCount(attendeeCount),
-        timelineLabel: l10n.matchDetailsMatchEvents,
+        attendanceSegmentLabel: attendanceSegmentLabel,
+        timelineLabel: l10n.matchEventTimelineTitle,
       );
     }
 
@@ -353,20 +285,18 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
               isSaving: _isUpdatingRegistration,
               onAccept: () => _registerForMatch(matchDetails),
               onDecline: () => _unregisterFromMatch(matchDetails),
-              squadSelection: matchDetails.usesSquadSelection,
+              coachPicks: coachPicks,
             ),
       bottomNavigationBar: bottomNavigationBar,
       useParentBottomNavigationBar: !widget.showBottomNavigationBar,
-      floatingActionButton: externalPlayerFab,
       overviewTitle: AppLocalizations.of(context)!.uiPracticalInformation,
       attendanceTitle: AppLocalizations.of(context)!.uiRegisteredPlayers,
-      attendanceSegmentLabel: l10n.matchRsvpAttendeeCount(attendeeCount),
-      timelineTitle: l10n.matchDetailsMatchEvents,
-      timelineSegmentLabel: l10n.matchDetailsMatchEvents,
-      // Nothing has happened before kickoff, so the section stays away
-      // until then.
+      attendanceSegmentLabel: attendanceSegmentLabel,
+      timelineTitle: l10n.matchEventTimelineTitle,
+      timelineSegmentLabel: l10n.matchEventTimelineTitle,
+      // Nothing has happened before kickoff, so the tab stays away until
+      // then.
       showTimelineSegment: hasKickedOff,
-      timelineInOverview: true,
       timelineItems: hasKickedOff
           ? [
               MatchEventsTimeline(
@@ -376,12 +306,13 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
                 onAddEvent: () => addMatchEvent(user),
                 onDeleteEvent: _deleteMatchEvent,
                 onReorderEvents: _reorderMatchEvents,
+                opponentName: opponentName,
                 showFullTime: false,
                 showTitle: false,
               )
             ]
           : const [],
-      infoRows: _buildPracticalInfoRows(matchDetails),
+      infoRows: infoRows,
       overviewWidgets: [if (tasksSection != null) tasksSection],
       votingModule: null,
       playerPositions: lineupCard,
@@ -494,9 +425,14 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
   }
 
-  List<Widget> _buildPracticalInfoRows(MatchDetails matchDetails) {
+  List<Widget> _buildPracticalInfoRows(
+    MatchDetails matchDetails,
+    UserDetails user,
+    String? attendanceSummary,
+  ) {
     final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
     final l10n = AppLocalizations.of(context)!;
+    final coachPicks = matchDetails.coachPicksTeam;
     final rows = <Widget>[
       InfoRow(
         icon: CupertinoIcons.calendar,
@@ -523,9 +459,9 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       ),
       InfoRow(
         icon: CupertinoIcons.person_2,
-        title: AppLocalizations.of(context)!.uiRegistrations,
-        value: AppLocalizations.of(context)!
-            .uiRegistered(matchDetails.registeredCount),
+        // Only "sign-ups" when players sign themselves up.
+        title: coachPicks ? l10n.matchSquadTabLabel : l10n.uiRegistrations,
+        value: attendanceSummary ?? '-',
       ),
     ];
 
@@ -550,24 +486,25 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
           value: DateHelper.getFormattedTime(matchDetails.meetingTime),
         ),
       );
-      rows.add(
-        InfoRow(
-          icon: CupertinoIcons.checkmark_seal,
-          title: AppLocalizations.of(context)!.uiYourSelection,
-          value: matchDetails.isCurrentUserSelected == true
-              ? AppLocalizations.of(context)!.matchTasksSelectedTag
-              : matchDetails.isCurrentUserSelected == false
-                  ? AppLocalizations.of(context)!.matchTasksNotSelected
-                  : _waitlistLabel(
-                        matchDetails,
-                        context.read<AuthCubit>().state.user?.id,
-                      ) ??
-                      AppLocalizations.of(context)!.uiPending,
-          valueColor: matchDetails.isCurrentUserSelected == true
-              ? colors.successForeground
-              : colors.warningForeground,
-        ),
-      );
+      // A leader who does not play has no status of their own.
+      if (user.playsMatches) {
+        final status = matchRsvpStatusFor(matchDetails, user.id);
+        final waitlist = _waitlistLabel(matchDetails, user.id);
+        rows.add(
+          InfoRow(
+            icon: CupertinoIcons.checkmark_seal,
+            title: l10n.matchInfoYourStatus,
+            value: waitlist ?? status.shortLabel(l10n, coachPicks: coachPicks),
+            valueColor: waitlist != null
+                ? colors.warningForeground
+                : switch (status) {
+                    MatchRsvpStatus.attending => colors.successForeground,
+                    MatchRsvpStatus.declined => colors.errorForeground,
+                    _ => colors.warningForeground,
+                  },
+          ),
+        );
+      }
     }
 
     if (matchDetails.notes != null && matchDetails.notes!.isNotEmpty) {
@@ -590,64 +527,295 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     return AppLocalizations.of(context)!.matchWaitlistPosition(position);
   }
 
+  /// How many are in, in the words of the team's sign-up mode: "7
+  /// tilmeldte" when players sign themselves up, "7 udtaget" or "9 til
+  /// rådighed" when the coach picks the team. Null while the squad is still
+  /// loading and the number would be a guess.
+  String? _attendanceSummary(
+    MatchDetails match,
+    List<UserDetails>? squad,
+    UserDetails user,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final external = match.externalPlayerDetailsList?.length ?? 0;
+    final attending = match.attendingAttendanceDetails;
+
+    if (!match.coachPicksTeam) {
+      return l10n.matchRsvpAttendeeCount(
+        squad == null ? match.registeredCount : attending.length + external,
+      );
+    }
+    if (squad == null) return null;
+
+    final selected = attending.where((a) => a.isSelected == true).length;
+    if (selected > 0 && _selectionVisible(match, user)) {
+      return l10n.matchSelectedCount(selected + external);
+    }
+
+    final available = match.usesSquadSelection
+        ? _squadMembersNotWithdrawn(match, squad).length
+        : attending.where((a) => a.isSelected == null).length;
+    return l10n.matchAvailableCount(available);
+  }
+
+  /// With "Træneren udtager" players only see who is picked once the lineup
+  /// is shown.
+  bool _selectionVisible(MatchDetails match, UserDetails user) =>
+      !match.usesSquadSelection || user.canManageTeam || match.lineupVisible;
+
+  List<UserDetails> _squadMembersNotWithdrawn(
+    MatchDetails match,
+    List<UserDetails> squad,
+  ) {
+    final withdrawnIds = {
+      for (final a in match.declinedAttendanceDetails) a.userDetails.id,
+    };
+    return squad
+        .where((member) =>
+            member.playsMatches && !withdrawnIds.contains(member.id))
+        .toList();
+  }
+
+  /// The players behind each status, one status per chip, with the names
+  /// shown straight away. What the statuses are follows the team's sign-up
+  /// mode.
   List<Widget> _buildAttendanceList(
       MatchDetails match, List<UserDetails> squad, UserDetails user) {
     if (match.usesSquadSelection) {
       return _buildSquadSelectionList(match, squad, user);
     }
-    final attending = match.attendingAttendanceDetails;
-    final declined = match.declinedAttendanceDetails;
-    final noRsvp = _membersWithoutRsvp(match, squad);
+    if (match.usesTeamLeaderSelection) {
+      return _buildLeaderSelectionList(match, squad, user);
+    }
+    return _buildSignupList(match, squad);
+  }
 
-    final attendingChildren = match.usesTeamLeaderSelection &&
-            !match.hasMatchBeenPlayed
-        ? _buildLeaderAttendanceApprovalList(match, attending, declined, noRsvp)
-        : attending
-            .map((a) => PlayerListItem(
-                  name: a.userDetails.name,
-                  subtitle: a.isSelected == true
-                      ? AppLocalizations.of(context)!.matchTasksSelectedTag
-                      : a.isSelected == false
-                          ? AppLocalizations.of(context)!.matchTasksNotSelected
-                          : _waitlistLabel(match, a.userDetails.id) ??
-                              a.userDetails.email,
-                ))
-            .toList();
+  /// Adds a loan player. It sits above the list of players who are playing,
+  /// where it is seen without scrolling. Trainings have no loan players.
+  Widget? _addExternalPlayerAction(MatchDetails match) => match.isTraining
+      ? null
+      : _AddExternalPlayerButton(
+          isBusy: _isAddingExternalPlayer,
+          onPressed: () => _addExternalPlayer(match),
+        );
+
+  /// Loan players are in the match as soon as they are added, so they are
+  /// listed with the players who are playing.
+  List<Widget> _externalPlayerRows(MatchDetails match) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      for (final player
+          in match.externalPlayerDetailsList ?? const <ExternalPlayerDetails>[])
+        _AttendanceRow(
+          key: ValueKey('external-player-${player.id}'),
+          name: player.name,
+          subtitle: l10n.externalPlayerTag,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (player.phone != null)
+                IconButton(
+                  key: ValueKey('sms-external-player-${player.id}'),
+                  tooltip: l10n.externalPlayerSendSms,
+                  icon: const Icon(CupertinoIcons.chat_bubble_text),
+                  onPressed: () => _sendSms(match, player.name, player.phone!),
+                ),
+              IconButton(
+                key: ValueKey('delete-external-player-${player.id}'),
+                tooltip: l10n.externalPlayerDelete,
+                icon: const Icon(CupertinoIcons.delete),
+                onPressed: () => _deleteExternalPlayer(player.id),
+              ),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  _AttendanceMenuTab _noResponseTab(List<UserDetails> noRsvp) =>
+      _AttendanceMenuTab(
+        id: 'no-response',
+        label: AppLocalizations.of(context)!.uiNoResponse,
+        count: noRsvp.length,
+        children: [
+          for (final member in noRsvp)
+            _AttendanceRow(
+              key: ValueKey('attendance-player-${member.id}'),
+              name: member.name,
+            ),
+        ],
+      );
+
+  _AttendanceMenuTab _declinedTab(List<EventAttendanceDetails> declined) =>
+      _AttendanceMenuTab(
+        id: 'declined',
+        label: AppLocalizations.of(context)!.uiDeclined,
+        count: declined.length,
+        children: [
+          for (final attendance in declined)
+            _AttendanceRow(
+              key: ValueKey('attendance-player-${attendance.userDetails.id}'),
+              name: attendance.userDetails.name,
+            ),
+        ],
+      );
+
+  /// "Først til mølle": players sign themselves up and are in.
+  List<Widget> _buildSignupList(MatchDetails match, List<UserDetails> squad) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final attending = match.attendingAttendanceDetails;
     final external = match.externalPlayerDetailsList ?? const [];
 
-    // A top menu replaces the stacked lists so the page stays compact.
     return [
       _AttendanceMenu(
         key: const ValueKey('attendance-menu'),
+        addPlayerAction: _addExternalPlayerAction(match),
         tabs: [
           _AttendanceMenuTab(
-            label: AppLocalizations.of(context)!.matchDetailsRsvpRegistered,
-            count: attending.length,
-            children: attendingChildren,
+            id: 'attending',
+            label: l10n.matchDetailsRsvpRegistered,
+            count: attending.length + external.length,
+            showsAddPlayer: true,
+            children: [
+              for (final attendance in attending)
+                _AttendanceRow(
+                  key: ValueKey(
+                      'attendance-player-${attendance.userDetails.id}'),
+                  name: attendance.userDetails.name,
+                  subtitle: _waitlistLabel(match, attendance.userDetails.id) ??
+                      (attendance.isSelected == false
+                          ? l10n.matchTasksNotSelected
+                          : null),
+                  subtitleColor: colors.warningForeground,
+                ),
+              ..._externalPlayerRows(match),
+            ],
           ),
-          _AttendanceMenuTab(
-            label: AppLocalizations.of(context)!.uiNoResponse,
-            count: noRsvp.length,
-            children: _buildNoRsvpSection(noRsvp),
-          ),
-          _AttendanceMenuTab(
-            label: AppLocalizations.of(context)!.uiDeclined,
-            count: declined.length,
-            children: _buildDeclinedAttendanceSection(declined),
-          ),
-          if (external.isNotEmpty)
-            _AttendanceMenuTab(
-              label: AppLocalizations.of(context)!.externalPlayerLabel,
-              count: external.length,
-              children: _buildExternalPlayersSection(match),
-            ),
+          _noResponseTab(_membersWithoutRsvp(match, squad)),
+          _declinedTab(match.declinedAttendanceDetails),
         ],
       ),
     ];
   }
 
-  /// "Coach picks the team": everybody who has not withdrawn is available,
-  /// and the leader picks from them. Players only see who is picked once the
+  /// "Holdlederen vælger": players say they are available and the leader
+  /// selects from them. Everybody sees who is selected, who is still only
+  /// available and who was left out; only the leader changes it.
+  List<Widget> _buildLeaderSelectionList(
+    MatchDetails match,
+    List<UserDetails> squad,
+    UserDetails user,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final attending = match.attendingAttendanceDetails;
+    final selected = attending.where((a) => a.isSelected == true).toList();
+    final available = attending.where((a) => a.isSelected == null).toList();
+    final notSelected = attending.where((a) => a.isSelected == false).toList();
+    final external = match.externalPlayerDetailsList ?? const [];
+    final canSelect = user.canManageTeam && !match.hasMatchBeenPlayed;
+
+    Widget? control(EventAttendanceDetails attendance, Widget control) {
+      if (!canSelect) return null;
+      if (_savingAttendanceSelectionIds.contains(attendance.id)) {
+        return const SizedBox(width: 40, height: 40, child: AppSpinner());
+      }
+      return control;
+    }
+
+    Widget row(EventAttendanceDetails attendance, Widget trailing) =>
+        _AttendanceRow(
+          key: ValueKey('attendance-player-${attendance.userDetails.id}'),
+          name: attendance.userDetails.name,
+          trailing: control(attendance, trailing),
+        );
+
+    return [
+      _AttendanceMenu(
+        key: const ValueKey('attendance-menu'),
+        addPlayerAction: _addExternalPlayerAction(match),
+        // Until somebody is selected the list to work from is the one with
+        // the available players.
+        initialTabId:
+            selected.isEmpty && available.isNotEmpty ? 'available' : 'selected',
+        tabs: [
+          _AttendanceMenuTab(
+            id: 'selected',
+            label: l10n.matchSquadSelectedStatus,
+            count: selected.length + external.length,
+            showsAddPlayer: true,
+            children: [
+              for (final attendance in selected)
+                row(
+                  attendance,
+                  IconButton(
+                    key: ValueKey(
+                        'attendance-unselect-${attendance.userDetails.id}'),
+                    tooltip: l10n.matchSquadUnpick,
+                    icon: const Icon(CupertinoIcons.minus_circle),
+                    onPressed: () =>
+                        _updateAttendanceSelection(match.id, attendance, false),
+                  ),
+                ),
+              ..._externalPlayerRows(match),
+            ],
+          ),
+          _AttendanceMenuTab(
+            id: 'available',
+            label: l10n.matchSquadAvailableStatus,
+            count: available.length,
+            showsAddPlayer: true,
+            footer: canSelect && available.isNotEmpty
+                ? _ApproveAllAttendancesButton(
+                    isSaving: _isApprovingAllAttendances,
+                    onPressed: () =>
+                        _approveAllAttendances(match.id, available),
+                  )
+                : null,
+            children: [
+              for (final attendance in available)
+                row(
+                  attendance,
+                  _AttendanceSelectionActions(
+                    userName: attendance.userDetails.name,
+                    onApprove: () =>
+                        _updateAttendanceSelection(match.id, attendance, true),
+                    onReject: () =>
+                        _updateAttendanceSelection(match.id, attendance, false),
+                  ),
+                ),
+            ],
+          ),
+          // Being left out is the exception, so the chip only shows up when
+          // there is somebody in it.
+          if (notSelected.isNotEmpty)
+            _AttendanceMenuTab(
+              id: 'not-selected',
+              label: l10n.matchTasksNotSelected,
+              count: notSelected.length,
+              children: [
+                for (final attendance in notSelected)
+                  row(
+                    attendance,
+                    TextButton(
+                      key: ValueKey(
+                          'attendance-select-${attendance.userDetails.id}'),
+                      onPressed: () => _updateAttendanceSelection(
+                          match.id, attendance, true),
+                      child: Text(l10n.matchSquadPick),
+                    ),
+                  ),
+              ],
+            ),
+          _noResponseTab(_membersWithoutRsvp(match, squad)),
+          _declinedTab(match.declinedAttendanceDetails),
+        ],
+      ),
+    ];
+  }
+
+  /// "Træneren udtager": everybody who has not withdrawn is available, and
+  /// the leader picks from them. Players only see who is picked once the
   /// lineup is shown, like in the other modes.
   List<Widget> _buildSquadSelectionList(
     MatchDetails match,
@@ -657,9 +825,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final attendances = match.attendanceDetailsList ?? const [];
     final canPick = user.canManageTeam && !match.hasMatchBeenPlayed;
-    final selectionVisible = user.canManageTeam || match.lineupVisible;
-    final declined = match.declinedAttendanceDetails;
-    final withdrawnIds = {for (final a in declined) a.userDetails.id};
+    final selectionVisible = _selectionVisible(match, user);
     final picked = selectionVisible
         ? attendances
             .where((a) => a.isAttending && a.isSelected == true)
@@ -667,26 +833,20 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
             .toList()
         : <UserDetails>[];
     final pickedIds = {for (final player in picked) player.id};
-    final available = squad
-        .where((member) =>
-            member.playsMatches &&
-            !withdrawnIds.contains(member.id) &&
-            !pickedIds.contains(member.id))
+    final available = _squadMembersNotWithdrawn(match, squad)
+        .where((member) => !pickedIds.contains(member.id))
         .toList();
     final external = match.externalPlayerDetailsList ?? const [];
 
     Widget row(UserDetails player, {required bool isPicked}) {
       final saving = _savingSquadPickUserIds.contains(player.id);
-      return PlayerListItem(
+      return _AttendanceRow(
         key: ValueKey('squad-player-${player.id}'),
         name: player.name,
-        subtitle: isPicked
-            ? l10n.matchSquadSelectedStatus
-            : l10n.matchSquadAvailableStatus,
         trailing: !canPick
             ? null
             : saving
-                ? const AppSpinner()
+                ? const SizedBox(width: 40, height: 40, child: AppSpinner())
                 : isPicked
                     ? IconButton(
                         key: ValueKey('squad-unpick-${player.id}'),
@@ -707,39 +867,34 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     return [
       _AttendanceMenu(
         key: const ValueKey('attendance-menu'),
+        addPlayerAction: _addExternalPlayerAction(match),
+        initialTabId: picked.isEmpty ? 'available' : 'selected',
         tabs: [
           if (selectionVisible)
             _AttendanceMenuTab(
+              id: 'selected',
               label: l10n.matchSquadSelectedStatus,
-              count: picked.length,
-              children: picked.isEmpty
-                  ? [
-                      Padding(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: Spacing.md),
-                        child: Text(l10n.matchSquadNoneSelected),
-                      ),
-                    ]
-                  : [for (final player in picked) row(player, isPicked: true)],
+              count: picked.length + external.length,
+              showsAddPlayer: true,
+              emptyMessage: l10n.matchSquadNoneSelected,
+              children: [
+                for (final player in picked) row(player, isPicked: true),
+                ..._externalPlayerRows(match),
+              ],
             ),
           _AttendanceMenuTab(
+            id: 'available',
             label: l10n.matchSquadAvailableStatus,
-            count: available.length,
+            count: available.length + (selectionVisible ? 0 : external.length),
+            showsAddPlayer: true,
             children: [
               for (final player in available) row(player, isPicked: false),
+              // Until the picked players are shown, loan players have no
+              // other list to be in.
+              if (!selectionVisible) ..._externalPlayerRows(match),
             ],
           ),
-          _AttendanceMenuTab(
-            label: l10n.uiDeclined,
-            count: declined.length,
-            children: _buildDeclinedAttendanceSection(declined),
-          ),
-          if (external.isNotEmpty)
-            _AttendanceMenuTab(
-              label: l10n.externalPlayerLabel,
-              count: external.length,
-              children: _buildExternalPlayersSection(match),
-            ),
+          _declinedTab(match.declinedAttendanceDetails),
         ],
       ),
     ];
@@ -766,91 +921,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
   }
 
-  List<Widget> _buildLeaderAttendanceApprovalList(
-    MatchDetails match,
-    List<EventAttendanceDetails> attending,
-    List<EventAttendanceDetails> declined,
-    List<UserDetails> noRsvp,
-  ) {
-    final pending = attending.where((a) => a.isSelected == null).toList();
-    final handled = attending.where((a) => a.isSelected != null).toList();
-    final widgets = <Widget>[];
-
-    widgets.add(
-      _AttendanceApprovalSection(
-        key: const ValueKey('pending-attendance-approval'),
-        title: AppLocalizations.of(context)!.uiAvailable(pending.length),
-        collapsible: false,
-        children: pending.isEmpty
-            ? const [_AttendanceApprovalEmpty()]
-            : pending
-                .map(
-                  (attendance) => _AttendanceApprovalRow(
-                    attendance: attendance,
-                    isEditing: true,
-                    isSaving:
-                        _savingAttendanceSelectionIds.contains(attendance.id),
-                    onApprove: () => _updateAttendanceSelection(
-                      match.id,
-                      attendance,
-                      true,
-                    ),
-                    onReject: () => _updateAttendanceSelection(
-                      match.id,
-                      attendance,
-                      false,
-                    ),
-                  ),
-                )
-                .toList(),
-      ),
-    );
-
-    if (handled.isNotEmpty) {
-      widgets.add(const SizedBox(height: Spacing.md));
-      widgets.add(
-        _AttendanceApprovalSection(
-          key: const ValueKey('handled-attendance-approval'),
-          title: AppLocalizations.of(context)!.uiSelected(handled.length),
-          children: handled
-              .map(
-                (attendance) => _AttendanceApprovalRow(
-                  attendance: attendance,
-                  isEditing:
-                      _editingAttendanceSelectionIds.contains(attendance.id),
-                  isSaving:
-                      _savingAttendanceSelectionIds.contains(attendance.id),
-                  onApprove: () => _updateAttendanceSelection(
-                    match.id,
-                    attendance,
-                    true,
-                  ),
-                  onReject: () => _updateAttendanceSelection(
-                    match.id,
-                    attendance,
-                    false,
-                  ),
-                  onEdit: () => _editAttendanceSelection(attendance),
-                ),
-              )
-              .toList(),
-        ),
-      );
-    }
-
-    if (pending.isNotEmpty) {
-      widgets.add(const SizedBox(height: Spacing.lg));
-      widgets.add(
-        _ApproveAllAttendancesButton(
-          isSaving: _isApprovingAllAttendances,
-          onPressed: () => _approveAllAttendances(match.id, pending),
-        ),
-      );
-    }
-
-    return widgets;
-  }
-
   List<UserDetails> _membersWithoutRsvp(
     MatchDetails match,
     List<UserDetails> squad,
@@ -865,88 +935,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
             !attendanceUserIds.contains(member.id) &&
             (member.playsMatches || match.isTraining))
         .toList();
-  }
-
-  List<Widget> _buildNoRsvpSection(List<UserDetails> noRsvp) {
-    if (noRsvp.isEmpty) return const [];
-
-    return [
-      const SizedBox(height: Spacing.lg),
-      _AttendanceApprovalSection(
-        key: const ValueKey('no-rsvp-attendance'),
-        title: AppLocalizations.of(context)!.uiNoResponse2(noRsvp.length),
-        children: noRsvp
-            .map(
-              (member) => PlayerListItem(
-                name: member.name,
-                subtitle: member.email,
-                trailing: const Icon(CupertinoIcons.question_circle),
-              ),
-            )
-            .toList(),
-      ),
-    ];
-  }
-
-  List<Widget> _buildDeclinedAttendanceSection(
-    List<EventAttendanceDetails> declined,
-  ) {
-    if (declined.isEmpty) return const [];
-
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-
-    return [
-      const SizedBox(height: Spacing.lg),
-      _AttendanceApprovalSection(
-        key: const ValueKey('declined-attendance'),
-        title: AppLocalizations.of(context)!.uiDeclined2(declined.length),
-        children: declined
-            .map(
-              (attendance) => PlayerListItem(
-                name: attendance.userDetails.name,
-                subtitle: AppLocalizations.of(context)!.uiDeclined,
-                subtitleColor: colors.error,
-              ),
-            )
-            .toList(),
-      ),
-    ];
-  }
-
-  List<Widget> _buildExternalPlayersSection(MatchDetails match) {
-    final externalPlayers = match.externalPlayerDetailsList ?? const [];
-    if (externalPlayers.isEmpty) return const [];
-
-    final l10n = AppLocalizations.of(context)!;
-    return [
-      const SizedBox(height: Spacing.lg),
-      _AttendanceApprovalSection(
-        key: const ValueKey('external-player-attendance'),
-        title: '${l10n.externalPlayerLabel} (${externalPlayers.length})',
-        children: externalPlayers
-            .map(
-              (player) => PlayerListItem(
-                name: player.name,
-                subtitle: l10n.externalPlayerSubstitute,
-                trailing: IconButton(
-                  key: ValueKey('delete-external-player-${player.id}'),
-                  tooltip: l10n.externalPlayerDelete,
-                  icon: const Icon(CupertinoIcons.delete),
-                  onPressed: () => _deleteExternalPlayer(player.id),
-                ),
-              ),
-            )
-            .toList(),
-      ),
-    ];
-  }
-
-  void _editAttendanceSelection(EventAttendanceDetails attendance) {
-    if (_savingAttendanceSelectionIds.contains(attendance.id)) return;
-
-    setState(() {
-      _editingAttendanceSelectionIds.add(attendance.id);
-    });
   }
 
   Future<void> _updateAttendanceSelection(
@@ -971,11 +959,6 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         parameters: {'is_selected': isSelected},
       );
       await _refreshMatchAndSquad();
-      if (mounted) {
-        setState(() {
-          _editingAttendanceSelectionIds.remove(attendance.id);
-        });
-      }
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
       if (mounted) {
@@ -1185,13 +1168,29 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   Future<void> _addExternalPlayer(MatchDetails match) async {
     if (_isAddingExternalPlayer) return;
 
-    final name = await showAddExternalPlayerDialog(context);
-    if (!mounted || name == null) return;
+    final draft = await showAddExternalPlayerDialog(
+      context,
+      addedSavedPlayerIds: {
+        for (final player in match.externalPlayerDetailsList ??
+            const <ExternalPlayerDetails>[])
+          if (player.savedPlayerId != null) player.savedPlayerId!,
+      },
+    );
+    if (!mounted || draft == null) return;
 
     setState(() => _isAddingExternalPlayer = true);
+    String? phone;
     try {
-      await MatchRepository.createExternalPlayer(match.id, name);
-      AppAnalytics.logEvent('match_external_player_added');
+      final player = await MatchRepository.createExternalPlayer(
+        match.id,
+        draft.name,
+        phone: draft.phone,
+      );
+      phone = player.phone ?? draft.phone;
+      AppAnalytics.logEvent(
+        'match_external_player_added',
+        parameters: {'has_phone': phone != null},
+      );
       await _refreshMatchAndSquad();
     } catch (error, stack) {
       CrashReporting.logWebError(error, stack);
@@ -1199,9 +1198,72 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         AppMessenger.of(context)
             .show(AppLocalizations.of(context)!.externalPlayerAddFailed);
       }
+      return;
     } finally {
       if (mounted) setState(() => _isAddingExternalPlayer = false);
     }
+
+    if (mounted && phone != null) await _offerSms(match, draft.name, phone);
+  }
+
+  /// Asks whether to text a loan player that they are in the match.
+  Future<void> _offerSms(MatchDetails match, String name, String phone) async {
+    final l10n = AppLocalizations.of(context)!;
+    final send = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog.adaptive(
+        title: Text(l10n.externalPlayerSmsPromptTitle(_firstName(name))),
+        content: Text(l10n.externalPlayerSmsPromptBody),
+        actions: [
+          AppDialogAction(
+            key: const ValueKey('external-player-sms-skip'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.externalPlayerSmsSkip),
+          ),
+          AppDialogAction(
+            key: const ValueKey('external-player-sms-send'),
+            isPrimary: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.externalPlayerSmsSend),
+          ),
+        ],
+      ),
+    );
+    if (send == true && mounted) await _sendSms(match, name, phone);
+  }
+
+  /// Opens the phone's own messaging app with a message about the match.
+  /// The user sends it; Kopa does not send texts itself.
+  Future<void> _sendSms(MatchDetails match, String name, String phone) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = AppMessenger.of(context);
+    final teamName = _currentUser?.teamDetails?.title;
+    final opponent = match.opponentName(teamName);
+    final meetingTime = match.meetingTime;
+    final body = [
+      l10n.externalPlayerSmsBody(
+        _firstName(name),
+        opponent == null || opponent.trim().isEmpty
+            ? l10n.externalPlayerSmsMatch
+            : l10n.externalPlayerSmsMatchAgainst(opponent.trim()),
+        DateHelper.getFormattedMatchDate(match.date).toLowerCase(),
+        DateHelper.getFormattedTime(match.date),
+        match.location,
+      ),
+      if (meetingTime != null)
+        l10n.externalPlayerSmsMeeting(DateHelper.getFormattedTime(meetingTime)),
+      if (teamName != null && teamName.trim().isNotEmpty)
+        l10n.externalPlayerSmsSignature(teamName.trim()),
+    ].join(' ');
+
+    AppAnalytics.logEvent('match_external_player_sms_opened');
+    final opened = await openSmsComposer(phone: phone, body: body);
+    if (!opened) messenger.show(l10n.externalPlayerSmsFailed);
+  }
+
+  static String _firstName(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    return parts.isEmpty || parts.first.isEmpty ? name : parts.first;
   }
 
   Future<void> _registerForMatch(MatchDetails match) async {
@@ -1429,12 +1491,26 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
         ),
       ];
 
+      // The players in the match come first in the list: the selected
+      // ones, or everybody who signed up when nobody is selected.
+      final attending = match.attendingAttendanceDetails;
+      final selected = attending.where((a) => a.isSelected == true);
+      final matchDayPlayerIds = {
+        for (final attendance in selected.isNotEmpty ? selected : attending)
+          MatchPlayer.user(attendance.userDetails).stableId,
+        for (final player in match.externalPlayerDetailsList ??
+            const <ExternalPlayerDetails>[])
+          MatchPlayer.external(player).stableId,
+      };
+
       await showAddMatchEventModal(
         context,
         widget.matchId,
         players,
         currentUserData,
         _refreshMatchAndSquad,
+        matchDayPlayerIds: matchDayPlayerIds,
+        opponentName: match.opponentName(currentUserData.teamDetails?.title),
       );
     } catch (e, stack) {
       CrashReporting.logWebError(e, stack);
@@ -1508,190 +1584,136 @@ class _LocationMapsLink extends StatelessWidget {
   }
 }
 
-class _AttendanceApprovalSection extends StatefulWidget {
-  final String title;
+/// The list of players behind one status, in the same white card as the
+/// other sections of the page.
+class _AttendanceCard extends StatelessWidget {
   final List<Widget> children;
-  final bool collapsible;
 
-  const _AttendanceApprovalSection({
-    super.key,
-    required this.title,
-    required this.children,
-    this.collapsible = true,
-  });
-
-  @override
-  State<_AttendanceApprovalSection> createState() =>
-      _AttendanceApprovalSectionState();
-}
-
-class _AttendanceApprovalSectionState
-    extends State<_AttendanceApprovalSection> {
-  bool _isExpanded = false;
+  const _AttendanceCard({required this.children});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final colors = AppColors.of(context);
 
-    if (!widget.collapsible) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(Spacing.borderRadiusLargeIncreased),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
         children: [
-          Text(widget.title, style: styles.subtitle2),
-          const SizedBox(height: Spacing.sm),
-          ...widget.children,
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 60,
+                color: colors.grey4.withValues(alpha: 0.2),
+              ),
+            children[i],
+          ],
         ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          button: true,
-          toggled: _isExpanded,
-          label: widget.title,
-          child: CupertinoButton(
-            minimumSize: const Size(0, 36),
-            padding: EdgeInsets.zero,
-            onPressed: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: styles.subtitle2.copyWith(color: colors.black),
-                  ),
-                ),
-                const SizedBox(width: Spacing.sm),
-                AnimatedRotation(
-                  turns: _isExpanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 160),
-                  curve: Curves.easeOutCubic,
-                  child: Icon(
-                    CupertinoIcons.chevron_down,
-                    size: 18,
-                    color: colors.dirt,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          child: _isExpanded
-              ? Column(
-                  key: const ValueKey('expanded-attendance-section'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: Spacing.sm),
-                    ...widget.children,
-                  ],
-                )
-              : const SizedBox.shrink(
-                  key: ValueKey('collapsed-attendance-section'),
-                ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _AttendanceApprovalRow extends StatelessWidget {
-  final EventAttendanceDetails attendance;
-  final bool isEditing;
-  final bool isSaving;
-  final VoidCallback onApprove;
-  final VoidCallback onReject;
-  final VoidCallback? onEdit;
+class _AttendanceRow extends StatelessWidget {
+  final String name;
+  final String? subtitle;
+  final Color? subtitleColor;
+  final Widget? trailing;
 
-  const _AttendanceApprovalRow({
-    required this.attendance,
-    required this.isEditing,
-    required this.isSaving,
-    required this.onApprove,
-    required this.onReject,
-    this.onEdit,
+  const _AttendanceRow({
+    super.key,
+    required this.name,
+    this.subtitle,
+    this.subtitleColor,
+    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+    final colors = AppColors.of(context);
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final user = attendance.userDetails;
 
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 150),
-      opacity: attendance.isSelected != null && !isEditing ? 0.88 : 1,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: Spacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: colors.white,
-          borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.itemGap, 6, Spacing.xs, 6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
         child: Row(
           children: [
-            _AttendanceAvatar(name: user.name),
-            const SizedBox(width: 12),
+            AppAvatar.forName(name, radius: 18),
+            const SizedBox(width: Spacing.itemGap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    user.name,
-                    style: styles.body3.copyWith(fontWeight: FontWeight.w700),
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: styles.bodyBold,
                   ),
-                  Text(
-                    _positionLabel(user.position),
-                    style: styles.caption1.copyWith(color: colors.dirt),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: styles.caption1.copyWith(
+                        color: subtitleColor ?? colors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
-            const SizedBox(width: Spacing.sm),
-            if (isSaving)
-              const SizedBox(
-                width: 32,
-                height: 32,
-                child: AppSpinner(),
-              )
-            else if (!isEditing && attendance.isSelected != null)
-              _AttendanceSelectionBadge(
-                isSelected: attendance.isSelected == true,
-                onEdit: onEdit,
-                userName: user.name,
-              )
-            else
-              _AttendanceSelectionActions(
-                userName: user.name,
-                onApprove: onApprove,
-                onReject: onReject,
-              ),
+            if (trailing != null) ...[
+              const SizedBox(width: Spacing.sm),
+              trailing!,
+            ] else
+              const SizedBox(width: Spacing.sm),
           ],
         ),
       ),
     );
   }
+}
 
-  static String _positionLabel(String? position) {
-    final value = position?.trim();
-    if (value == null || value.isEmpty) return currentL10n.matchEventPlayer;
-    return value;
+/// "Tilføj lånespiller", spelled out, right above the list of players.
+class _AddExternalPlayerButton extends StatelessWidget {
+  final bool isBusy;
+  final VoidCallback onPressed;
+
+  const _AddExternalPlayerButton({
+    required this.isBusy,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        key: const ValueKey('match-add-external-player'),
+        onPressed: isBusy ? null : onPressed,
+        icon: isBusy
+            ? const SizedBox(
+                width: 18, height: 18, child: AppSpinner(radius: 9))
+            : const Icon(CupertinoIcons.person_add_solid, size: 18),
+        label: Text(AppLocalizations.of(context)!.externalPlayerTitle),
+        style: TextButton.styleFrom(
+          foregroundColor: colors.successForeground,
+          textStyle: styles.bodyBold,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+        ),
+      ),
+    );
   }
 }
 
@@ -1733,15 +1755,6 @@ class _AttendanceSelectionActions extends StatelessWidget {
   }
 }
 
-class _AttendanceAvatar extends StatelessWidget {
-  final String name;
-
-  const _AttendanceAvatar({required this.name});
-
-  @override
-  Widget build(BuildContext context) => AppAvatar.forName(name, radius: 19);
-}
-
 class _AttendanceActionButton extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -1775,95 +1788,6 @@ class _AttendanceActionButton extends StatelessWidget {
           ),
           child: Icon(icon, size: 16, color: color),
         ),
-      ),
-    );
-  }
-}
-
-class _AttendanceSelectionBadge extends StatelessWidget {
-  final bool isSelected;
-  final VoidCallback? onEdit;
-  final String userName;
-
-  const _AttendanceSelectionBadge({
-    required this.isSelected,
-    required this.onEdit,
-    required this.userName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final color =
-        isSelected ? colors.successForeground : colors.errorForeground;
-    final backgroundColor =
-        isSelected ? colors.successSurface : colors.errorSurface;
-    final icon =
-        isSelected ? CupertinoIcons.checkmark_alt : CupertinoIcons.xmark;
-    final label = isSelected
-        ? AppLocalizations.of(context)!.uiApproved
-        : AppLocalizations.of(context)!.uiRejected;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(Spacing.borderRadiusSmall),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 10, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: styles.caption2.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: Spacing.xs),
-        _AttendanceActionButton(
-          icon: CupertinoIcons.pencil,
-          color: colors.dirt,
-          backgroundColor: colors.white,
-          semanticLabel:
-              AppLocalizations.of(context)!.uiEditChoiceFor(userName),
-          onPressed: onEdit ?? () {},
-        ),
-      ],
-    );
-  }
-}
-
-class _AttendanceApprovalEmpty extends StatelessWidget {
-  const _AttendanceApprovalEmpty();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Spacing.md),
-      decoration: BoxDecoration(
-        color: colors.white.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.uiNoPlayersAreAwaitingApproval,
-        style: styles.caption1.copyWith(color: colors.dirt),
-        textAlign: TextAlign.center,
       ),
     );
   }
@@ -1910,7 +1834,7 @@ class _ApproveAllAttendancesButton extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Text(
-                  AppLocalizations.of(context)!.uiApproveAll,
+                  AppLocalizations.of(context)!.matchSelectAll,
                   style: styles.body1.copyWith(
                     color: AppColors.of(context).white,
                     fontWeight: FontWeight.w800,
@@ -1926,73 +1850,110 @@ class _ApproveAllAttendancesButton extends StatelessWidget {
 }
 
 class _AttendanceMenuTab {
+  /// Stable name for the chip's key and for keeping the choice while the
+  /// set of chips changes.
+  final String id;
   final String label;
   final int count;
   final List<Widget> children;
 
+  /// Shown under the list, e.g. "select everybody".
+  final Widget? footer;
+
+  /// Whether this is a list of players who are (or may be) playing, where
+  /// adding a loan player belongs.
+  final bool showsAddPlayer;
+  final String? emptyMessage;
+
   const _AttendanceMenuTab({
+    required this.id,
     required this.label,
     required this.count,
     required this.children,
+    this.footer,
+    this.showsAddPlayer = false,
+    this.emptyMessage,
   });
 }
 
+/// One chip per status; the chosen chip's players are listed right below,
+/// with nothing to unfold.
 class _AttendanceMenu extends StatefulWidget {
   final List<_AttendanceMenuTab> tabs;
+  final String? initialTabId;
+  final Widget? addPlayerAction;
 
-  const _AttendanceMenu({super.key, required this.tabs});
+  const _AttendanceMenu({
+    super.key,
+    required this.tabs,
+    this.initialTabId,
+    this.addPlayerAction,
+  });
 
   @override
   State<_AttendanceMenu> createState() => _AttendanceMenuState();
 }
 
 class _AttendanceMenuState extends State<_AttendanceMenu> {
-  int _selected = 0;
+  late String? _selectedId = widget.initialTabId;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final selected = _selected.clamp(0, widget.tabs.length - 1);
-    final tab = widget.tabs[selected];
+    final tab = widget.tabs.firstWhere(
+      (tab) => tab.id == _selectedId,
+      orElse: () => widget.tabs.first,
+    );
+    final addPlayerAction = tab.showsAddPlayer ? widget.addPlayerAction : null;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (var i = 0; i < widget.tabs.length; i++) ...[
-                if (i > 0) const SizedBox(width: Spacing.sm),
+              for (final (index, item) in widget.tabs.indexed) ...[
+                if (index > 0) const SizedBox(width: Spacing.sm),
                 ChoiceChip(
-                  key: ValueKey('attendance-menu-$i'),
-                  label:
-                      Text('${widget.tabs[i].label} (${widget.tabs[i].count})'),
-                  selected: i == selected,
+                  key: ValueKey('attendance-menu-${item.id}'),
+                  label: Text('${item.label} (${item.count})'),
+                  selected: item.id == tab.id,
                   showCheckmark: false,
                   selectedColor: colors.black,
                   backgroundColor: colors.white,
                   labelStyle: styles.body3.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: i == selected ? colors.white : colors.black,
+                    color: item.id == tab.id ? colors.white : colors.black,
                   ),
-                  onSelected: (_) => setState(() => _selected = i),
+                  onSelected: (_) => setState(() => _selectedId = item.id),
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: Spacing.md),
+        if (addPlayerAction != null) ...[
+          const SizedBox(height: Spacing.xs),
+          addPlayerAction,
+          const SizedBox(height: Spacing.xs),
+        ] else
+          const SizedBox(height: Spacing.md),
         if (tab.children.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
-            child: Text(AppLocalizations.of(context)!.uiNoPlayersHere,
-                style: styles.body3),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.md),
+            child: Text(
+              tab.emptyMessage ?? AppLocalizations.of(context)!.uiNoPlayersHere,
+              style: styles.body3.copyWith(color: colors.textSecondary),
+            ),
           )
         else
-          ...tab.children,
+          _AttendanceCard(children: tab.children),
+        if (tab.footer != null) ...[
+          const SizedBox(height: Spacing.md),
+          tab.footer!,
+        ],
       ],
     );
   }

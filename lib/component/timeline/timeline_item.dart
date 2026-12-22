@@ -12,6 +12,13 @@ class TimelineItem extends StatelessWidget {
   final Color? iconColor;
   final Widget? trailing;
 
+  /// What the icon stands for, read out before the title, for rows whose
+  /// text does not say it (a goal shows only the scorer's name).
+  final String? semanticLabel;
+
+  /// A quieter title, for things that are noted but not the team's own.
+  final bool muted;
+
   const TimelineItem({
     super.key,
     required this.title,
@@ -21,6 +28,8 @@ class TimelineItem extends StatelessWidget {
     this.isLast = false,
     this.iconColor,
     this.trailing,
+    this.semanticLabel,
+    this.muted = false,
   });
 
   @override
@@ -90,9 +99,11 @@ class TimelineItem extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    semanticsLabel:
+                        semanticLabel == null ? null : '$semanticLabel: $title',
                     style: appTextStyles.body3.copyWith(
-                      color: appColors.dirt,
-                      fontWeight: FontWeight.w700,
+                      color: muted ? appColors.textSecondary : appColors.dirt,
+                      fontWeight: muted ? FontWeight.w600 : FontWeight.w700,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

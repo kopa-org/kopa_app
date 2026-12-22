@@ -68,4 +68,32 @@ void main() {
       });
     }
   }
+
+  testWidgets('an opponent goal names the opponent, not a player',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('da'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: MatchEventsTimeline(
+          events: MatchEventDetails.listFromJson(const [
+            {'id': 1, 'event_id': 1, 'team_id': 1, 'type': 'OPPONENT_GOAL'},
+            // From a newer server: left out instead of breaking the page.
+            {'id': 2, 'event_id': 1, 'team_id': 1, 'type': 'SOMETHING_NEW'},
+          ]),
+          canAddEvent: false,
+          canReorderEvents: false,
+          onAddEvent: () {},
+          onDeleteEvent: null,
+          onReorderEvents: null,
+          opponentName: 'B.93',
+        ),
+      ),
+    ));
+    expect(find.text('Mål til B.93'), findsOneWidget);
+    expect(find.text('Ukendt spiller'), findsNothing);
+    expect(find.byKey(const ValueKey('match-event-timeline-2')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

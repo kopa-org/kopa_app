@@ -17,51 +17,79 @@ class _TimelineEventItem {
   final Color? iconColor;
   final String? subtitle;
 
+  /// Read out before the title when the row shows no text for the type.
+  final String? semanticLabel;
+
+  /// Drawn in a lighter tone: something that happened to the other team.
+  final bool muted;
+
   const _TimelineEventItem({
     required this.title,
     required this.timeLabel,
     required this.icon,
     this.iconColor,
     this.subtitle,
+    this.semanticLabel,
+    this.muted = false,
   });
 
+  /// The player is the title and the icon tells what happened, so the type
+  /// is only spelled out where the icon alone would be unclear.
   factory _TimelineEventItem.from(
-      MatchEventDetails event, AppLocalizations l10n, AppColors colors) {
+    MatchEventDetails event,
+    AppLocalizations l10n,
+    AppColors colors, {
+    String? opponentName,
+  }) {
     final minute = event.minute != null ? "${event.minute}'" : '';
     final player = event.goalscorerUserName;
     switch (event.type) {
       case MatchEventType.goal:
         return _TimelineEventItem(
-          title: '${l10n.matchTimelineGoal}: $player',
+          title: player,
+          semanticLabel: l10n.matchTimelineGoal,
           timeLabel: minute,
           icon: Icons.sports_soccer,
           subtitle: event.assistMakerUserName == null
               ? null
               : l10n.matchEventAssistedBy(event.assistMakerUserName!),
         );
+      case MatchEventType.opponentGoal:
+        final opponent = opponentName?.trim() ?? '';
+        return _TimelineEventItem(
+          title: opponent.isEmpty
+              ? l10n.matchEventOpponentGoal
+              : l10n.matchEventOpponentGoalFor(opponent),
+          timeLabel: minute,
+          icon: Icons.sports_soccer,
+          iconColor: colors.grey4,
+          muted: true,
+        );
       case MatchEventType.yellowCard:
       case MatchEventType.redCard:
         final yellow = event.type == MatchEventType.yellowCard;
         return _TimelineEventItem(
-          title:
-              '${yellow ? l10n.matchEventYellowCard : l10n.matchEventRedCard}: $player',
+          title: player,
           timeLabel: minute,
           icon: Icons.square,
           iconColor: yellow ? colors.sun : colors.error,
+          subtitle: yellow ? l10n.matchEventYellowCard : l10n.matchEventRedCard,
         );
       case MatchEventType.substitution:
         return _TimelineEventItem(
-          title: '${l10n.matchTimelineSubstitution}: $player',
+          title: player,
+          semanticLabel: l10n.matchTimelineSubstitution,
           timeLabel: minute,
           icon: Icons.swap_horiz,
           subtitle: l10n.matchEventPlayerOff(event.assistMakerUserName ?? '?'),
         );
       case MatchEventType.penaltyKick:
         return _TimelineEventItem(
-          title: '${l10n.matchEventPenalty}: $player',
+          title: player,
           timeLabel: minute,
           icon: Icons.sports_soccer,
           iconColor: colors.sunset,
+          subtitle: l10n.matchEventPenalty,
         );
     }
   }
@@ -77,7 +105,11 @@ class MatchEventsTimeline extends StatefulWidget {
   final ValueChanged<int>? onDeleteEvent;
   final Future<void> Function(List<int>)? onReorderEvents;
 
+  /// Named on the other team's goals, e.g. "Mål til B.93".
+  final String? opponentName;
+
   const MatchEventsTimeline({
+    super.key,
     required this.events,
     required this.canAddEvent,
     required this.canReorderEvents,
@@ -86,6 +118,7 @@ class MatchEventsTimeline extends StatefulWidget {
     this.showTitle = true,
     required this.onDeleteEvent,
     required this.onReorderEvents,
+    this.opponentName,
   });
 
   @override
@@ -181,7 +214,12 @@ class _MatchEventsTimelineState extends State<MatchEventsTimeline> {
     int index,
     AppLocalizations l10n,
   ) {
-    final item = _TimelineEventItem.from(event, l10n, AppColors.of(context));
+    final item = _TimelineEventItem.from(
+      event,
+      l10n,
+      AppColors.of(context),
+      opponentName: widget.opponentName,
+    );
     final trailing = <Widget>[];
 
     if (widget.onDeleteEvent != null) {
@@ -221,6 +259,8 @@ class _MatchEventsTimelineState extends State<MatchEventsTimeline> {
     return TimelineItem(
       key: ValueKey('match-event-timeline-${event.id}'),
       title: item.title,
+      semanticLabel: item.semanticLabel,
+      muted: item.muted,
       time: item.timeLabel,
       icon: item.icon,
       iconColor: item.iconColor,

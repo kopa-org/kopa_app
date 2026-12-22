@@ -4,29 +4,42 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
 
+/// How a response reads at a glance: green for in, red for out, amber while
+/// something is still open, grey for a decision that went against the player.
+enum AttendanceResponseTone { positive, waiting, neutral, negative }
+
+/// The player's current answer as a pill; tapping it opens a sheet to change
+/// the answer.
 class AttendanceResponseDropdown extends StatelessWidget {
+  /// Which of the sheet's two answers is the current one.
   final bool currentResponse;
   final bool isSaving;
-  final bool awaitingSelection;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
   final Key? statusKey;
   final AlignmentGeometry alignment;
 
-  /// The coach picks the team: "going" means picked, and the choices are
-  /// withdrawing or taking a withdrawal back.
-  final bool squadSelection;
+  /// The pill's text. Defaults to "going" or "declined".
+  final String? statusLabel;
+
+  /// The pill's colour. Defaults to green for going and red for declined.
+  final AttendanceResponseTone? tone;
+
+  /// The coach picks the team, so the choices are being available or
+  /// withdrawing, not signing up.
+  final bool coachPicks;
 
   const AttendanceResponseDropdown({
     super.key,
     required this.currentResponse,
     required this.isSaving,
-    this.awaitingSelection = false,
     required this.onAccept,
     required this.onDecline,
     this.statusKey,
     this.alignment = Alignment.centerLeft,
-    this.squadSelection = false,
+    this.statusLabel,
+    this.tone,
+    this.coachPicks = false,
   });
 
   @override
@@ -35,11 +48,22 @@ class AttendanceResponseDropdown extends StatelessWidget {
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final statusColor = awaitingSelection
-        ? colors.warningForeground
-        : currentResponse
-            ? colors.grass
-            : colors.error;
+    final tone = this.tone ??
+        (currentResponse
+            ? AttendanceResponseTone.positive
+            : AttendanceResponseTone.negative);
+    final statusColor = switch (tone) {
+      AttendanceResponseTone.positive => colors.grass,
+      AttendanceResponseTone.waiting => colors.warningForeground,
+      AttendanceResponseTone.neutral => colors.textSecondary,
+      AttendanceResponseTone.negative => colors.error,
+    };
+    final statusIcon = switch (tone) {
+      AttendanceResponseTone.positive => Icons.check,
+      AttendanceResponseTone.waiting => Icons.schedule,
+      AttendanceResponseTone.neutral => Icons.remove_circle_outline,
+      AttendanceResponseTone.negative => Icons.close,
+    };
 
     Future<void> changeResponse() async {
       if (isSaving) return;
@@ -53,11 +77,12 @@ class AttendanceResponseDropdown extends StatelessWidget {
           colors: colors,
           styles: styles,
           l10n: l10n,
-          yesLabel: squadSelection
-              ? l10n.matchSquadUndoWithdraw
-              : l10n.homeAttendanceYes,
-          noLabel:
-              squadSelection ? l10n.matchSquadWithdraw : l10n.homeAttendanceNo,
+          yesLabel: !coachPicks
+              ? l10n.homeAttendanceYes
+              : currentResponse
+                  ? l10n.matchRsvpAvailableOption
+                  : l10n.matchSquadUndoWithdraw,
+          noLabel: coachPicks ? l10n.matchSquadWithdraw : l10n.homeAttendanceNo,
         ),
       );
       if (!context.mounted || response == null || response == currentResponse) {
@@ -83,26 +108,16 @@ class AttendanceResponseDropdown extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                      awaitingSelection
-                          ? Icons.schedule
-                          : currentResponse
-                              ? Icons.check
-                              : Icons.close,
-                      size: 18,
-                      color: statusColor),
+                  Icon(statusIcon, size: 18, color: statusColor),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       isSaving
                           ? l10n.homeAttendanceSaving
-                          : awaitingSelection
-                              ? l10n.matchDetailsRsvpPendingSelection
-                              : currentResponse
-                                  ? squadSelection
-                                      ? l10n.matchSquadSelectedStatus
-                                      : l10n.homeAttendanceGoing
-                                  : l10n.homeAttendanceDeclined,
+                          : statusLabel ??
+                              (currentResponse
+                                  ? l10n.homeAttendanceGoing
+                                  : l10n.homeAttendanceDeclined),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: styles.body3.copyWith(

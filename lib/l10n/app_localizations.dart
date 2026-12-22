@@ -158,18 +158,6 @@ abstract class AppLocalizations {
   /// **'Team leader'**
   String get onboardingTeamLeader;
 
-  /// No description provided for @matchDetailsLineupTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Lineup'**
-  String get matchDetailsLineupTab;
-
-  /// No description provided for @matchFabExternalPlayerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Ext Player'**
-  String get matchFabExternalPlayerLabel;
-
   /// No description provided for @matchLineupWaiting.
   ///
   /// In en, this message translates to:
@@ -404,12 +392,6 @@ abstract class AppLocalizations {
   /// **'Not registered'**
   String get matchDetailsRsvpDeclined;
 
-  /// No description provided for @matchDetailsRsvpPendingSelection.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the team leader\'s selection'**
-  String get matchDetailsRsvpPendingSelection;
-
   /// No description provided for @teamRsvpSelectionModeLabel.
   ///
   /// In en, this message translates to:
@@ -602,18 +584,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong'**
   String get onboardingFailure;
 
-  /// No description provided for @matchEventChooseEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose event'**
-  String get matchEventChooseEvent;
-
-  /// No description provided for @matchDetailsMatchEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'Match events'**
-  String get matchDetailsMatchEvents;
-
   /// No description provided for @externalPlayerTitle.
   ///
   /// In en, this message translates to:
@@ -638,23 +608,11 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get externalPlayerCancel;
 
-  /// No description provided for @externalPlayerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'External players'**
-  String get externalPlayerLabel;
-
   /// No description provided for @externalPlayerCreateButton.
   ///
   /// In en, this message translates to:
   /// **'Create external player'**
   String get externalPlayerCreateButton;
-
-  /// No description provided for @externalPlayerSubstitute.
-  ///
-  /// In en, this message translates to:
-  /// **'External player · On the bench'**
-  String get externalPlayerSubstitute;
 
   /// No description provided for @externalPlayerAddFailed.
   ///
@@ -1316,36 +1274,6 @@ abstract class AppLocalizations {
   /// **'Assist (optional)'**
   String get matchEventAssist;
 
-  /// No description provided for @matchEventChooseMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose minute (optional)'**
-  String get matchEventChooseMinute;
-
-  /// No description provided for @matchEventAddMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'Add minute (optional)'**
-  String get matchEventAddMinute;
-
-  /// No description provided for @matchEventChangeMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'Change minute'**
-  String get matchEventChangeMinute;
-
-  /// No description provided for @matchEventWithoutMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'Without minute'**
-  String get matchEventWithoutMinute;
-
-  /// No description provided for @matchEventUseMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'Use minute'**
-  String get matchEventUseMinute;
-
   /// No description provided for @matchEventYellowCard.
   ///
   /// In en, this message translates to:
@@ -1369,18 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the events. Please try again.'**
   String get matchEventSaveFailed;
-
-  /// No description provided for @matchEventAddMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Add more'**
-  String get matchEventAddMore;
-
-  /// No description provided for @matchEventSaveAndClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Save and close'**
-  String get matchEventSaveAndClose;
 
   /// No description provided for @matchEventTimelineTitle.
   ///
@@ -1567,12 +1483,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter match result'**
   String get matchFabEnterResult;
-
-  /// No description provided for @matchFabAddExternalPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Add external players'**
-  String get matchFabAddExternalPlayers;
 
   /// No description provided for @onboardingPositionTitle.
   ///
@@ -1907,7 +1817,7 @@ abstract class AppLocalizations {
   /// No description provided for @matchTasksNoAssignee.
   ///
   /// In en, this message translates to:
-  /// **'Nobody selected yet'**
+  /// **'Nobody chosen yet'**
   String get matchTasksNoAssignee;
 
   /// No description provided for @matchTasksNextInLine.
@@ -1915,12 +1825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next in line'**
   String get matchTasksNextInLine;
-
-  /// No description provided for @matchTasksChosenByLeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen by team leader'**
-  String get matchTasksChosenByLeader;
 
   /// No description provided for @matchTasksUpNext.
   ///
@@ -1933,24 +1837,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This match only'**
   String get matchTasksOneOffBadge;
-
-  /// No description provided for @matchTasksMarkDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get matchTasksMarkDone;
-
-  /// No description provided for @matchTasksConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Is {task} done?'**
-  String matchTasksConfirmTitle(String task);
-
-  /// No description provided for @matchTasksCompletedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Done by {name}'**
-  String matchTasksCompletedBy(String name);
 
   /// No description provided for @matchTasksAddOneOff.
   ///
@@ -1997,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @matchTasksChangeResponsible.
   ///
   /// In en, this message translates to:
-  /// **'Change responsible'**
+  /// **'Tap a player to hand the task over.'**
   String get matchTasksChangeResponsible;
 
   /// No description provided for @matchTasksQueueTitle.
@@ -2081,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamTasksIntro.
   ///
   /// In en, this message translates to:
-  /// **'Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task. Once it is done, that player moves to the back.'**
+  /// **'Recurring tasks rotate on every match. The player highest in the queue who is selected gets the task and moves to the back once the match is played. Nobody has to tick anything off. If somebody else did it, pick them on the match: they move to the back, and whoever should have done it is first in line next time.'**
   String get teamTasksIntro;
 
   /// No description provided for @teamTasksEmpty.
@@ -2774,23 +2660,11 @@ abstract class AppLocalizations {
   /// **'Registrations'**
   String get uiRegistrations;
 
-  /// No description provided for @uiRegistered.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} registered'**
-  String uiRegistered(Object a);
-
   /// No description provided for @uiMeetingTime.
   ///
   /// In en, this message translates to:
   /// **'Meeting time'**
   String get uiMeetingTime;
-
-  /// No description provided for @uiYourSelection.
-  ///
-  /// In en, this message translates to:
-  /// **'Your selection'**
-  String get uiYourSelection;
 
   /// No description provided for @uiNotes.
   ///
@@ -2809,30 +2683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Declined'**
   String get uiDeclined;
-
-  /// No description provided for @uiAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Available ({a})'**
-  String uiAvailable(Object a);
-
-  /// No description provided for @uiSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected ({a})'**
-  String uiSelected(Object a);
-
-  /// No description provided for @uiNoResponse2.
-  ///
-  /// In en, this message translates to:
-  /// **'No response ({a})'**
-  String uiNoResponse2(Object a);
-
-  /// No description provided for @uiDeclined2.
-  ///
-  /// In en, this message translates to:
-  /// **'Declined ({a})'**
-  String uiDeclined2(Object a);
 
   /// No description provided for @uiCouldNotUpdateTheApprovalTry.
   ///
@@ -2876,35 +2726,11 @@ abstract class AppLocalizations {
   /// **'Approve {a}'**
   String uiApprove(Object a);
 
-  /// No description provided for @uiApproved.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved'**
-  String get uiApproved;
-
-  /// No description provided for @uiRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get uiRejected;
-
-  /// No description provided for @uiEditChoiceFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit choice for {a}'**
-  String uiEditChoiceFor(Object a);
-
   /// No description provided for @uiNoPlayersAreAwaitingApproval.
   ///
   /// In en, this message translates to:
   /// **'No players are awaiting approval.'**
   String get uiNoPlayersAreAwaitingApproval;
-
-  /// No description provided for @uiApproveAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve all'**
-  String get uiApproveAll;
 
   /// No description provided for @uiNoPlayersHere.
   ///
@@ -6589,6 +6415,289 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Helps us improve Kopa. Your name and email are never shared'**
   String get settingsAnalyticsSubtitle;
+
+  /// No description provided for @matchEventOpponentGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent goal'**
+  String get matchEventOpponentGoal;
+
+  /// No description provided for @matchEventOpponentGoalFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal for {team}'**
+  String matchEventOpponentGoalFor(String team);
+
+  /// No description provided for @matchEventOpponentGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal is shown in the match events without a player.'**
+  String get matchEventOpponentGoalHint;
+
+  /// No description provided for @matchEventAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get matchEventAddTitle;
+
+  /// No description provided for @matchEventSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Event saved'**
+  String get matchEventSaved;
+
+  /// No description provided for @matchEventPlayersInMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'In the match'**
+  String get matchEventPlayersInMatch;
+
+  /// No description provided for @matchEventPlayersRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest of the squad'**
+  String get matchEventPlayersRest;
+
+  /// No description provided for @matchEventMinuteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute (optional)'**
+  String get matchEventMinuteLabel;
+
+  /// No description provided for @matchEventSaveAndAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add new'**
+  String get matchEventSaveAndAddAnother;
+
+  /// No description provided for @matchEventSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get matchEventSave;
+
+  /// No description provided for @matchEventChoosePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose player'**
+  String get matchEventChoosePlayer;
+
+  /// No description provided for @matchEventClearPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String matchEventClearPlayer(String name);
+
+  /// No description provided for @externalPlayerTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan player'**
+  String get externalPlayerTag;
+
+  /// No description provided for @externalPlayerSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous loan players'**
+  String get externalPlayerSavedTitle;
+
+  /// No description provided for @externalPlayerNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New loan player'**
+  String get externalPlayerNewTitle;
+
+  /// No description provided for @externalPlayerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number (optional)'**
+  String get externalPlayerPhoneLabel;
+
+  /// No description provided for @externalPlayerPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number. Use digits only, with an optional + first.'**
+  String get externalPlayerPhoneInvalid;
+
+  /// No description provided for @externalPlayerPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With a mobile number you can text them about the match. The player is saved, so they are easy to add again.'**
+  String get externalPlayerPhoneHint;
+
+  /// No description provided for @externalPlayerAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the match'**
+  String get externalPlayerAlreadyAdded;
+
+  /// No description provided for @externalPlayerRemoveSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get externalPlayerRemoveSaved;
+
+  /// No description provided for @externalPlayerRemoveSavedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the list of loan players? Matches they have played are not changed.'**
+  String externalPlayerRemoveSavedConfirm(String name);
+
+  /// No description provided for @externalPlayerSendSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Write text message'**
+  String get externalPlayerSendSms;
+
+  /// No description provided for @externalPlayerSmsPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text {name}?'**
+  String externalPlayerSmsPromptTitle(String name);
+
+  /// No description provided for @externalPlayerSmsPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We open your messaging app with a message about the match. You send it yourself.'**
+  String get externalPlayerSmsPromptBody;
+
+  /// No description provided for @externalPlayerSmsSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get externalPlayerSmsSkip;
+
+  /// No description provided for @externalPlayerSmsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Write text'**
+  String get externalPlayerSmsSend;
+
+  /// No description provided for @externalPlayerSmsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}! You are in as a loan player for {match} on {date} at {time}. Place: {location}.'**
+  String externalPlayerSmsBody(
+      String name, String match, String date, String time, String location);
+
+  /// No description provided for @externalPlayerSmsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'the match'**
+  String get externalPlayerSmsMatch;
+
+  /// No description provided for @externalPlayerSmsMatchAgainst.
+  ///
+  /// In en, this message translates to:
+  /// **'the match against {opponent}'**
+  String externalPlayerSmsMatchAgainst(String opponent);
+
+  /// No description provided for @externalPlayerSmsMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'We meet at {time}.'**
+  String externalPlayerSmsMeeting(String time);
+
+  /// No description provided for @externalPlayerSmsSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Regards, {team}'**
+  String externalPlayerSmsSignature(String team);
+
+  /// No description provided for @externalPlayerSmsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The messaging app could not be opened.'**
+  String get externalPlayerSmsFailed;
+
+  /// No description provided for @matchTasksYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your task'**
+  String get matchTasksYours;
+
+  /// No description provided for @matchTasksHandOverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a player to hand the task over. The queue moves on by itself once the match is played. If somebody else did it, pick them here: they move to the back, and whoever should have done it is first in line next time.'**
+  String get matchTasksHandOverHint;
+
+  /// No description provided for @matchRsvpYouAreSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re selected'**
+  String get matchRsvpYouAreSelected;
+
+  /// No description provided for @matchRsvpYouAreNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not selected'**
+  String get matchRsvpYouAreNotSelected;
+
+  /// No description provided for @matchRsvpAvailabilityQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you play?'**
+  String get matchRsvpAvailabilityQuestion;
+
+  /// No description provided for @matchRsvpAvailabilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The coach picks the team from the available players.'**
+  String get matchRsvpAvailabilityHint;
+
+  /// No description provided for @matchRsvpAvailableAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I\'m available'**
+  String get matchRsvpAvailableAccept;
+
+  /// No description provided for @matchRsvpAvailableOption.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m available'**
+  String get matchRsvpAvailableOption;
+
+  /// No description provided for @homeSignupsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get homeSignupsSelected;
+
+  /// No description provided for @homeSignupsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'available'**
+  String get homeSignupsAvailable;
+
+  /// No description provided for @matchSquadTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad'**
+  String get matchSquadTabLabel;
+
+  /// No description provided for @matchInfoYourStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your status'**
+  String get matchInfoYourStatus;
+
+  /// No description provided for @matchSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String matchSelectedCount(int count);
+
+  /// No description provided for @matchAvailableCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} available'**
+  String matchAvailableCount(int count);
+
+  /// No description provided for @matchSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everybody'**
+  String get matchSelectAll;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,8 @@ String? notificationDestination(
     case 'match_lineup_revealed':
     case 'waitlist_promoted':
     case 'selected_for_match':
+    // "You have a task at this match": the task is on the match page.
+    case 'match_task':
       final matchId = int.tryParse(
         (data['match_id'] ?? data['event_id'] ?? '').toString(),
       );

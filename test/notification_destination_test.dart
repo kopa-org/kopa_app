@@ -33,6 +33,16 @@ void main() {
     }
   });
 
+  test('a task notification opens the match the task belongs to', () {
+    expect(
+      notificationDestination(
+        {'type': 'match_task', 'match_id': '123', 'task_id': '7'},
+        currentTeamId: 42,
+      ),
+      AppRouter.matchDetailsPath(123),
+    );
+  });
+
   test('existing match and join request destinations are preserved', () {
     expect(
       notificationDestination(

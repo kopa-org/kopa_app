@@ -4,7 +4,6 @@ import 'dart:ui' show SemanticsAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/component/card/match_hero_card.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -144,8 +143,6 @@ void main() {
         expect(find.byIcon(Icons.info_outline_rounded), findsWidgets);
         expect(find.byIcon(Icons.groups_outlined), findsWidgets);
         expect(find.byIcon(Icons.account_tree_outlined), findsNothing);
-        expect(find.byKey(const ValueKey('match-details-lineup-icon')),
-            training ? findsNothing : findsWidgets);
         expect(find.byIcon(Icons.timeline_rounded),
             training ? findsNothing : findsWidgets);
         await tester.tap(tab(MatchDetailSegment.attendance));
@@ -167,25 +164,6 @@ void main() {
           await tester.pumpAndSettle();
           for (final candidate in visible) {
             expect(_isActive(tester, tab(candidate)), candidate == segment);
-          }
-          if (!training) {
-            final icon = tester.widget<SvgPicture>(
-                find.byKey(const ValueKey('match-details-lineup-icon')).first);
-            // White on the grass-green selected tab.
-            final selectedColor = AppColors.light.white;
-            final unselectedColor = AppColors.light.textSecondary;
-            expect(
-                icon.colorFilter,
-                ColorFilter.mode(
-                    segment == MatchDetailSegment.lineup
-                        ? selectedColor
-                        : unselectedColor,
-                    BlendMode.srcIn));
-            expect(
-                tester.getSize(find
-                    .byKey(const ValueKey('match-details-lineup-icon'))
-                    .first),
-                const Size(20, 20));
           }
           expect(tester.getSemantics(tab(segment)).getSemanticsData().label,
               isNotEmpty);
@@ -354,9 +332,7 @@ void main() {
         ),
         home: MatchDetailTemplate(
           heroCard: const SizedBox(height: 1),
-          // As for a real match: overview, attendance and line-up.
-          playerPositions: const SizedBox(),
-          showTimelineSegment: false,
+          // As for a match that has kicked off: overview, attendance, events.
           onSegmentChanged: (segment) => selected = segment,
         ),
       ),
@@ -413,8 +389,6 @@ void main() {
           pageTitle: 'Kampdag',
           heroCard: const SizedBox(height: 120, child: Text('Match hero')),
           overviewWidgets: const [Text('Existing body content')],
-          playerPositions: const SizedBox(),
-          showTimelineSegment: false,
         ),
       ),
     );
@@ -545,7 +519,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('prematch overview reads information, tasks, events',
+  testWidgets('two tabs collapse with the header in a single frame',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const MatchDetailTemplate(
+          heroCard: SizedBox(height: 1),
+          useDarkMatchHeader: true,
+          usePrematchLayout: true,
+          showTimelineSegment: false,
+          infoRows: [SizedBox(height: 2000)],
+        ),
+      ),
+    );
+    final tab = find.byKey(const ValueKey('match-details-segment-overview'));
+    final expanded = tester.getSize(tab).height;
+    tester
+        .state<ScrollableState>(find
+            .descendant(
+              of: find.byKey(const ValueKey('match-details-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first)
+        .position
+        .jumpTo(600);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(tab).height, lessThan(expanded));
+  });
+
+  testWidgets('prematch overview reads information, tasks, lineup',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -555,15 +560,17 @@ void main() {
           heroCard: const SizedBox(height: 1),
           useDarkMatchHeader: true,
           usePrematchLayout: true,
-          timelineInOverview: true,
           timelineItems: const [Text('Events')],
+          playerPositions: const Text('Lineup'),
           infoRows: const [Text('Information')],
           overviewWidgets: const [Text('Tasks')],
         ),
       ),
     );
 
-    final tops = ['Information', 'Tasks', 'Events']
+    // The events have their own tab.
+    expect(find.text('Events'), findsNothing);
+    final tops = ['Information', 'Tasks', 'Lineup']
         .map((text) => tester.getTopLeft(find.text(text)).dy)
         .toList();
     expect(tops, [...tops]..sort());

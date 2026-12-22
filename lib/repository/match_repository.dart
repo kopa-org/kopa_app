@@ -417,14 +417,16 @@ class MatchRepository {
 
   static Future<ExternalPlayerDetails> createExternalPlayer(
     int matchId,
-    String name,
-  ) async {
+    String name, {
+    String? phone,
+  }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/match/external_player');
     final response = await _apiClient.postJson(
       url,
       body: {
         'event_id': matchId,
         'name': name,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
       },
     );
 
@@ -441,6 +443,33 @@ class MatchRepository {
 
     _changed([AppDataChange.events]);
     return ExternalPlayerDetails.fromJson(json);
+  }
+
+  /// Loan players the team has used before, most recently used first.
+  static Future<List<SavedExternalPlayer>> getSavedExternalPlayers() async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/team/external_players');
+    final response = await _apiClient.get(url);
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch saved external players');
+    }
+
+    final players =
+        jsonDecode(response.body)['external_players'] as List<dynamic>;
+    return players
+        .map((player) =>
+            SavedExternalPlayer.fromJson(player as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Removes a loan player from the team's saved list. Matches they played
+  /// keep them.
+  static Future<void> deleteSavedExternalPlayer(int savedPlayerId) async {
+    final url =
+        Uri.parse('${ApiConfig.baseUrl}/team/external_players/$savedPlayerId');
+    final response = await _apiClient.delete(url);
+    if (response.statusCode != 204 && response.statusCode != 200) {
+      throw Exception('Failed to delete saved external player');
+    }
   }
 
   static Future<void> deleteExternalPlayer(int playerId) async {

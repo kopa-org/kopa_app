@@ -15,7 +15,7 @@ import 'package:kopa/template/match_detail_template.dart';
 
 void main() {
   testWidgets(
-      'untimed events show the event label once and allow registration during play',
+      'untimed goals show just the scorer and allow registration during play',
       (tester) async {
     var adds = 0;
     await tester.pumpWidget(MaterialApp(
@@ -34,8 +34,8 @@ void main() {
         showFullTime: false,
       ))),
     ));
-    expect(find.text('Mål: Alice Jensen'), findsOneWidget);
-    expect(find.text('MÅL'), findsNothing);
+    expect(find.text('Alice Jensen'), findsOneWidget);
+    expect(find.textContaining('Mål:'), findsNothing);
     expect(find.text('Mål'), findsNothing);
     expect(find.text('Kamp slut'), findsNothing);
     final goal = tester.widget<TimelineItem>(
@@ -75,7 +75,7 @@ void main() {
           heroCard: const SizedBox(height: 1),
           attendanceList: const [],
           onAddEvent: _noop,
-          selectedSegment: MatchDetailSegment.overview,
+          selectedSegment: MatchDetailSegment.timeline,
           onSegmentChanged: (_) {},
         ),
       ),
@@ -85,8 +85,8 @@ void main() {
 
     final labels = [
       'Kampstart',
-      'Mål: Tidlig målscorer',
-      'Mål: Sen målscorer',
+      'Tidlig målscorer',
+      'Sen målscorer',
       'Kamp slut',
     ];
 
@@ -134,22 +134,21 @@ void main() {
       ),
     ));
 
-    // Match events live under Overblik instead of a tab of their own.
+    // The events have their own tab; the lineup is part of Overblik.
     for (final segment in MatchDetailSegment.values) {
       expect(
         find.byKey(ValueKey('match-details-segment-${segment.name}')),
-        segment == MatchDetailSegment.timeline ? findsNothing : findsOneWidget,
+        findsOneWidget,
       );
     }
     expect(find.byType(PlayerOfMatchSummaryCard), findsOneWidget);
     expect(find.text('Kopa Stadion info'), findsOneWidget);
-    expect(find.byType(MatchEventsTimeline), findsOneWidget);
-    expect(find.text('Mål: Scorer'), findsOneWidget);
+    expect(find.byType(MatchEventsTimeline), findsNothing);
 
-    // Overblik reads MOTM, events, information and then tasks.
+    // Overblik reads MOTM, lineup, information and then tasks.
     final tops = [
       find.byType(PlayerOfMatchSummaryCard),
-      find.byType(MatchEventsTimeline),
+      find.text('Lineup content'),
       find.text('Kopa Stadion info'),
       find.text('Tasks content'),
     ].map((finder) => tester.getTopLeft(finder).dy).toList();
@@ -160,6 +159,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MatchEventsTimeline), findsNothing);
     expect(find.text('Kopa Stadion info'), findsNothing);
+
+    await tester
+        .tap(find.byKey(const ValueKey('match-details-segment-timeline')));
+    await tester.pumpAndSettle();
+    expect(find.text('Scorer'), findsOneWidget);
+    expect(find.text('Lineup content'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

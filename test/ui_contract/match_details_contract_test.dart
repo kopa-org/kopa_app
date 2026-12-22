@@ -36,4 +36,21 @@ void main() {
       ),
     ],
   ));
+
+  // Who is coming. Everybody may add a loan player.
+  testScreenContract(ScreenContract(
+    name: 'match_details_attendance',
+    location: AppRouter.matchDetailsPath(104),
+    open: (tester, role) => tapAndSettle(
+      tester,
+      find.byKey(const ValueKey('match-details-segment-attendance')),
+    ),
+    controls: [
+      UiControl(
+        'add loan player',
+        () => find.byKey(const ValueKey('match-add-external-player')),
+        roles: allRoles,
+      ),
+    ],
+  ));
 }

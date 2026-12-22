@@ -44,6 +44,56 @@ void main() {
     expect(find.byKey(const ValueKey('home-match-signups')), findsOneWidget);
   });
 
+  for (final (mode, selected, leader, visible, expected) in [
+    ('team_leader_selection', 7, false, false, ['8', 'udtaget']),
+    ('team_leader_selection', 0, false, false, ['5', 'til rådighed']),
+    // Players do not see how many are picked before the lineup is shown.
+    ('squad_selection', 7, false, false, ['5', 'til rådighed']),
+    ('squad_selection', 7, false, true, ['8', 'udtaget']),
+    ('squad_selection', 7, true, false, ['8', 'udtaget']),
+    // A server from before the counts: no number rather than a wrong one.
+    ('squad_selection', null, false, false, ['Trup']),
+  ]) {
+    testWidgets('counts who is in: $mode $selected leader=$leader $visible',
+        (tester) async {
+      final homeCubit = HomeCubit();
+      addTearDown(homeCubit.close);
+      final date = DateTime(2026, 10, 1, 19);
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('da'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(
+          value: homeCubit,
+          child: Scaffold(
+            body: HomeMatchResponseCard(
+              match: MatchDetails(
+                id: 1,
+                date: date,
+                location: 'Kopa Stadion',
+                createdAt: date,
+                updatedAt: date,
+                rsvpSelectionMode: mode,
+                lineupVisible: visible,
+                registeredCount: 12,
+                selectedCount: selected,
+                availableCount: selected == null ? null : 5,
+                externalPlayerCount: selected == null ? null : 1,
+              ),
+              currentUser: _user(playsMatches: !leader),
+            ),
+          ),
+        ),
+      ));
+      final signups = find.byKey(const ValueKey('home-match-signups'));
+      for (final text in expected) {
+        expect(find.descendant(of: signups, matching: find.text(text)),
+            findsOneWidget);
+      }
+      expect(find.text('12'), findsNothing);
+    });
+  }
+
   testWidgets('places the decline action before the accept action',
       (tester) async {
     final homeCubit = HomeCubit();

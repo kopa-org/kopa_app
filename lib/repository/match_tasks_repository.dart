@@ -48,16 +48,6 @@ class MatchTasksRepository {
     }
   }
 
-  static Future<void> complete(int matchId, int taskId) async {
-    final response = await _apiClient.postJson(
-      _matchTaskUrl(matchId, '/$taskId/complete'),
-      body: {},
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Failed to complete task');
-    }
-  }
-
   /// Creates a one-off task that only belongs to this match and returns its
   /// id.
   static Future<int> createMatchTask(

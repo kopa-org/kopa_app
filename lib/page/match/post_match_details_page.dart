@@ -7,7 +7,6 @@ import 'package:kopa/component/match/player_of_match_summary_card.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/template/match_detail_template.dart';
-import 'package:kopa/theme/spacing.dart';
 
 class PostMatchDetailsPage extends StatelessWidget {
   final MatchDetails match;
@@ -73,15 +72,15 @@ class PostMatchDetailsPage extends StatelessWidget {
       headerAction: headerAction,
       belowHeaderAction: belowHeaderAction,
       // Same tabs and layout as before the match, so the page feels familiar.
+      // Who played comes first now; where and when is history.
       usePrematchLayout: true,
-      timelineBeforeInfo: true,
+      lineupBeforeInfo: true,
       overviewTitle: AppLocalizations.of(context)!.uiPracticalInformation,
       attendanceTitle: AppLocalizations.of(context)!.uiRegisteredPlayers,
       timelineTitle: timelineLabel,
       attendanceSegmentLabel: attendanceSegmentLabel,
       timelineSegmentLabel: timelineLabel,
       showTimelineSegment: true,
-      timelineInOverview: true,
       timelineEmptyMessage:
           AppLocalizations.of(context)!.uiNoMatchEventsRecordedYet,
       leadingOverviewWidgets: [
@@ -96,12 +95,7 @@ class PostMatchDetailsPage extends StatelessWidget {
             onEdit: onEditMatchPoll,
           ),
       ],
-      overviewWidgets: [
-        if (tasksSection != null) ...[
-          const SizedBox(height: Spacing.lg),
-          tasksSection!,
-        ],
-      ],
+      overviewWidgets: [if (tasksSection != null) tasksSection!],
       infoRows: infoRows,
       votingModule: null,
       playerPositions: playerPositions,
@@ -115,6 +109,7 @@ class PostMatchDetailsPage extends StatelessWidget {
           onAddEvent: onAddEvent,
           onDeleteEvent: onDeleteEvent,
           onReorderEvents: onReorderEvents,
+          opponentName: match.opponentName(user.teamDetails?.title),
           // The tab already shows the section title.
           showTitle: false,
         ),

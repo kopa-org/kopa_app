@@ -146,7 +146,7 @@ void main() {
       expect(find.byType(PlayerOfMatchSummaryCard),
           variant == 'scored' ? findsOneWidget : findsNothing);
       expect(find.byType(MatchPollDetailsCard), findsNothing);
-      expect(find.byKey(const ValueKey('match-external-player-fab')),
+      expect(find.byKey(const ValueKey('match-add-external-player')),
           findsNothing);
       if (variant == 'training') {
         expect(
@@ -192,7 +192,7 @@ void main() {
   });
   for (final variant in ['pending', 'scored']) {
     testWidgets(
-        'regular player has match actions and a separate lineup tab: $variant',
+        'regular player has match actions and the lineup in the overview: $variant',
         (tester) async {
       final user = _user(isTeamOwner: false);
       final auth = _AuthenticatedCubit(user);
@@ -209,10 +209,14 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PlayerPositionsCard), findsNothing);
-      final externalPlayerFab =
-          find.byKey(const ValueKey('match-external-player-fab'));
-      expect(externalPlayerFab, findsNothing);
+      final addExternalPlayer =
+          find.byKey(const ValueKey('match-add-external-player'));
+      expect(addExternalPlayer, findsNothing);
+      final lineup =
+          tester.widget<PlayerPositionsCard>(find.byType(PlayerPositionsCard));
+      expect(lineup.onEditFormation, isNotNull);
+      expect(lineup.onToggleVisibility, isNotNull);
+      expect(lineup.isWaitingForLineup, isFalse);
 
       await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
       await tester.pumpAndSettle();
@@ -224,19 +228,8 @@ void main() {
       await tester
           .tap(find.byKey(const ValueKey('match-details-segment-attendance')));
       await tester.pumpAndSettle();
-      expect(tester.widget<FloatingActionButton>(externalPlayerFab).onPressed,
-          isNotNull);
-
-      await tester
-          .tap(find.byKey(const ValueKey('match-details-segment-lineup')));
-      await tester.pumpAndSettle();
-      expect(externalPlayerFab, findsNothing);
-
-      final lineup =
-          tester.widget<PlayerPositionsCard>(find.byType(PlayerPositionsCard));
-      expect(lineup.onEditFormation, isNotNull);
-      expect(lineup.onToggleVisibility, isNotNull);
-      expect(lineup.isWaitingForLineup, isFalse);
+      expect(addExternalPlayer, findsOneWidget);
+      expect(find.byType(PlayerPositionsCard), findsNothing);
       expect(find.text('Praktisk information'), findsNothing);
       expect(find.byKey(const ValueKey('match-rsvp-card')), findsNothing);
       expect(tester.takeException(), isNull);

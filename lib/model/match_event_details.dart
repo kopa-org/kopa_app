@@ -32,11 +32,19 @@ class MatchEventDetails {
     this.cardType,
   });
 
+  /// Events of a type this app version does not know are left out, so a
+  /// newer server cannot break the match page.
+  static List<MatchEventDetails> listFromJson(List<dynamic> json) => [
+        for (final item in json)
+          if (matchEventTypeFromWire(item['type']) != null)
+            MatchEventDetails.fromJson(item as Map<String, dynamic>),
+      ];
+
   factory MatchEventDetails.fromJson(Map<String, dynamic> json) {
     return MatchEventDetails(
       id: json['id'],
       eventId: json['event_id'],
-      type: MatchEventType.values.firstWhere((e) => e.wire == json['type']),
+      type: matchEventTypeFromWire(json['type'])!,
       minute: json['minute'],
       sortOrder: json['sort_order'],
       teamId: json['team_id'],

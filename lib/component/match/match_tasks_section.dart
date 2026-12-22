@@ -16,9 +16,10 @@ import 'package:kopa/theme/spacing.dart';
 ///
 /// Recurring tasks come from the team settings and rotate through a queue;
 /// one-off tasks only belong to this match. Only the team leader adds and
-/// removes tasks. The leader is not always at the match, so anybody on the
-/// team can still change who is responsible, and the responsible player ticks
-/// the task off.
+/// removes tasks. Nobody ticks a task off: the queue moves on by itself when
+/// the match is played. The leader is not always at the match, so anybody on
+/// the team can change who is responsible, also afterwards when somebody
+/// else ended up doing it.
 class MatchTasksSection extends StatefulWidget {
   final int matchId;
   final int currentUserId;
@@ -69,31 +70,6 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
-  }
-
-  Future<void> _complete(MatchTask task) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog.adaptive(
-        title: Text(l10n.matchTasksConfirmTitle(task.name)),
-        actions: [
-          AppDialogAction(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.matchTasksCancel),
-          ),
-          AppDialogAction(
-            key: const ValueKey('match-task-confirm-done'),
-            isPrimary: true,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.matchTasksMarkDone),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    await _run(() => MatchTasksRepository.complete(widget.matchId, task.id));
   }
 
   Future<void> _openTask(MatchTask task) async {
@@ -154,7 +130,9 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
 
     return Padding(
       key: const ValueKey('match-tasks-section'),
-      padding: const EdgeInsets.only(top: 20),
+      // The same gap as between the other sections of the overview. It sits
+      // here because the section is empty for players without tasks.
+      padding: const EdgeInsets.only(top: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -181,12 +159,10 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
             ],
           ),
           const SizedBox(height: Spacing.sm),
-          Container(
-            decoration: BoxDecoration(
-              color: colors.white,
-              borderRadius: BorderRadius.circular(Spacing.borderRadius),
-              border: Border.all(color: colors.grey4.withValues(alpha: 0.25)),
-            ),
+          Material(
+            color: colors.surface,
+            borderRadius:
+                BorderRadius.circular(Spacing.borderRadiusLargeIncreased),
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
@@ -202,10 +178,8 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
                   if (i > 0) _divider(colors),
                   _TaskRow(
                     task: tasks[i],
-                    isBusy: _isBusy,
                     onOpen: () => _openTask(tasks[i]),
                     isMine: tasks[i].assigneeId == widget.currentUserId,
-                    onComplete: () => _complete(tasks[i]),
                   ),
                 ],
                 if (tasks.isNotEmpty && widget.canManage) _divider(colors),
@@ -254,19 +228,17 @@ void _showError(BuildContext context) {
   AppMessenger.of(context).show(AppLocalizations.of(context)!.matchTasksError);
 }
 
+/// One task, laid out like the rows of the practical information card: what
+/// it is on the left, who has it on the right. Tapping opens the queue.
 class _TaskRow extends StatelessWidget {
   final MatchTask task;
-  final bool isBusy;
   final VoidCallback onOpen;
   final bool isMine;
-  final VoidCallback onComplete;
 
   const _TaskRow({
     required this.task,
-    required this.isBusy,
     required this.onOpen,
     required this.isMine,
-    required this.onComplete,
   });
 
   @override
@@ -276,151 +248,84 @@ class _TaskRow extends StatelessWidget {
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
-    final hasAssignee = task.assigneeName != null;
-    final canTickOff = !task.isCompleted && isMine;
-
-    String? detail;
-    var detailColor = colors.grey5;
-    if (task.isCompleted) {
-      if (task.completedByName != null) {
-        detail = l10n.matchTasksCompletedBy(task.completedByName!);
-        detailColor = colors.successForeground;
-      }
-    } else if (task.isRecurring && task.upNext.isNotEmpty) {
-      detail = l10n.matchTasksUpNext(
-        task.upNext.map((player) => _firstName(player.name)).join(', '),
-      );
-    }
-
-    final tag = !task.isRecurring
+    final assignee = task.assigneeName;
+    final detail = !task.isRecurring
         ? l10n.matchTasksOneOffBadge
-        : !hasAssignee
+        : task.upNext.isEmpty
             ? null
-            : task.isAutomatic
-                ? l10n.matchTasksNextInLine
-                : l10n.matchTasksChosenByLeader;
+            : l10n.matchTasksUpNext(
+                task.upNext.map((player) => _firstName(player.name)).join(', '),
+              );
 
-    return InkWell(
-      key: ValueKey('match-task-${task.id}'),
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.itemGap,
-        ),
-        child: Row(
-          children: [
-            _TaskIcon(task: task),
-            const SizedBox(width: Spacing.itemGap),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: ValueKey('match-task-${task.id}'),
+        onTap: onOpen,
+        child: ColoredBox(
+          color: isMine
+              ? colors.successSurface.withValues(alpha: 0.45)
+              : AppColors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                Spacing.md, Spacing.itemGap, Spacing.sm, Spacing.itemGap),
+            child: Row(
+              children: [
+                _TaskIcon(task: task),
+                const SizedBox(width: Spacing.itemGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          task.name,
+                      Text(
+                        task.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.bodyBold,
+                      ),
+                      if (detail != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: styles.body3.copyWith(color: colors.grey5),
+                          style: styles.caption1
+                              .copyWith(color: colors.textSecondary),
                         ),
-                      ),
-                      if (tag != null) ...[
-                        const SizedBox(width: Spacing.xs + 2),
-                        _Tag(label: tag),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    task.assigneeName ?? l10n.matchTasksNoAssignee,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.bodyBold.copyWith(
-                      color: hasAssignee ? colors.textPrimary : colors.grey5,
-                    ),
-                  ),
-                  if (detail != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      detail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.body3.copyWith(
-                        fontSize: 11,
-                        color: detailColor,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            _DoneCheckbox(
-              key: ValueKey('match-task-done-${task.id}'),
-              checked: task.isCompleted,
-              label: l10n.matchTasksMarkDone,
-              onTap: canTickOff && !isBusy ? onComplete : null,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Round checkbox that ticks a task off. A completed task stays ticked, since
-/// completing it already moved the queue.
-class _DoneCheckbox extends StatelessWidget {
-  final bool checked;
-  final String label;
-  final VoidCallback? onTap;
-
-  const _DoneCheckbox({
-    super.key,
-    required this.checked,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final enabled = onTap != null;
-
-    return Semantics(
-      checked: checked,
-      enabled: enabled,
-      label: label,
-      child: InkResponse(
-        onTap: checked ? null : onTap,
-        radius: 22,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: checked ? colors.grass : AppColors.transparent,
-                border: Border.all(
-                  width: 2,
-                  color: checked
-                      ? colors.grass
-                      : enabled
-                          ? colors.grey5
-                          : colors.grey4.withValues(alpha: 0.5),
                 ),
-              ),
-              child: checked
-                  ? Icon(CupertinoIcons.checkmark,
-                      size: 15, color: colors.white)
-                  : null,
+                const SizedBox(width: Spacing.sm),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: isMine
+                      ? _Tag(
+                          key: ValueKey('match-task-mine-${task.id}'),
+                          label: l10n.matchTasksYours,
+                          color: colors.successForeground,
+                          background: colors.successSurface,
+                          large: true,
+                        )
+                      : Text(
+                          assignee ?? l10n.matchTasksNoAssignee,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          style: styles.body3.copyWith(
+                            fontWeight: assignee == null
+                                ? FontWeight.w500
+                                : FontWeight.w700,
+                            color: assignee == null
+                                ? colors.textSecondary
+                                : colors.textPrimary,
+                          ),
+                        ),
+                ),
+                const SizedBox(width: 2),
+                Icon(CupertinoIcons.chevron_right,
+                    size: 16, color: colors.grey4),
+              ],
             ),
           ),
         ),
@@ -463,7 +368,17 @@ class _Tag extends StatelessWidget {
   final Color? color;
   final Color? background;
 
-  const _Tag({required this.label, this.color, this.background});
+  /// Body-sized, for a tag that stands in for a value rather than
+  /// annotating one.
+  final bool large;
+
+  const _Tag({
+    super.key,
+    required this.label,
+    this.color,
+    this.background,
+    this.large = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -472,16 +387,20 @@ class _Tag extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: large
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
+          : const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: background ?? colors.grey4.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(Spacing.borderRadiusFull),
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: styles.body3.copyWith(
-          fontSize: 10,
-          height: 14 / 10,
+          fontSize: large ? 12 : 10,
+          height: large ? 16 / 12 : 14 / 10,
           fontWeight: FontWeight.w700,
           color: color ?? colors.textSecondary,
         ),
@@ -592,7 +511,6 @@ class _TaskSheetState extends State<_TaskSheet> {
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final players = _players;
-    final canPick = !_task.isCompleted;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -656,15 +574,16 @@ class _TaskSheetState extends State<_TaskSheet> {
                 ],
               ),
             ),
-            if (canPick)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Spacing.md, Spacing.xs, Spacing.md, Spacing.sm),
-                child: Text(
-                  l10n.matchTasksChangeResponsible,
-                  style: styles.body3.copyWith(color: colors.grey5),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Spacing.md, Spacing.xs, Spacing.md, Spacing.sm),
+              child: Text(
+                _task.isRecurring
+                    ? l10n.matchTasksHandOverHint
+                    : l10n.matchTasksChangeResponsible,
+                style: styles.body3.copyWith(color: colors.grey5),
               ),
+            ),
             Expanded(
               child: players == null
                   ? const Center(child: AppSpinner())
@@ -678,7 +597,7 @@ class _TaskSheetState extends State<_TaskSheet> {
                       itemBuilder: (context, index) => _PlayerRow(
                         player: players[index],
                         showPosition: _task.isRecurring,
-                        enabled: canPick && !_isBusy,
+                        enabled: !_isBusy,
                         onTap: () => _assign(players[index]),
                       ),
                     ),

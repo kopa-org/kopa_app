@@ -4,15 +4,6 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "Kampindstillinger",
-      "rect": [
-        348.0,
-        26.0,
-        48.0,
-        48.0
-      ]
-    },
-    {
       "label": "Tilbage",
       "rect": [
         16.0,
@@ -31,29 +22,29 @@
       ]
     },
     {
-      "label": "Overblik Overblik",
+      "label": "Overblik",
       "rect": [
         16.0,
         202.0,
-        107.5,
+        190.0,
         52.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        348.0,
+        26.0,
+        48.0,
+        48.0
       ]
     },
     {
       "label": "# tilmeldte",
       "rect": [
-        212.0,
+        206.0,
         202.0,
-        48.0,
-        52.0
-      ]
-    },
-    {
-      "label": "Opstilling",
-      "rect": [
-        348.0,
-        202.0,
-        48.0,
+        190.0,
         52.0
       ]
     },
@@ -76,12 +67,12 @@
       ]
     },
     {
-      "label": "Vask trøjer Næste i køen Ahmed Angriber Derefter: Lise Udført",
+      "label": "Vask trøjer Derefter: Lise Ahmed Angriber",
       "rect": [
-        17.0,
-        721.0,
-        378.0,
-        82.0
+        16.0,
+        712.0,
+        380.0,
+        60.0
       ]
     },
     {

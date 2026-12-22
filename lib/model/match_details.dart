@@ -35,6 +35,13 @@ class MatchDetails {
   final bool? isCurrentUserSelected;
   final int registeredCount;
   final int unavailableCount;
+
+  /// From the match list, for teams where the coach picks: own players who
+  /// are selected, those the coach can still pick, and loan players. Null
+  /// when the match was loaded with its full attendance list instead.
+  final int? selectedCount;
+  final int? availableCount;
+  final int? externalPlayerCount;
   final int teamPlayerCount;
   final String rsvpSelectionMode;
 
@@ -70,6 +77,9 @@ class MatchDetails {
     this.isCurrentUserSelected,
     this.registeredCount = 0,
     this.unavailableCount = 0,
+    this.selectedCount,
+    this.availableCount,
+    this.externalPlayerCount,
     this.teamPlayerCount = 7,
     this.rsvpSelectionMode = firstComeFirstServed,
     this.maxSignups,
@@ -107,6 +117,9 @@ class MatchDetails {
       isCurrentUserSelected: json['is_current_user_selected'],
       registeredCount: json['registered_count'] ?? 0,
       unavailableCount: json['unavailable_count'] ?? 0,
+      selectedCount: json['selected_count'] as int?,
+      availableCount: json['available_count'] as int?,
+      externalPlayerCount: json['external_player_count'] as int?,
       teamPlayerCount: json['team_player_count'] ?? 7,
       rsvpSelectionMode:
           json['rsvp_selection_mode'] as String? ?? firstComeFirstServed,
@@ -125,8 +138,7 @@ class MatchDetails {
                   .map((x) => ExternalPlayerDetails.fromJson(x)))
           : [],
       matchEventDetailsList: json['match_event_details_list'] != null
-          ? List<MatchEventDetails>.from(json['match_event_details_list']
-              .map((x) => MatchEventDetails.fromJson(x)))
+          ? MatchEventDetails.listFromJson(json['match_event_details_list'])
           : [],
       playerRatingDetailsList: json['player_rating_details_list'] != null
           ? List<PlayerRatingSummary>.from(json['player_rating_details_list']
@@ -153,6 +165,11 @@ class MatchDetails {
   /// The leader picks from the whole squad. Players do not sign up; everybody
   /// is available until they withdraw.
   bool get usesSquadSelection => rsvpSelectionMode == squadSelection;
+
+  /// The coach decides who plays ("Holdlederen vælger" or "Træneren
+  /// udtager"), so players are available and then selected, never simply
+  /// signed up.
+  bool get coachPicksTeam => usesTeamLeaderSelection || usesSquadSelection;
 
   /// Attending players who are not selected are on a waitlist and move up
   /// automatically when a spot frees.

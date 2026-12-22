@@ -4,6 +4,51 @@
   "device": "iphone_15",
   "tappables": [
     {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        63.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Kopa FC VS B.##",
+      "rect": [
+        16.0,
+        121.5,
+        361.0,
+        97.0
+      ]
+    },
+    {
+      "label": "Overblik",
+      "rect": [
+        16.0,
+        237.0,
+        180.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        333.0,
+        63.0,
+        44.0,
+        44.0
+      ]
+    },
+    {
+      "label": "# tilmeldte",
+      "rect": [
+        196.5,
+        237.0,
+        180.5,
+        52.0
+      ]
+    },
+    {
       "label": "Fælledparken, bane #",
       "rect": [
         189.0,
@@ -25,63 +70,9 @@
       "label": "Faste opgaver",
       "rect": [
         227.0,
-        721.0,
+        713.0,
         150.0,
-        27.0
-      ]
-    },
-    {
-      "label": "Tilbage",
-      "rect": [
-        16.0,
-        63.0,
-        44.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Kopa FC VS B.##",
-      "rect": [
-        16.0,
-        121.5,
-        361.0,
-        97.0
-      ]
-    },
-    {
-      "label": "Overblik Overblik",
-      "rect": [
-        16.0,
-        237.0,
-        107.5,
-        52.0
-      ]
-    },
-    {
-      "label": "Kampindstillinger",
-      "rect": [
-        333.0,
-        63.0,
-        44.0,
-        44.0
-      ]
-    },
-    {
-      "label": "# tilmeldte",
-      "rect": [
-        202.5,
-        237.0,
-        48.0,
-        52.0
-      ]
-    },
-    {
-      "label": "Opstilling",
-      "rect": [
-        329.0,
-        237.0,
-        48.0,
-        52.0
+        35.0
       ]
     },
     {

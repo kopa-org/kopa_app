@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/avatar/team_badge_label.dart';
 import 'package:kopa/component/chip/match_result_badge.dart';
+import 'package:kopa/component/match/match_rsvp_card.dart';
 import 'package:kopa/component/match/match_result_reminder.dart';
 import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -23,6 +24,7 @@ class AllGamesCard extends StatelessWidget {
   final String? ownTeamName;
   final TeamLogoDesign? ownTeamLogoDesign;
   final int? currentUserId;
+  final bool currentUserPlaysMatches;
   final bool canManageTeam;
 
   const AllGamesCard({
@@ -33,6 +35,7 @@ class AllGamesCard extends StatelessWidget {
     this.ownTeamName,
     this.ownTeamLogoDesign,
     this.currentUserId,
+    this.currentUserPlaysMatches = true,
     this.canManageTeam = false,
     super.key,
   });
@@ -51,6 +54,7 @@ class AllGamesCard extends StatelessWidget {
       ownTeamName: resolvedOwnTeamName,
       ownTeamLogoDesign: ownTeamLogoDesign,
       currentUserId: currentUserId,
+      currentUserPlaysMatches: currentUserPlaysMatches,
       canManageTeam: canManageTeam,
     );
   }
@@ -84,6 +88,7 @@ class _MatchList extends StatelessWidget {
   final String? ownTeamName;
   final TeamLogoDesign? ownTeamLogoDesign;
   final int? currentUserId;
+  final bool currentUserPlaysMatches;
   final bool canManageTeam;
 
   const _MatchList({
@@ -94,6 +99,7 @@ class _MatchList extends StatelessWidget {
     this.ownTeamName,
     this.ownTeamLogoDesign,
     this.currentUserId,
+    this.currentUserPlaysMatches = true,
     required this.canManageTeam,
   });
 
@@ -109,6 +115,7 @@ class _MatchList extends StatelessWidget {
           ownTeamName: ownTeamName,
           ownTeamLogoDesign: ownTeamLogoDesign,
           currentUserId: currentUserId,
+          currentUserPlaysMatches: currentUserPlaysMatches,
           canManageTeam: canManageTeam,
         );
         final itemKey = matchItemKeys?[entry.$2.id];
@@ -132,6 +139,7 @@ class _GameResultRow extends StatelessWidget {
   final String? ownTeamName;
   final TeamLogoDesign? ownTeamLogoDesign;
   final int? currentUserId;
+  final bool currentUserPlaysMatches;
   final bool canManageTeam;
 
   const _GameResultRow({
@@ -141,6 +149,7 @@ class _GameResultRow extends StatelessWidget {
     required this.ownTeamName,
     required this.ownTeamLogoDesign,
     required this.currentUserId,
+    required this.currentUserPlaysMatches,
     required this.canManageTeam,
   });
 
@@ -160,7 +169,11 @@ class _GameResultRow extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final ownSide = _OwnTeamSide.from(match, ownTeamName);
     final status = _MatchStatus.from(match, ownSide);
-    final currentUserDeclined = _currentUserDeclined(match, currentUserId);
+    final attendanceBadge = _AttendanceBadge.forMatch(
+      match,
+      currentUserId,
+      playsMatches: currentUserPlaysMatches,
+    );
     final borderRadius = BorderRadius.circular(Spacing.borderRadiusSmall);
     // Once the result reminder is due, tapping anywhere on the card asks for
     // the result instead of opening the match, so it gets entered.
@@ -221,12 +234,9 @@ class _GameResultRow extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                if (match.isCurrentUserRegistered) ...[
+                                if (attendanceBadge != null) ...[
                                   const SizedBox(width: 6),
-                                  _AttendanceBadge.registered(),
-                                ] else if (currentUserDeclined) ...[
-                                  const SizedBox(width: 6),
-                                  _AttendanceBadge.declined(),
+                                  attendanceBadge,
                                 ],
                                 const SizedBox(width: 6),
                                 _StatusBadge(status: status),
@@ -283,16 +293,6 @@ class _GameResultRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  bool _currentUserDeclined(MatchDetails match, int? currentUserId) {
-    if (currentUserId == null) return false;
-    if (match.isCurrentUserAttending == false) return true;
-
-    return (match.attendanceDetailsList ?? []).any(
-      (attendance) =>
-          attendance.userDetails.id == currentUserId && !attendance.isAttending,
     );
   }
 }
@@ -432,6 +432,45 @@ class _AttendanceBadge extends StatelessWidget {
   final String label;
   final IconData icon;
   final MatchOverviewChipStatus status;
+
+  /// The player's own status, the same as on the match page. Null when there
+  /// is nothing to say: no answer yet, or only "available" for a match that
+  /// has been played or for somebody who does not play.
+  static _AttendanceBadge? forMatch(
+    MatchDetails match,
+    int? userId, {
+    required bool playsMatches,
+  }) {
+    final status = matchRsvpStatusFor(match, userId ?? -1);
+    if (status == MatchRsvpStatus.pending) return null;
+    if (status.isAvailable &&
+        (!playsMatches || !match.date.isAfter(DateTime.now()))) {
+      return null;
+    }
+
+    final (icon, chip) = switch (status) {
+      MatchRsvpStatus.attending => (
+          CupertinoIcons.check_mark,
+          MatchOverviewChipStatus.success,
+        ),
+      MatchRsvpStatus.declined => (
+          CupertinoIcons.xmark,
+          MatchOverviewChipStatus.error,
+        ),
+      MatchRsvpStatus.notSelected => (
+          CupertinoIcons.minus,
+          MatchOverviewChipStatus.info,
+        ),
+      _ => (CupertinoIcons.clock, MatchOverviewChipStatus.info),
+    };
+    return _AttendanceBadge._(
+      status.shortLabel(currentL10n, coachPicks: match.coachPicksTeam),
+      icon,
+      chip,
+    );
+  }
+
+  const _AttendanceBadge._(this.label, this.icon, this.status);
 
   _AttendanceBadge.registered()
       : label = currentL10n.matchDetailsRsvpRegistered,

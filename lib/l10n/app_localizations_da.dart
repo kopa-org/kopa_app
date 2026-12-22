@@ -42,12 +42,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingTeamLeader => 'Holdleder';
 
   @override
-  String get matchDetailsLineupTab => 'Opstilling';
-
-  @override
-  String get matchFabExternalPlayerLabel => 'Tilføj ekst. spiller';
-
-  @override
   String get matchLineupWaiting => 'Venter på holdopstilling';
 
   @override
@@ -172,9 +166,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchDetailsRsvpDeclined => 'Ikke tilmeldt';
 
   @override
-  String get matchDetailsRsvpPendingSelection => 'Afventer holdlederens valg';
-
-  @override
   String get teamRsvpSelectionModeLabel => 'Tilmeldingsmetode';
 
   @override
@@ -275,12 +266,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingFailure => 'Noget gik galt';
 
   @override
-  String get matchEventChooseEvent => 'Vælg begivenhed';
-
-  @override
-  String get matchDetailsMatchEvents => 'Kamp begivenheder';
-
-  @override
   String get externalPlayerTitle => 'Tilføj lånespiller';
 
   @override
@@ -293,13 +278,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get externalPlayerCancel => 'Annuller';
 
   @override
-  String get externalPlayerLabel => 'Lånespillere';
-
-  @override
   String get externalPlayerCreateButton => 'Opret lånespiller';
-
-  @override
-  String get externalPlayerSubstitute => 'Lånespiller · På bænken';
 
   @override
   String get externalPlayerAddFailed =>
@@ -667,21 +646,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchEventAssist => 'Assist (valgfrit)';
 
   @override
-  String get matchEventChooseMinute => 'Vælg minut (valgfrit)';
-
-  @override
-  String get matchEventAddMinute => 'Tilføj minut (valgfrit)';
-
-  @override
-  String get matchEventChangeMinute => 'Ret minut';
-
-  @override
-  String get matchEventWithoutMinute => 'Uden minut';
-
-  @override
-  String get matchEventUseMinute => 'Brug minut';
-
-  @override
   String get matchEventYellowCard => 'Gult kort';
 
   @override
@@ -693,12 +657,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get matchEventSaveFailed =>
       'Hændelserne kunne ikke gemmes. Prøv igen.';
-
-  @override
-  String get matchEventAddMore => 'Tilføj mere';
-
-  @override
-  String get matchEventSaveAndClose => 'Gem og afslut';
 
   @override
   String get matchEventTimelineTitle => 'Kampforløb';
@@ -807,9 +765,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchFabEnterResult => 'Indtast kampresultat';
-
-  @override
-  String get matchFabAddExternalPlayers => 'Tilføj eksterne spillere';
 
   @override
   String get onboardingPositionTitle => 'Vælg din position';
@@ -995,13 +950,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchTasksTitle => 'Opgaver';
 
   @override
-  String get matchTasksNoAssignee => 'Ingen udtaget endnu';
+  String get matchTasksNoAssignee => 'Ingen valgt endnu';
 
   @override
   String get matchTasksNextInLine => 'Næste i køen';
-
-  @override
-  String get matchTasksChosenByLeader => 'Valgt af holdleder';
 
   @override
   String matchTasksUpNext(String names) {
@@ -1010,19 +962,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchTasksOneOffBadge => 'Kun denne kamp';
-
-  @override
-  String get matchTasksMarkDone => 'Udført';
-
-  @override
-  String matchTasksConfirmTitle(String task) {
-    return 'Er $task klaret?';
-  }
-
-  @override
-  String matchTasksCompletedBy(String name) {
-    return 'Udført af $name';
-  }
 
   @override
   String get matchTasksAddOneOff => 'Tilføj opgave til kampen';
@@ -1046,7 +985,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchTasksNotSelected => 'Ikke udtaget';
 
   @override
-  String get matchTasksChangeResponsible => 'Skift ansvarlig';
+  String get matchTasksChangeResponsible =>
+      'Tryk på en spiller for at give opgaven videre.';
 
   @override
   String get matchTasksQueueTitle => 'Køen';
@@ -1095,7 +1035,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get teamTasksIntro =>
-      'Faste opgaver går på skift ved hver kamp. Den øverste spiller i køen, der er udtaget, får opgaven. Når den er klaret, rykker spilleren bagerst.';
+      'Faste opgaver går på skift ved hver kamp. Den øverste spiller i køen, der er udtaget, får opgaven og rykker bagerst, når kampen er spillet. Ingen skal krydse noget af. Tog en anden opgaven, så vælg dem på kampen: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.';
 
   @override
   String get teamTasksEmpty =>
@@ -1484,15 +1424,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiRegistrations => 'Tilmeldinger';
 
   @override
-  String uiRegistered(Object a) {
-    return '$a tilmeldte';
-  }
-
-  @override
   String get uiMeetingTime => 'Mødetid';
-
-  @override
-  String get uiYourSelection => 'Din udtagelse';
 
   @override
   String get uiNotes => 'Noter';
@@ -1502,26 +1434,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiDeclined => 'Frameldt';
-
-  @override
-  String uiAvailable(Object a) {
-    return 'Til Rådighed ($a)';
-  }
-
-  @override
-  String uiSelected(Object a) {
-    return 'Udtaget ($a)';
-  }
-
-  @override
-  String uiNoResponse2(Object a) {
-    return 'Mangler svar ($a)';
-  }
-
-  @override
-  String uiDeclined2(Object a) {
-    return 'Frameldte ($a)';
-  }
 
   @override
   String get uiCouldNotUpdateTheApprovalTry =>
@@ -1554,22 +1466,8 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get uiApproved => 'Godkendt';
-
-  @override
-  String get uiRejected => 'Afvist';
-
-  @override
-  String uiEditChoiceFor(Object a) {
-    return 'Rediger valg for $a';
-  }
-
-  @override
   String get uiNoPlayersAreAwaitingApproval =>
       'Ingen spillere afventer godkendelse.';
-
-  @override
-  String get uiApproveAll => 'Godkend alle';
 
   @override
   String get uiNoPlayersHere => 'Ingen spillere her.';
@@ -3729,4 +3627,172 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get settingsAnalyticsSubtitle =>
       'Hjælper os med at forbedre Kopa. Dit navn og din e-mail deles aldrig';
+
+  @override
+  String get matchEventOpponentGoal => 'Modstandermål';
+
+  @override
+  String matchEventOpponentGoalFor(String team) {
+    return 'Mål til $team';
+  }
+
+  @override
+  String get matchEventOpponentGoalHint =>
+      'Målet vises i kampforløbet uden spiller.';
+
+  @override
+  String get matchEventAddTitle => 'Tilføj hændelse';
+
+  @override
+  String get matchEventSaved => 'Hændelsen er gemt';
+
+  @override
+  String get matchEventPlayersInMatch => 'Med i kampen';
+
+  @override
+  String get matchEventPlayersRest => 'Resten af truppen';
+
+  @override
+  String get matchEventMinuteLabel => 'Minut (valgfrit)';
+
+  @override
+  String get matchEventSaveAndAddAnother => 'Gem og tilføj ny';
+
+  @override
+  String get matchEventSave => 'Gem';
+
+  @override
+  String get matchEventChoosePlayer => 'Vælg spiller';
+
+  @override
+  String matchEventClearPlayer(String name) {
+    return 'Fjern $name';
+  }
+
+  @override
+  String get externalPlayerTag => 'Lånespiller';
+
+  @override
+  String get externalPlayerSavedTitle => 'Tidligere lånespillere';
+
+  @override
+  String get externalPlayerNewTitle => 'Ny lånespiller';
+
+  @override
+  String get externalPlayerPhoneLabel => 'Mobilnummer (valgfrit)';
+
+  @override
+  String get externalPlayerPhoneInvalid =>
+      'Tjek nummeret. Brug kun tal og eventuelt + først.';
+
+  @override
+  String get externalPlayerPhoneHint =>
+      'Med et mobilnummer kan du sende en sms om kampen. Spilleren gemmes, så du nemt kan tilføje dem igen.';
+
+  @override
+  String get externalPlayerAlreadyAdded => 'Er med i kampen';
+
+  @override
+  String get externalPlayerRemoveSaved => 'Fjern fra listen';
+
+  @override
+  String externalPlayerRemoveSavedConfirm(String name) {
+    return 'Fjern $name fra listen over lånespillere? Kampe, de har spillet, ændres ikke.';
+  }
+
+  @override
+  String get externalPlayerSendSms => 'Skriv sms';
+
+  @override
+  String externalPlayerSmsPromptTitle(String name) {
+    return 'Send sms til $name?';
+  }
+
+  @override
+  String get externalPlayerSmsPromptBody =>
+      'Vi åbner din sms-app med en besked om kampen. Du sender den selv.';
+
+  @override
+  String get externalPlayerSmsSkip => 'Ikke nu';
+
+  @override
+  String get externalPlayerSmsSend => 'Skriv sms';
+
+  @override
+  String externalPlayerSmsBody(
+      String name, String match, String date, String time, String location) {
+    return 'Hej $name! Du er med som lånespiller til $match $date kl. $time. Sted: $location.';
+  }
+
+  @override
+  String get externalPlayerSmsMatch => 'kampen';
+
+  @override
+  String externalPlayerSmsMatchAgainst(String opponent) {
+    return 'kampen mod $opponent';
+  }
+
+  @override
+  String externalPlayerSmsMeeting(String time) {
+    return 'Vi mødes kl. $time.';
+  }
+
+  @override
+  String externalPlayerSmsSignature(String team) {
+    return 'Hilsen $team';
+  }
+
+  @override
+  String get externalPlayerSmsFailed => 'Sms-appen kunne ikke åbnes.';
+
+  @override
+  String get matchTasksYours => 'Din opgave';
+
+  @override
+  String get matchTasksHandOverHint =>
+      'Tryk på en spiller for at give opgaven videre. Køen rykker af sig selv, når kampen er spillet. Tog en anden opgaven, så vælg dem her: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.';
+
+  @override
+  String get matchRsvpYouAreSelected => 'Du er udtaget';
+
+  @override
+  String get matchRsvpYouAreNotSelected => 'Du er ikke udtaget';
+
+  @override
+  String get matchRsvpAvailabilityQuestion => 'Kan du spille?';
+
+  @override
+  String get matchRsvpAvailabilityHint =>
+      'Træneren udtager holdet blandt dem, der er til rådighed.';
+
+  @override
+  String get matchRsvpAvailableAccept => 'Ja, til rådighed';
+
+  @override
+  String get matchRsvpAvailableOption => 'Jeg er til rådighed';
+
+  @override
+  String get homeSignupsSelected => 'udtaget';
+
+  @override
+  String get homeSignupsAvailable => 'til rådighed';
+
+  @override
+  String get matchSquadTabLabel => 'Trup';
+
+  @override
+  String get matchInfoYourStatus => 'Din status';
+
+  @override
+  String matchSelectedCount(int count) {
+    return '$count udtaget';
+  }
+
+  @override
+  String matchAvailableCount(int count) {
+    return '$count til rådighed';
+  }
+
+  @override
+  String get matchSelectAll => 'Udtag alle';
 }

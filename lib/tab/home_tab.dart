@@ -23,6 +23,7 @@ import 'package:kopa/component/home/season_over_hero.dart';
 import 'package:kopa/component/home/season_wrapped_teaser.dart';
 import 'package:kopa/component/match/match_result_reminder.dart';
 import 'package:kopa/component/match/attendance_response_dropdown.dart';
+import 'package:kopa/component/match/match_rsvp_card.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/standings/standings_preview_card.dart';
 import 'package:kopa/config/app_feature_flags.dart';
@@ -1488,8 +1489,6 @@ class HomeMatchResponseCard extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final state = context.watch<HomeCubit>().state;
     final isRegistering = state.isRegisteringForNextMatch;
-    final isRegistered = match.isCurrentUserRegistered;
-    final isUnavailable = match.isCurrentUserAttending == false;
 
     void register() {
       AppAnalytics.logEvent(
@@ -1510,14 +1509,30 @@ class HomeMatchResponseCard extends StatelessWidget {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    // "Coach picks the team": players are available until they withdraw, and
-    // only the coach's pick counts as going.
-    final squadSelection = match.usesSquadSelection;
-    final isPicked = match.isCurrentUserSelected == true;
-    final going = squadSelection ? isPicked : isRegistered;
-    final answered = going || isUnavailable;
+    // The same status as on the match page: when the coach picks the team a
+    // player is available until they are selected, never just "signed up".
+    final coachPicks = match.coachPicksTeam;
+    final status = matchRsvpStatusFor(match, currentUser.id);
+    // The same count as on the match page. Who is picked from the squad stays
+    // hidden from players until the lineup is shown.
+    final selected = match.selectedCount ?? 0;
+    final showSelected = selected > 0 &&
+        (!match.usesSquadSelection ||
+            currentUser.canManageTeam ||
+            match.lineupVisible);
     final signups = _MatchSignupSummary(
-      count: match.registeredCount,
+      count: !coachPicks
+          ? match.registeredCount
+          : showSelected
+              ? selected + (match.externalPlayerCount ?? 0)
+              : match.availableCount,
+      label: !coachPicks
+          ? l10n.uiRegistered2
+          : showSelected
+              ? l10n.homeSignupsSelected
+              : match.availableCount == null
+                  ? l10n.matchSquadTabLabel
+                  : l10n.homeSignupsAvailable,
       onTap: () => _openMatch(
         context,
         match,
@@ -1560,19 +1575,23 @@ class HomeMatchResponseCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: answered
+                child: status.isAnswered
                     ? AttendanceResponseDropdown(
-                        currentResponse: going,
-                        squadSelection: squadSelection,
+                        currentResponse: status != MatchRsvpStatus.declined,
+                        statusLabel: status.label(l10n, coachPicks: coachPicks),
+                        tone: status.tone,
+                        coachPicks: coachPicks,
                         isSaving: isRegistering,
                         onAccept: register,
                         onDecline: decline,
                         statusKey: const ValueKey('match_response_status'),
                       )
                     : Text(
-                        squadSelection
+                        status.isAvailable
                             ? l10n.matchSquadAvailableTitle
-                            : l10n.homeAttendanceQuestion,
+                            : coachPicks
+                                ? l10n.matchRsvpAvailabilityQuestion
+                                : l10n.homeAttendanceQuestion,
                         style: appTextStyles.body3.copyWith(
                             color: appColors.dirt,
                             fontWeight: FontWeight.w600)),
@@ -1581,16 +1600,17 @@ class HomeMatchResponseCard extends StatelessWidget {
               signups,
             ],
           ),
-          if (!answered && squadSelection) ...[
+          if (status.isAvailable) ...[
             const SizedBox(height: Spacing.sm),
             _KopaChoiceButton(
               key: const ValueKey('match_response_decline'),
               label: l10n.matchSquadWithdraw,
               icon: Icons.close,
               outlined: true,
+              destructive: true,
               onPressed: isRegistering ? null : decline,
             ),
-          ] else if (!answered) ...[
+          ] else if (!status.isAnswered) ...[
             const SizedBox(height: Spacing.sm),
             Row(
               children: [
@@ -1600,6 +1620,7 @@ class HomeMatchResponseCard extends StatelessWidget {
                     label: l10n.homeAttendanceNo,
                     icon: Icons.close,
                     outlined: true,
+                    destructive: true,
                     onPressed: isRegistering ? null : decline,
                   ),
                 ),
@@ -1609,7 +1630,9 @@ class HomeMatchResponseCard extends StatelessWidget {
                     key: const ValueKey('match_response_accept'),
                     label: isRegistering
                         ? l10n.homeAttendanceSaving
-                        : l10n.homeAttendanceYes,
+                        : coachPicks
+                            ? l10n.matchRsvpAvailableAccept
+                            : l10n.homeAttendanceYes,
                     icon: Icons.how_to_reg,
                     onPressed: isRegistering ? null : register,
                   ),
@@ -1629,12 +1652,16 @@ class _KopaChoiceButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool outlined;
 
+  /// Saying no: red instead of the brand colour.
+  final bool destructive;
+
   const _KopaChoiceButton({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
     this.outlined = false,
+    this.destructive = false,
   });
 
   @override
@@ -1644,8 +1671,11 @@ class _KopaChoiceButton extends StatelessWidget {
     final appTextStyles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final enabled = onPressed != null;
-    final backgroundColor = outlined ? appColors.white : appColors.primary;
-    final foregroundColor = outlined ? appColors.primary : appColors.white;
+    final accent = destructive ? appColors.error : appColors.primary;
+    final backgroundColor = outlined ? appColors.white : accent;
+    final foregroundColor = outlined
+        ? (destructive ? appColors.errorForeground : appColors.primary)
+        : appColors.white;
 
     return Opacity(
       opacity: enabled ? 1 : 0.55,
@@ -1661,7 +1691,7 @@ class _KopaChoiceButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Spacing.borderRadiusFull),
               border: Border.all(
-                color: appColors.primary,
+                color: accent,
                 width: outlined ? 1.5 : 0,
               ),
             ),
@@ -1692,10 +1722,18 @@ class _KopaChoiceButton extends StatelessWidget {
 
 /// "7 signed up" on the next match. Tapping it opens the list of who.
 class _MatchSignupSummary extends StatelessWidget {
-  final int count;
+  /// Null when the server does not say, then only [label] is shown.
+  final int? count;
+
+  /// What the count is of: signed up, available or selected.
+  final String label;
   final VoidCallback onTap;
 
-  const _MatchSignupSummary({required this.count, required this.onTap});
+  const _MatchSignupSummary({
+    required this.count,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1731,16 +1769,18 @@ class _MatchSignupSummary extends StatelessWidget {
                   color: appColors.primary,
                 ),
                 const SizedBox(width: Spacing.xs),
-                Text(
-                  '$count',
-                  style: appTextStyles.subtitle2.copyWith(
-                    color: appColors.dirt,
-                    fontWeight: FontWeight.w700,
+                if (count != null) ...[
+                  Text(
+                    '$count',
+                    style: appTextStyles.subtitle2.copyWith(
+                      color: appColors.dirt,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 3),
+                  const SizedBox(width: 3),
+                ],
                 Text(
-                  AppLocalizations.of(context)!.uiRegistered2,
+                  label,
                   style: appTextStyles.caption3.copyWith(
                     color: appColors.grey5,
                     fontWeight: FontWeight.w700,
