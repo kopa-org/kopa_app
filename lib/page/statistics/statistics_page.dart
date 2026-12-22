@@ -78,6 +78,7 @@ class _StatisticsView extends StatelessWidget {
               ErrorMessage(
                 message: AppLocalizations.of(context)!
                     .uiSomethingWentWrongPleaseTryAgain,
+                onRetry: () => context.read<StatisticsCubit>().load(),
               )
             else if (stats == null)
               const Padding(

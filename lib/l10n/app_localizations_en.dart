@@ -1161,7 +1161,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fineBoxPlayerFineCount(int count) {
-    return '$count fines';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fines',
+      one: '1 fine',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2058,10 +2064,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiEnterTheDefaultAmountForThe =>
       'Enter the default amount for the fine type';
-
-  @override
-  String get uiPleaseEnterATitleAndDefault =>
-      'Please enter a title and default amount.';
 
   @override
   String get uiTheFineTypeAlreadyExistsPlease =>

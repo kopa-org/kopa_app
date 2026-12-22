@@ -438,6 +438,13 @@ class _MainTabNavigationBar extends StatelessWidget {
         // Five tabs share the bar with the "+" on small phones; the smaller
         // label keeps "Bødekasse" inside its tab.
         labelFontSize: tabs.length >= 5 ? 10 : 11,
+        // A wider bar gives those labels room inside the round marker. Also
+        // without the "+", so the bar's edge stays put between tabs.
+        horizontalPadding: tabs.length >= 5 ? 10 : 20,
+        // A full circle is narrowest where the label sits. This is as square
+        // as the marker can be and still fit the bar's rounded ends. The
+        // package doubles the value, so the corners are 20.
+        indicatorBorderRadius: tabs.length >= 5 ? 10 : null,
         interactionGlowColor:
             AppColors.of(context).dirt.withValues(alpha: 0.12),
         tabs: [

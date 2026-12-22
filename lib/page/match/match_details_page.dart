@@ -44,6 +44,7 @@ import 'package:kopa/component/match/match_events_timeline.dart';
 import 'package:kopa/component/match/match_rsvp_card.dart';
 import 'package:kopa/component/match/match_tasks_section.dart';
 import 'package:kopa/component/match/match_actions_menu.dart';
+import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/config/app_feature_flags.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -122,6 +123,11 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
     }
   }
 
+  void _retryLoad() {
+    setState(() => _loadError = null);
+    _loadMatchAndSquad();
+  }
+
   Future<Map<String, dynamic>> _fetchMatchAndSquad() async {
     final (matchDetails, squad) = await (
       widget.loadMatch(widget.matchId),
@@ -145,9 +151,17 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
   @override
   Widget build(BuildContext context) {
     if (_loadError != null || _currentUserError != null) {
-      return ErrorMessage(
-        message:
-            AppLocalizations.of(context)!.uiSomethingWentWrongPleaseTryAgain,
+      // A page of its own, so there is a way back as well as "try again".
+      return PageScaffold(
+        title: '',
+        showBackButton: true,
+        backgroundColor: AppColors.of(context).background,
+        body: ErrorMessage(
+          message:
+              AppLocalizations.of(context)!.uiSomethingWentWrongPleaseTryAgain,
+          // Trying again can't help when nobody is signed in.
+          onRetry: _currentUserError == null ? _retryLoad : null,
+        ),
       );
     }
 

@@ -54,6 +54,7 @@ class _FineBoxPlayersPageState extends State<FineBoxPlayersPage> {
       backgroundColor: AppColors.of(context).background,
       body: FutureHandler<FineBoxDetails>(
         future: _fineBox,
+        onRetry: _reload,
         onSuccess: (context, fineBox) {
           final summaries = _userFineSummaries(fineBox.userFineDetails)
             ..sort((a, b) {
@@ -268,6 +269,12 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
     }
   }
 
+  void _reload() {
+    setState(() {
+      _fineBox = widget.loadFineBox();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -278,6 +285,7 @@ class _FineBoxHistoryPageState extends State<FineBoxHistoryPage> {
       backgroundColor: AppColors.of(context).background,
       body: FutureHandler<FineBoxDetails>(
         future: _fineBox,
+        onRetry: _reload,
         onSuccess: (context, fineBox) {
           final rows = _fineRows(fineBox.userFineDetails)
               .where(

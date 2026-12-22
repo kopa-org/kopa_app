@@ -515,7 +515,7 @@ class _IdentityCard extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
     final team = user.teamDetails;
-    final position = _positionLabel(user.position);
+    final position = playerPositionLabel(user.position);
 
     return Container(
       padding: Spacing.cardPadding,
@@ -613,12 +613,6 @@ class _IdentityCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String? _positionLabel(String? position) {
-    final value = position?.trim();
-    if (value == null || value.isEmpty) return null;
-    return inFormPositions.contains(value) ? inFormPositionLabel(value) : value;
   }
 }
 

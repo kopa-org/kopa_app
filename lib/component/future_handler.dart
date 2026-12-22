@@ -7,6 +7,9 @@ class FutureHandler<T> extends StatelessWidget {
   final Future<T> future;
   final Widget Function(BuildContext, T) onSuccess;
   final Widget Function(BuildContext)? onError;
+
+  /// Starts [future] again; the error then offers "try again".
+  final VoidCallback? onRetry;
   final Widget? loadingIndicator;
   final String? noDataFoundMessage;
   final bool allowEmpty;
@@ -15,6 +18,7 @@ class FutureHandler<T> extends StatelessWidget {
     required this.future,
     required this.onSuccess,
     this.onError,
+    this.onRetry,
     this.loadingIndicator,
     this.noDataFoundMessage,
     this.allowEmpty = false,
@@ -34,6 +38,7 @@ class FutureHandler<T> extends StatelessWidget {
           return ErrorMessage(
             message: AppLocalizations.of(context)!
                 .uiSomethingWentWrongPleaseTryAgain,
+            onRetry: onRetry,
           );
         }
 

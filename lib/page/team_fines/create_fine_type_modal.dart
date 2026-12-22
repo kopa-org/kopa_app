@@ -19,6 +19,7 @@ class CreateFineTypeModal extends StatefulWidget {
 }
 
 class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
+  final _formKey = GlobalKey<FormState>();
   late TextEditingController _titleController;
   late TextEditingController _defaultAmountController;
 
@@ -68,7 +69,7 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
         ],
         body: SafeArea(
           child: Form(
-              autovalidateMode: AutovalidateMode.always,
+              key: _formKey,
               onChanged: () {
                 final context = FocusManager.instance.primaryFocus?.context;
                 if (context != null) {
@@ -83,6 +84,9 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
                       prefix: Text(AppLocalizations.of(context)!.uiTitle,
                           style: appTextStyles.bodyBold),
                       child: CupertinoTextFormFieldRow(
+                        // Not on the form: that would flag both fields as
+                        // soon as one is edited.
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         placeholder:
                             AppLocalizations.of(context)!.uiEGArrivedLate,
                         validator: (String? value) =>
@@ -99,6 +103,7 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
                               .fineBoxWithdrawAmountHint,
                           style: appTextStyles.bodyBold),
                       child: CupertinoTextFormFieldRow(
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         placeholder: AppLocalizations.of(context)!.uiEG100,
                         validator: (String? value) =>
                             validateDefaultAmountInput(value),
@@ -133,27 +138,8 @@ class _CreateFineTypeModalState extends State<CreateFineTypeModal> {
     var doesFineTypeAlreadyExistByTitle =
         widget.fineTypeDetailsList.any((x) => x.title == fineTypeTitle);
 
-    if (fineTypeTitle.isEmpty || fineTypeDefaultAmount.isEmpty) {
-      // Show CupertinoDialog if user title or default amount is empty
-      showAdaptiveDialog(
-        context: context,
-        builder: (context) => AlertDialog.adaptive(
-          title: Text(AppLocalizations.of(context)!.matchPollErrorTitle),
-          content:
-              Text(AppLocalizations.of(context)!.uiPleaseEnterATitleAndDefault),
-          actions: <Widget>[
-            AppDialogAction(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-              child: Text('Ok'),
-            ),
-          ],
-        ),
-      );
-
-      return false;
-    }
+    // The fields show what is missing.
+    if (!_formKey.currentState!.validate()) return false;
 
     if (doesFineTypeAlreadyExistByTitle) {
       // Show CupertinoDialog if fine type already exists

@@ -180,6 +180,8 @@ class _MatchListState extends State<_MatchList> {
       return ErrorMessage(
         message:
             AppLocalizations.of(context)!.uiSomethingWentWrongPleaseTryAgain,
+        onRetry: () =>
+            context.read<MatchProgrammeCubit>().loadMatches(forceRefresh: true),
       );
     }
 

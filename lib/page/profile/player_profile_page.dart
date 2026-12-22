@@ -8,6 +8,7 @@ import 'package:kopa/component/avatar/team_badge_label.dart';
 import 'package:kopa/component/future_handler.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/team/team_role_button.dart';
+import 'package:kopa/model/in_form.dart';
 import 'package:kopa/model/player_profile.dart';
 import 'package:kopa/model/team_logo_design.dart';
 import 'package:kopa/model/user_details.dart';
@@ -16,7 +17,7 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
 
-class PlayerProfilePage extends StatelessWidget {
+class PlayerProfilePage extends StatefulWidget {
   final UserDetails player;
 
   const PlayerProfilePage({
@@ -25,7 +26,18 @@ class PlayerProfilePage extends StatelessWidget {
   });
 
   @override
+  State<PlayerProfilePage> createState() => _PlayerProfilePageState();
+}
+
+class _PlayerProfilePageState extends State<PlayerProfilePage> {
+  late Future<PlayerProfile> _profile = _load();
+
+  Future<PlayerProfile> _load() =>
+      UsersRepository.getPlayerProfile(widget.player.id);
+
+  @override
   Widget build(BuildContext context) {
+    final player = widget.player;
     final appColors =
         Theme.of(context).extension<AppColors>() ?? AppColors.light;
 
@@ -39,7 +51,10 @@ class PlayerProfilePage extends StatelessWidget {
         systemNavigationBarColor: appColors.surface,
       ),
       body: FutureHandler<PlayerProfile>(
-        future: UsersRepository.getPlayerProfile(player.id),
+        future: _profile,
+        onRetry: () => setState(() {
+          _profile = _load();
+        }),
         onSuccess: (context, profile) => _PlayerProfileView(profile: profile),
       ),
     );
@@ -151,8 +166,8 @@ class _PlayerHero extends StatelessWidget {
   }
 
   String _metaPosition(String? position) {
-    final value = position?.trim();
-    if (value == null || value.isEmpty) return currentL10n.matchEventPlayer;
+    final value = playerPositionLabel(position);
+    if (value == null) return currentL10n.matchEventPlayer;
     return value[0].toUpperCase() + value.substring(1);
   }
 }

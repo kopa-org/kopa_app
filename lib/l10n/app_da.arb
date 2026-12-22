@@ -350,7 +350,7 @@
   "fineBoxPersonalOwed": "Du skylder holdet",
   "fineBoxDebtFreeTitle": "Gældfri!",
   "fineBoxDebtFreeBody": "Du har ingen ubetalte bøder. Bliv ved sådan.",
-  "fineBoxUnpaidCount": "{count} ubetalte",
+  "fineBoxUnpaidCount": "{count, plural, =1{1 ubetalt} other{{count} ubetalte}}",
   "@fineBoxUnpaidCount": {
     "placeholders": {
       "count": {
@@ -480,7 +480,7 @@
   "fineBoxDeleteFine": "Slet bøde",
   "fineBoxDeleteCancel": "Annuller",
   "fineBoxDeleteFailed": "Bøden kunne ikke slettes. Prøv igen.",
-  "fineBoxPlayerFineCount": "{count} bøder",
+  "fineBoxPlayerFineCount": "{count, plural, =1{1 bøde} other{{count} bøder}}",
   "@fineBoxPlayerFineCount": {
     "placeholders": {
       "count": {
@@ -765,7 +765,6 @@
   "uiEG100": "F.eks. 100",
   "uiEnterATitleForTheFine": "Indtast titel på bødetype",
   "uiEnterTheDefaultAmountForThe": "Indtast standardbeløb for bødetypen",
-  "uiPleaseEnterATitleAndDefault": "Indtast venligst titel og standardbeløb.",
   "uiTheFineTypeAlreadyExistsPlease": "Bødetype eksisterer allerede. Indtast venligst en anden titel.",
   "uiRegistrationFailed": "Registrering mislykkedes",
   "uiYouHaveJoinedTheTeam": "Du er nu tilmeldt holdet!",

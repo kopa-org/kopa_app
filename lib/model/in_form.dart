@@ -27,6 +27,14 @@ const inFormPositions = <String>[
   'striker',
 ];
 
+/// A player's position for display. Known positions are API values
+/// ("centre_back") and get their name; older free-text ones show as typed.
+String? playerPositionLabel(String? position) {
+  final value = position?.trim();
+  if (value == null || value.isEmpty) return null;
+  return inFormPositions.contains(value) ? inFormPositionLabel(value) : value;
+}
+
 String inFormPositionLabel(String? position) => switch (position) {
       'goalkeeper' => currentL10n.uiGoalkeeper,
       'centre_back' => currentL10n.uiCentreBack,

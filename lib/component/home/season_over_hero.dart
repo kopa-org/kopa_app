@@ -313,12 +313,16 @@ class _RecapBand extends StatelessWidget {
                       ),
                     ),
                     if (recap.hasRecord) ...[
+                      const SizedBox(width: Spacing.sm),
+                      // "10-10-10" needs more room than a single number.
                       Expanded(
+                        flex: 2,
                         child: _RecapStat(
                           value: '${recap.wins}-${recap.draws}-${recap.losses}',
                           label: l10n.seasonRecapRecord,
                         ),
                       ),
+                      const SizedBox(width: Spacing.sm),
                       Expanded(
                         child: _RecapStat(
                           value: '${recap.goals}',

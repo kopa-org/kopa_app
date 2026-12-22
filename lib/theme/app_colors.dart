@@ -168,6 +168,11 @@ class AppColors extends ThemeExtension<AppColors> {
   Color get matchHeroSurface => lightGrass;
   Color get matchHeroMarking => grass.withValues(alpha: .32);
 
+  /// Fill of a disabled button: darker than both the page and white cards, so
+  /// the button keeps its shape.
+  Color get disabledFill =>
+      Color.alphaBlend(grey3.withValues(alpha: 0.4), background);
+
   @override
   AppColors copyWith({
     Color? pitch,

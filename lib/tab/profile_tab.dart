@@ -338,12 +338,7 @@ class _RosterRow extends StatelessWidget {
             : '${l10n.onboardingTeamLeader} · ${l10n.teamRoleNotPlaying}';
     final role =
         player.isFineAdmin ? '$teamRole · ${l10n.teamRoleFineAdmin}' : teamRole;
-    final rawPosition = player.position?.trim();
-    // Known positions are API values ("centre_back"); show their name. Older
-    // free-text positions are shown as typed.
-    final position = inFormPositions.contains(rawPosition)
-        ? inFormPositionLabel(rawPosition)
-        : rawPosition;
+    final position = playerPositionLabel(player.position);
 
     return Material(
       color: appColors.surface,

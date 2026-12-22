@@ -178,7 +178,7 @@ void main() {
     );
 
     final icon = tester.widget<Icon>(find.byIcon(Icons.info_outline));
-    expect(icon.color, AppColors.light.sun);
+    expect(icon.color, AppColors.light.dirt);
     expect(
       tester.getRect(find.byIcon(Icons.info_outline)).right,
       greaterThan(

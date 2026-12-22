@@ -480,7 +480,7 @@
   "fineBoxDeleteFine": "Delete fine",
   "fineBoxDeleteCancel": "Cancel",
   "fineBoxDeleteFailed": "The fine could not be deleted. Try again.",
-  "fineBoxPlayerFineCount": "{count} fines",
+  "fineBoxPlayerFineCount": "{count, plural, =1{1 fine} other{{count} fines}}",
   "@fineBoxPlayerFineCount": {
     "placeholders": {
       "count": {
@@ -976,7 +976,6 @@
   "uiEG100": "E.g. 100",
   "uiEnterATitleForTheFine": "Enter a title for the fine type",
   "uiEnterTheDefaultAmountForThe": "Enter the default amount for the fine type",
-  "uiPleaseEnterATitleAndDefault": "Please enter a title and default amount.",
   "uiTheFineTypeAlreadyExistsPlease": "The fine type already exists. Please enter another title.",
   "uiRegistrationFailed": "Registration failed",
   "uiYouHaveJoinedTheTeam": "You have joined the team!",

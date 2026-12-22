@@ -36,7 +36,7 @@ class AppTheme {
     final primaryButton = FilledButton.styleFrom(
       backgroundColor: colors.grass,
       foregroundColor: colors.white,
-      disabledBackgroundColor: colors.offWhite,
+      disabledBackgroundColor: colors.disabledFill,
       disabledForegroundColor: colors.textSecondary,
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

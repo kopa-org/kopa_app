@@ -2189,7 +2189,7 @@ abstract class AppLocalizations {
   /// No description provided for @fineBoxPlayerFineCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} fines'**
+  /// **'{count, plural, =1{1 fine} other{{count} fines}}'**
   String fineBoxPlayerFineCount(int count);
 
   /// No description provided for @fineBoxDeleteFineBody.
@@ -3793,12 +3793,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the default amount for the fine type'**
   String get uiEnterTheDefaultAmountForThe;
-
-  /// No description provided for @uiPleaseEnterATitleAndDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a title and default amount.'**
-  String get uiPleaseEnterATitleAndDefault;
 
   /// No description provided for @uiTheFineTypeAlreadyExistsPlease.
   ///

@@ -7,7 +7,7 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 
 void main() {
-  testWidgets('shows the yellow result reminder after 30 minutes',
+  testWidgets('shows a readable result reminder after 30 minutes',
       (tester) async {
     var pressed = false;
     final match = _match(
@@ -22,7 +22,7 @@ void main() {
     ));
 
     final icon = tester.widget<Icon>(find.byIcon(Icons.info_outline));
-    expect(icon.color, AppColors.light.sun);
+    expect(icon.color, AppColors.light.dirt);
 
     final circle = tester.widget<Container>(
       find

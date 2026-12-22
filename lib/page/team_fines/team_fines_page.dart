@@ -121,6 +121,7 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
           return ErrorMessage(
             message: AppLocalizations.of(context)!
                 .uiSomethingWentWrongPleaseTryAgain,
+            onRetry: _fineBox.load,
           );
         }
         return LoadingIndicator();
@@ -142,6 +143,7 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
         FineBoxStatus.failure => ErrorMessage(
             message: AppLocalizations.of(context)!
                 .uiSomethingWentWrongPleaseTryAgain,
+            onRetry: _fineBox.loadFineTypes,
           ),
         _ => LoadingIndicator(),
       },

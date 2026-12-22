@@ -911,7 +911,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String fineBoxUnpaidCount(int count) {
-    return '$count ubetalte';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ubetalte',
+      one: '1 ubetalt',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1158,7 +1164,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String fineBoxPlayerFineCount(int count) {
-    return '$count bøder';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bøder',
+      one: '1 bøde',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2056,10 +2068,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get uiEnterTheDefaultAmountForThe =>
       'Indtast standardbeløb for bødetypen';
-
-  @override
-  String get uiPleaseEnterATitleAndDefault =>
-      'Indtast venligst titel og standardbeløb.';
 
   @override
   String get uiTheFineTypeAlreadyExistsPlease =>

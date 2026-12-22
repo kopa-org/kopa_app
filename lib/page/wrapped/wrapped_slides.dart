@@ -116,10 +116,16 @@ class WrappedSlide extends StatelessWidget {
 
 // -- shared pieces --------------------------------------------------------------
 
-TextStyle _style(BuildContext context) =>
+/// The heading font at [size]. Headings are set 3% tight; smaller text keeps
+/// its normal spacing, as in [AppTextStyles].
+TextStyle _style(BuildContext context, double size) =>
     (Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light)
         .h2
-        .copyWith(height: 1.05);
+        .copyWith(
+          fontSize: size,
+          height: 1.05,
+          letterSpacing: size > 20 ? size * -0.03 : 0,
+        );
 
 class _Eyebrow extends StatelessWidget {
   final String text;
@@ -130,8 +136,7 @@ class _Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text.toUpperCase(),
-        style: _style(context).copyWith(
-          fontSize: 13,
+        style: _style(context, 13).copyWith(
           fontWeight: FontWeight.w800,
           letterSpacing: 1,
           color: color,
@@ -151,8 +156,7 @@ class _Headline extends StatelessWidget {
         text,
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
-        style: _style(context).copyWith(
-          fontSize: size,
+        style: _style(context, size).copyWith(
           height: 0.95,
           fontWeight: FontWeight.w800,
           letterSpacing: -1,
@@ -177,8 +181,7 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: _style(context).copyWith(
-          fontSize: size,
+        style: _style(context, size).copyWith(
           height: 1.3,
           fontWeight: weight,
           color: color,
@@ -203,7 +206,7 @@ class _BigNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = _style(context).copyWith(
+    final base = _style(context, size).copyWith(
       fontWeight: FontWeight.w800,
       letterSpacing: -3,
       height: 0.9,
@@ -216,7 +219,7 @@ class _BigNumber extends StatelessWidget {
           children: [
             TextSpan(
               text: value,
-              style: base.copyWith(fontSize: size, color: color),
+              style: base.copyWith(color: color),
             ),
             if (suffix != null)
               TextSpan(
@@ -264,8 +267,7 @@ class _StatTile extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: _style(context).copyWith(
-                  fontSize: 36,
+                style: _style(context, 36).copyWith(
                   fontWeight: FontWeight.w800,
                   color: color,
                 ),
@@ -276,8 +278,7 @@ class _StatTile extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _style(context).copyWith(
-                fontSize: 13,
+              style: _style(context, 13).copyWith(
                 fontWeight: FontWeight.w700,
                 color: labelColor,
               ),
@@ -319,8 +320,7 @@ class _Avatar extends StatelessWidget {
         ),
         child: Text(
           _initials,
-          style: _style(context).copyWith(
-            fontSize: size * 0.32,
+          style: _style(context, size * 0.32).copyWith(
             fontWeight: FontWeight.w800,
             color: foreground,
           ),
@@ -408,8 +408,7 @@ class _IntroSlide extends StatelessWidget {
               ),
               child: Text(
                 label.toUpperCase(),
-                style: _style(context).copyWith(
-                  fontSize: 12,
+                style: _style(context, 12).copyWith(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1,
                   color: _jord,
@@ -549,8 +548,7 @@ class _FormDot extends StatelessWidget {
       decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Text(
         label,
-        style: _style(context).copyWith(
-          fontSize: 16,
+        style: _style(context, 16).copyWith(
           fontWeight: FontWeight.w800,
           color: foreground,
         ),
@@ -715,8 +713,7 @@ class _LeaderboardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = highlighted ? _lysGraes : _jord;
-    final style = _style(context).copyWith(
-      fontSize: highlighted ? 16 : 15,
+    final style = _style(context, highlighted ? 16 : 15).copyWith(
       fontWeight: highlighted ? FontWeight.w800 : FontWeight.w700,
       color: color,
     );
@@ -846,8 +843,7 @@ class _PodiumColumn extends StatelessWidget {
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _style(context).copyWith(
-            fontSize: 13,
+          style: _style(context, 13).copyWith(
             fontWeight: FontWeight.w800,
             color: _jord,
           ),
@@ -865,16 +861,14 @@ class _PodiumColumn extends StatelessWidget {
             children: [
               Text(
                 '$value',
-                style: _style(context).copyWith(
-                  fontSize: crowned ? 44 : 34,
+                style: _style(context, crowned ? 44 : 34).copyWith(
                   fontWeight: FontWeight.w800,
                   color: _sol,
                 ),
               ),
               Text(
                 unit,
-                style: _style(context).copyWith(
-                  fontSize: 12,
+                style: _style(context, 12).copyWith(
                   fontWeight: FontWeight.w700,
                   color: WrappedPalette.white,
                 ),
@@ -999,8 +993,7 @@ class _AssistBars extends StatelessWidget {
                         _name(player),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _style(context).copyWith(
-                          fontSize: 14,
+                        style: _style(context, 14).copyWith(
                           fontWeight: FontWeight.w800,
                           color: _jord,
                         ),
@@ -1034,8 +1027,7 @@ class _AssistBars extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   '${player.value.toInt()}',
-                  style: _style(context).copyWith(
-                    fontSize: 24,
+                  style: _style(context, 24).copyWith(
                     fontWeight: FontWeight.w800,
                     color: _jord,
                   ),
@@ -1068,8 +1060,7 @@ class _DuoPerson extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           short,
-          style: _style(context).copyWith(
-            fontSize: 13,
+          style: _style(context, 13).copyWith(
             fontWeight: FontWeight.w700,
             color: WrappedPalette.white,
           ),
@@ -1578,8 +1569,7 @@ class _OutroSlide extends StatelessWidget {
             minimumSize: const Size.fromHeight(52),
             side: const BorderSide(color: _jord, width: 2),
             shape: const StadiumBorder(),
-            textStyle: _style(context).copyWith(
-              fontSize: 16,
+            textStyle: _style(context, 16).copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1596,8 +1586,7 @@ class _OutroSlide extends StatelessWidget {
             foregroundColor: WrappedPalette.white,
             minimumSize: const Size.fromHeight(56),
             shape: const StadiumBorder(),
-            textStyle: _style(context).copyWith(
-              fontSize: 17,
+            textStyle: _style(context, 17).copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),

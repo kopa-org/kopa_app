@@ -40,7 +40,7 @@ The isolated preview is not verification of full screens on a physical device.
 
 ## Background colors
 
-- Use the active `AppColors.background` for page canvases and headers. `offWhite` is a separate tint for inset surfaces and disabled controls.
+- Use the active `AppColors.background` for page canvases and headers. `offWhite` is a separate tint for inset surfaces. Disabled buttons use `disabledFill`, which stands out from the page.
 - Use `surface` for standard cards, sheets, and input fills; use semantic surface tokens for status backgrounds.
 - Resolve colors with `AppColors.of(context)` or the existing theme extension lookup. Define palette literals in `lib/theme/app_colors.dart`.
 - Pitch fills use `pitch` and `pitchStripe`; custom painters receive colors from the active theme and repaint when those colors change.

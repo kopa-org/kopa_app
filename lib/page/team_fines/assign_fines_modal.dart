@@ -175,6 +175,9 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
       body: SingleChildScrollView(
         child: FutureHandler<Map<String, dynamic>>(
             future: fineTypesAndSquadData,
+            onRetry: () => setState(() {
+                  fineTypesAndSquadData = _fetchFineTypesAndSquad();
+                }),
             noDataFoundMessage:
                 AppLocalizations.of(context)!.uiNoFineTypesFound,
             onSuccess: (context, data) {
@@ -299,6 +302,16 @@ class _AssignFinesModalState extends State<AssignFinesModal> {
                                                                 true
                                                             ? appColors.black
                                                             : appColors.surface,
+                                                        border: selectedUsers[fine[
+                                                                        'id']]![
+                                                                    user.id] ==
+                                                                true
+                                                            ? null
+                                                            : Border.all(
+                                                                color: appColors
+                                                                    .grey4,
+                                                                width: 2,
+                                                              ),
                                                       ),
                                                       child: selectedUsers[fine[
                                                                       'id']]![

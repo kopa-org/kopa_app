@@ -95,7 +95,7 @@ class _MatchResultReminderButtonState extends State<MatchResultReminderButton> {
         ),
         child: Icon(
           Icons.info_outline,
-          color: colors.sun,
+          color: colors.dirt,
           size: 25,
         ),
       ),

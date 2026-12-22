@@ -1865,7 +1865,7 @@ class _BottomActionBar extends StatelessWidget {
       minimumSize: const Size.fromHeight(48),
       backgroundColor: colors.grass,
       foregroundColor: colors.white,
-      disabledBackgroundColor: colors.offWhite,
+      disabledBackgroundColor: colors.disabledFill,
       disabledForegroundColor: colors.textSecondary,
       textStyle: textStyles.button,
       shape: RoundedRectangleBorder(
