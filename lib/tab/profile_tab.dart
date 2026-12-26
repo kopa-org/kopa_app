@@ -128,7 +128,7 @@ class _SquadTabViewState extends State<_SquadTabView> {
                 // Android: the last player scrolls clear of the button.
                 Spacing.md +
                     mainTabBottomContentPadding(context) +
-                    (inTabBar ? 0 : 72),
+                    (inTabBar ? 0 : floatingButtonClearance),
               ),
               children: [
                 TabPageHeader(

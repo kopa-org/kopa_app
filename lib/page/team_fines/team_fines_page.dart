@@ -238,7 +238,9 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
                   ),
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: mainTabBottomContentPadding(context) + Spacing.lg,
+                      height: mainTabBottomContentPadding(context) +
+                          Spacing.lg +
+                          (fab == null ? 0 : floatingButtonClearance),
                     ),
                   ),
                 ],
@@ -418,6 +420,8 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
               // The hero above is the page's one mint panel.
               color: AppColors.of(context).surface,
               mascotColor: AppColors.of(context).grass,
+              // Android's "+" floats over the end of this card.
+              endInset: usesNavBarAddButton(context) ? 0 : 48,
             )
           else
             _FinePodium(
@@ -661,7 +665,10 @@ class _TeamFinesPageState extends State<TeamFinesPage> {
       expand: true,
       context: context,
       builder: (context) => DepositModal(
-          fineBoxId: fineBox.id, mobilePayBoxId: fineBox.mobilePayBoxId),
+        fineBoxId: fineBox.id,
+        mobilePayBoxId: fineBox.mobilePayBoxId,
+        outstanding: _kr(fineBox.totalOwedAmount.round()),
+      ),
     );
 
     if (result != null) {
@@ -2443,11 +2450,15 @@ class _MascotMessage extends StatelessWidget {
   /// Defaults to the text colour.
   final Color? mascotColor;
 
+  /// Space kept free after the text.
+  final double endInset;
+
   const _MascotMessage({
     required this.text,
     required this.mascot,
     required this.color,
     this.mascotColor,
+    this.endInset = 0,
   });
 
   @override
@@ -2473,6 +2484,7 @@ class _MascotMessage extends StatelessWidget {
               style: appTextStyles.body.copyWith(color: appColors.dirt),
             ),
           ),
+          SizedBox(width: endInset),
         ],
       ),
     );
@@ -2585,7 +2597,10 @@ String _relativeDate(DateTime date) {
   final fineDay = DateTime(date.year, date.month, date.day);
   final days = today.difference(fineDay).inDays;
   if (days <= 0) {
-    final hours = math.max(1, now.difference(date).inHours);
+    final minutes = now.difference(date).inMinutes;
+    if (minutes < 1) return currentL10n.relativeJustNow;
+    if (minutes < 60) return currentL10n.relativeMinutesAgo(minutes);
+    final hours = minutes ~/ 60;
     return hours == 1 ? currentL10n.ui1HourAgo : currentL10n.uiHoursAgo(hours);
   }
   if (days == 1) {

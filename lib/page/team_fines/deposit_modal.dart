@@ -13,8 +13,15 @@ class DepositModal extends StatefulWidget {
   final int fineBoxId;
   final String? mobilePayBoxId;
 
-  const DepositModal(
-      {super.key, required this.fineBoxId, required this.mobilePayBoxId});
+  /// What the team still owes, ready to show, such as "25 kr".
+  final String outstanding;
+
+  const DepositModal({
+    super.key,
+    required this.fineBoxId,
+    required this.mobilePayBoxId,
+    required this.outstanding,
+  });
 
   @override
   State<DepositModal> createState() => _DepositModalState();
@@ -88,7 +95,8 @@ class _DepositModalState extends State<DepositModal> {
                   children: [
                     Column(
                       children: [
-                        Text('123', style: appTextStyles.sectionHeader),
+                        Text(widget.outstanding,
+                            style: appTextStyles.sectionHeader),
                         const SizedBox(height: 5),
                         Text(
                           AppLocalizations.of(context)!.uiStillToBePaid,

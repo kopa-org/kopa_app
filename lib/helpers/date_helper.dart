@@ -7,6 +7,25 @@ class DateHelper {
   static String _capitalized(String value) =>
       value.isEmpty ? value : '${value[0].toUpperCase()}${value.substring(1)}';
 
+  /// Reads a backend timestamp such as `created_at` as local time.
+  ///
+  /// The backend stores these in UTC but sends most without a zone, which
+  /// [DateTime.parse] would take for local time.
+  static DateTime parseServerTimestamp(String value) {
+    final parsed = DateTime.parse(value);
+    if (parsed.isUtc) return parsed.toLocal();
+    return DateTime.utc(
+      parsed.year,
+      parsed.month,
+      parsed.day,
+      parsed.hour,
+      parsed.minute,
+      parsed.second,
+      parsed.millisecond,
+      parsed.microsecond,
+    ).toLocal();
+  }
+
   static String getFormattedDate(DateTime date) {
     return DateFormat('dd-MM-yyyy').format(date);
   }

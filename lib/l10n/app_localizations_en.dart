@@ -820,8 +820,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load the squad. Tap to try again.';
 
   @override
+  String get standingsPlayedShort => 'P';
+
+  @override
+  String get standingsWonShort => 'W';
+
+  @override
+  String get standingsDrawnShort => 'D';
+
+  @override
+  String get standingsLostShort => 'L';
+
+  @override
+  String get standingsGoalsShort => 'G';
+
+  @override
+  String get standingsPointsShort => 'Pts';
+
+  @override
+  String get loginServerUnreachable =>
+      'Could not reach Kopa. Check your connection and try again.';
+
+  @override
+  String get homeCountdownHourUnit => 'h';
+
+  @override
   String teamSquadCount(int count) {
-    return '$count players in the squad';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players in the squad',
+      one: '1 player in the squad',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1630,6 +1661,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String uiFines(Object a) {
     return 'Fines - $a';
+  }
+
+  @override
+  String get relativeJustNow => 'Just now';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    return '$count min ago';
   }
 
   @override

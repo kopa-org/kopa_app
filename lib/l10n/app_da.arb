@@ -301,7 +301,36 @@
   "teamSquadTitle": "Truppen",
   "teamSquadEmpty": "Ingen spillere fundet.",
   "teamSquadLoadFailed": "Kunne ikke hente truppen. Tryk for at prøve igen.",
-  "teamSquadCount": "{count} spillere i truppen",
+  "standingsPlayedShort": "K",
+  "@standingsPlayedShort": {
+    "description": "Standings column heading: played"
+  },
+  "standingsWonShort": "V",
+  "@standingsWonShort": {
+    "description": "Standings column heading: won"
+  },
+  "standingsDrawnShort": "U",
+  "@standingsDrawnShort": {
+    "description": "Standings column heading: drawn"
+  },
+  "standingsLostShort": "T",
+  "@standingsLostShort": {
+    "description": "Standings column heading: lost"
+  },
+  "standingsGoalsShort": "M",
+  "@standingsGoalsShort": {
+    "description": "Standings column heading: goals"
+  },
+  "standingsPointsShort": "P",
+  "@standingsPointsShort": {
+    "description": "Standings column heading: points"
+  },
+  "loginServerUnreachable": "Kunne ikke få forbindelse til Kopa. Tjek din forbindelse, og prøv igen.",
+  "homeCountdownHourUnit": "t",
+  "@homeCountdownHourUnit": {
+    "description": "One-letter unit after the hours in the home countdown"
+  },
+  "teamSquadCount": "{count, plural, =1{1 spiller i truppen} other{{count} spillere i truppen}}",
   "@teamSquadCount": {
     "placeholders": {
       "count": {
@@ -633,6 +662,15 @@
   "uiMinBeforeKickoff": "{a} min før kampstart",
   "uiStandingsAndPoolTeamsAreSynced": "Stilling og puljehold er synkroniseret ({a} hold).",
   "uiFines": "Bøder - {a}",
+  "relativeJustNow": "Lige nu",
+  "relativeMinutesAgo": "{count} min. siden",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ui1HourAgo": "1 time siden",
   "uiHoursAgo": "{a} timer siden",
   "uiYesterday": "I går",

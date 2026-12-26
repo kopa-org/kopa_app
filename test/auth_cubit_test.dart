@@ -1,16 +1,57 @@
 import 'dart:async';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/auth_state.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repositories/auth_repository.dart';
+import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/navigation/app_router.dart';
 import 'package:kopa/services/secure_storage_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final (name, answer, message) in <(
+    String,
+    Future<http.Response> Function(),
+    String Function(),
+  )>[
+    (
+      'an unreachable server',
+      () async => throw http.ClientException('Connection refused'),
+      () => currentL10n.loginServerUnreachable,
+    ),
+    (
+      'a failing server',
+      () async => http.Response('', 503),
+      () => currentL10n.loginServerUnreachable,
+    ),
+    (
+      'a wrong password',
+      () async => http.Response('{"error":"Invalid credentials"}', 401),
+      () => currentL10n.uiLoginFailedPleaseCheckYourCredentials,
+    ),
+  ]) {
+    test('login explains $name', () async {
+      dotenv.testLoad(fileInput: 'API_BASE_URL=https://api.example.test/api');
+      final cubit = AuthCubit(
+        authRepository: ApiAuthRepository(
+          httpClient: MockClient((_) => answer()),
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.login('player@example.com', 'secret');
+
+      expect(cubit.state.status, AuthStatus.failure);
+      expect(cubit.state.errorMessage, message());
+    });
+  }
 
   for (final cleanupError in <Exception?>[
     null,

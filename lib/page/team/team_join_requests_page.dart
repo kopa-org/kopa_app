@@ -1,3 +1,4 @@
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -187,7 +188,9 @@ class _TeamJoinRequest {
       id: json['id'] as int,
       userName: json['user_name'] as String? ?? 'Ukendt spiller',
       isTeamLeader: json['is_team_leader'] == true,
-      insertedAt: DateTime.tryParse(json['inserted_at']?.toString() ?? ''),
+      insertedAt: json['inserted_at'] == null
+          ? null
+          : DateHelper.parseServerTimestamp(json['inserted_at'].toString()),
     );
   }
 }
@@ -284,9 +287,8 @@ class _JoinRequestRow extends StatelessWidget {
 
   String _requestedAtLabel(DateTime? insertedAt) {
     if (insertedAt == null) return currentL10n.uiNewRequest;
-    final local = insertedAt.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
+    final day = insertedAt.day.toString().padLeft(2, '0');
+    final month = insertedAt.month.toString().padLeft(2, '0');
     return currentL10n.uiRequested(day, month);
   }
 }

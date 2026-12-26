@@ -35,6 +35,7 @@ class MatchProgrammePage extends StatefulWidget {
 
 class _MatchProgrammePageState extends State<MatchProgrammePage> {
   late Future<UserDetails> currentUser;
+  final _createFabKey = GlobalKey<ExpandableFabState>();
 
   @override
   void initState() {
@@ -75,7 +76,13 @@ class _MatchProgrammePageState extends State<MatchProgrammePage> {
                   final l10n = AppLocalizations.of(context)!;
 
                   // Arc of icon actions, styled like the match details FAB.
+                  void create(KopaEventType eventType) {
+                    _createFabKey.currentState?.close();
+                    showCreateEvent(context, eventType);
+                  }
+
                   return ExpandableFab(
+                    key: _createFabKey,
                     distance: 104,
                     openButtonKey: const ValueKey('create-match-fab'),
                     heroTag: 'create-match-fab',
@@ -88,8 +95,7 @@ class _MatchProgrammePageState extends State<MatchProgrammePage> {
                         tooltip: l10n.eventCreateMatch,
                         backgroundColor: colors.surface,
                         foregroundColor: AppColors.matchDetailsHeader,
-                        onPressed: () =>
-                            showCreateEvent(context, KopaEventType.match),
+                        onPressed: () => create(KopaEventType.match),
                         child: const Icon(Icons.sports_soccer),
                       ),
                       FloatingActionButton(
@@ -97,8 +103,7 @@ class _MatchProgrammePageState extends State<MatchProgrammePage> {
                         tooltip: l10n.eventCreateTraining,
                         backgroundColor: colors.surface,
                         foregroundColor: colors.sky,
-                        onPressed: () =>
-                            showCreateEvent(context, KopaEventType.training),
+                        onPressed: () => create(KopaEventType.training),
                         child: const Icon(Icons.fitness_center),
                       ),
                     ],
@@ -218,13 +223,15 @@ class _MatchListState extends State<_MatchList> {
       return Center(child: Text(l10n.uiNoMatchesFound));
     }
 
-    return ListView(
+    final list = ListView(
       key: _listViewKey,
       controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: Spacing.screenPadding.copyWith(
         top: Spacing.sm,
-        bottom:
-            Spacing.screenPadding.bottom + mainTabBottomContentPadding(context),
+        bottom: Spacing.screenPadding.bottom +
+            mainTabBottomContentPadding(context) +
+            (usesNavBarAddButton(context) ? 0 : floatingButtonClearance),
       ),
       children: [
         if (pastSeason != null) ...[
@@ -258,6 +265,14 @@ class _MatchListState extends State<_MatchList> {
             onEnterResult: (match) => _enterResult(context, match),
           ),
       ],
+    );
+
+    // Teammates' changes don't reach an open list by themselves.
+    return RefreshIndicator.adaptive(
+      onRefresh: () => context
+          .read<MatchProgrammeCubit>()
+          .loadMatches(showLoading: false, forceRefresh: true),
+      child: list,
     );
   }
 

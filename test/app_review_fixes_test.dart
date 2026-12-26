@@ -81,6 +81,32 @@ void main() {
     expect(amountError, findsOneWidget);
   });
 
+  test('one player in the squad is singular', () {
+    final en = AppLocalizationsEn();
+    expect(en.teamSquadCount(1), '1 player in the squad');
+    expect(en.teamSquadCount(2), '2 players in the squad');
+    expect(da.teamSquadCount(1), '1 spiller i truppen');
+    expect(da.teamSquadCount(2), '2 spillere i truppen');
+  });
+
+  test('the home countdown marks hours in the app language', () {
+    expect(AppLocalizationsEn().homeCountdownHourUnit, 'h');
+    expect(da.homeCountdownHourUnit, 't');
+  });
+
+  test('standings headings follow the app language', () {
+    String headings(AppLocalizations l10n) => [
+          l10n.standingsPlayedShort,
+          l10n.standingsWonShort,
+          l10n.standingsDrawnShort,
+          l10n.standingsLostShort,
+          l10n.standingsGoalsShort,
+          l10n.standingsPointsShort,
+        ].join(' ');
+    expect(headings(AppLocalizationsEn()), 'P W D L G Pts');
+    expect(headings(da), 'K V U T M P');
+  });
+
   test('one fine is singular', () {
     final en = AppLocalizationsEn();
     expect(da.fineBoxPlayerFineCount(1), '1 bøde');

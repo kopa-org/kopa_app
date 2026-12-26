@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'package:kopa/config/app_feature_flags.dart';
@@ -153,5 +154,13 @@ void main() {
     ));
 
     expect(find.text('header'), findsOneWidget);
+  });
+
+  testWidgets('the Android bar is solid, so content never shows through it',
+      (tester) async {
+    await tester.pumpWidget(_shell(TargetPlatform.android, actions: const []));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<GNav>(find.byType(GNav)).backgroundColor.a, 1);
   });
 }

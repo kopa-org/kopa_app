@@ -188,6 +188,8 @@ class _StandingsHeader extends StatelessWidget {
       fontWeight: FontWeight.w900,
     );
 
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       height: 44,
       color: appColors.white,
@@ -195,16 +197,20 @@ class _StandingsHeader extends StatelessWidget {
       child: Row(
         children: [
           _HeaderCell('#', width: compact ? 24 : 32, style: style),
-          Expanded(
-              child: Text(AppLocalizations.of(context)!.uiTeam, style: style)),
-          _HeaderCell('K', width: compact ? 24 : 34, style: style),
-          _HeaderCell('V', width: compact ? 24 : 34, style: style),
-          _HeaderCell('U', width: compact ? 24 : 34, style: style),
-          _HeaderCell('T', width: compact ? 24 : 34, style: style),
-          _HeaderCell('M', width: compact ? 38 : 54, style: style),
+          Expanded(child: Text(l10n.uiTeam, style: style)),
+          _HeaderCell(l10n.standingsPlayedShort,
+              width: compact ? 24 : 34, style: style),
+          _HeaderCell(l10n.standingsWonShort,
+              width: compact ? 24 : 34, style: style),
+          _HeaderCell(l10n.standingsDrawnShort,
+              width: compact ? 24 : 34, style: style),
+          _HeaderCell(l10n.standingsLostShort,
+              width: compact ? 24 : 34, style: style),
+          _HeaderCell(l10n.standingsGoalsShort,
+              width: compact ? 38 : 54, style: style),
           _HeaderCell('+/-', width: compact ? 30 : 40, style: style),
           _HeaderCell(
-            'P',
+            l10n.standingsPointsShort,
             width: compact ? 28 : 36,
             style: style,
             alignEnd: true,

@@ -451,7 +451,7 @@ class _MatchDetailsPageState extends State<MatchDetailsPage> {
       InfoRow(
         icon: CupertinoIcons.calendar,
         title: AppLocalizations.of(context)!.uiDate,
-        value: DateHelper.getFormattedDate(matchDetails.date),
+        value: DateHelper.getFormattedLongDate(matchDetails.date),
       ),
       InfoRow(
         icon: CupertinoIcons.time,
@@ -1581,7 +1581,7 @@ class _LocationMapsLink extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 decoration: TextDecoration.underline,
               ),
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
             ),

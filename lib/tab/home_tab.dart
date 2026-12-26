@@ -102,209 +102,256 @@ class _HomeTabViewState extends State<_HomeTabView> {
       showTopBar: false,
       // The SliverAppBar pads for the status bar itself.
       useTopSafeArea: false,
-      body: RefreshIndicator.adaptive(
-        color: appColors.primary,
-        edgeOffset: MediaQuery.paddingOf(context).top,
-        onRefresh: () async {
-          await context
-              .read<HomeCubit>()
-              .fetchDashboardData(currentUser.teamDetails!.id);
-        },
-        child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) {
-            if (state.status == HomeStatus.initial ||
-                state.status == HomeStatus.loading) {
-              return const Center(child: AppSpinner.large());
-            }
+      body: _StatusBarBackdrop(
+        child: RefreshIndicator.adaptive(
+          color: appColors.primary,
+          edgeOffset: MediaQuery.paddingOf(context).top,
+          onRefresh: () async {
+            await context
+                .read<HomeCubit>()
+                .fetchDashboardData(currentUser.teamDetails!.id);
+          },
+          child: BlocBuilder<HomeCubit, HomeState>(
+            builder: (context, state) {
+              if (state.status == HomeStatus.initial ||
+                  state.status == HomeStatus.loading) {
+                return const Center(child: AppSpinner.large());
+              }
 
-            if (state.status == HomeStatus.failure) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.lg),
-                  child: Text(
-                    state.errorMessage ??
-                        AppLocalizations.of(context)!
-                            .uiCouldNotFetchDashboardData,
-                    style: appTextStyles.body.copyWith(color: appColors.error),
-                    textAlign: TextAlign.center,
+              if (state.status == HomeStatus.failure) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.lg),
+                    child: Text(
+                      state.errorMessage ??
+                          AppLocalizations.of(context)!
+                              .uiCouldNotFetchDashboardData,
+                      style:
+                          appTextStyles.body.copyWith(color: appColors.error),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-              );
-            }
+                );
+              }
 
-            final upcomingMatches = _upcomingMatches(state);
-            final playedMatches = _playedMatches(state);
-            final nextMatch = upcomingMatches.isEmpty
-                ? state.nextMatch
-                : upcomingMatches.first;
-            final latestMatch = state.lastMatch ??
-                (playedMatches.isEmpty ? null : playedMatches.last);
-            void openCalendar() {
-              showHomeCalendarOverlay(
-                context: context,
-                events: state.matches,
-                onEventTap: (match) =>
-                    _openMatch(context, match, 'home_calendar'),
-              );
-            }
+              final upcomingMatches = _upcomingMatches(state);
+              final playedMatches = _playedMatches(state);
+              final nextMatch = upcomingMatches.isEmpty
+                  ? state.nextMatch
+                  : upcomingMatches.first;
+              final latestMatch = state.lastMatch ??
+                  (playedMatches.isEmpty ? null : playedMatches.last);
+              void openCalendar() {
+                showHomeCalendarOverlay(
+                  context: context,
+                  events: state.matches,
+                  onEventTap: (match) =>
+                      _openMatch(context, match, 'home_calendar'),
+                );
+              }
 
-            // Upcoming matches get the countdown and hero carousel; once no
-            // match is left the season-end heroes take the top spot.
-            final showMatchBand = upcomingMatches.any((match) => match.isMatch);
-            // Matches the hero no longer shows that still lack a result.
-            final heroMatchIds = {for (final m in upcomingMatches) m.id};
-            final overdueResults = [
-              for (final m
-                  in matchesMissingResult(state.matches, DateTime.now()))
-                if (!heroMatchIds.contains(m.id)) m,
-            ];
+              // Upcoming matches get the countdown and hero carousel; once no
+              // match is left the season-end heroes take the top spot.
+              final showMatchBand =
+                  upcomingMatches.any((match) => match.isMatch);
+              // Matches the hero no longer shows that still lack a result.
+              final heroMatchIds = {for (final m in upcomingMatches) m.id};
+              final overdueResults = [
+                for (final m
+                    in matchesMissingResult(state.matches, DateTime.now()))
+                  if (!heroMatchIds.contains(m.id)) m,
+              ];
 
-            return CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverAppBar(
-                  backgroundColor: appColors.background,
-                  surfaceTintColor: AppColors.transparent,
-                  foregroundColor: appColors.grass,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  pinned: false,
-                  floating: false,
-                  snap: false,
-                  centerTitle: true,
-                  title: Row(
-                    //mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/logos/logomark_outline_foreground.svg',
-                        height: 32,
-                        colorFilter: ColorFilter.mode(
-                          appColors.grass,
-                          BlendMode.srcIn,
+              return CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverAppBar(
+                    backgroundColor: appColors.background,
+                    surfaceTintColor: AppColors.transparent,
+                    foregroundColor: appColors.grass,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    pinned: false,
+                    floating: false,
+                    snap: false,
+                    centerTitle: true,
+                    title: Row(
+                      //mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/logos/logomark_outline_foreground.svg',
+                          height: 32,
+                          colorFilter: ColorFilter.mode(
+                            appColors.grass,
+                            BlendMode.srcIn,
+                          ),
                         ),
+                        const SizedBox(width: Spacing.sm),
+                        Text(
+                          'Kopa',
+                          style: appTextStyles.h5.copyWith(
+                            color: appColors.grass,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      _HomeHeaderActionButton(
+                        tooltip: AppLocalizations.of(context)!.uiCalendar,
+                        icon: Icons.calendar_today_outlined,
+                        onPressed: openCalendar,
                       ),
-                      const SizedBox(width: Spacing.sm),
-                      Text(
-                        'Kopa',
-                        style: appTextStyles.h5.copyWith(
-                          color: appColors.grass,
-                          fontWeight: FontWeight.w800,
+                      Padding(
+                        padding: const EdgeInsets.only(right: Spacing.md),
+                        child: _HomeHeaderActionButton(
+                          key: const ValueKey('home-profile-button'),
+                          tooltip: state.pendingJoinRequests > 0
+                              ? AppLocalizations.of(context)!
+                                  .homeProfilePendingRequests(
+                                  state.pendingJoinRequests,
+                                )
+                              : AppLocalizations.of(context)!.uiProfile,
+                          icon: Icons.account_circle_outlined,
+                          badgeCount: state.pendingJoinRequests,
+                          onPressed: () => _openProfileSettings(context),
                         ),
                       ),
                     ],
                   ),
-                  actions: [
-                    _HomeHeaderActionButton(
-                      tooltip: AppLocalizations.of(context)!.uiCalendar,
-                      icon: Icons.calendar_today_outlined,
-                      onPressed: openCalendar,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: Spacing.md),
-                      child: _HomeHeaderActionButton(
-                        key: const ValueKey('home-profile-button'),
-                        tooltip: state.pendingJoinRequests > 0
-                            ? AppLocalizations.of(context)!
-                                .homeProfilePendingRequests(
-                                state.pendingJoinRequests,
-                              )
-                            : AppLocalizations.of(context)!.uiProfile,
-                        icon: Icons.account_circle_outlined,
-                        badgeCount: state.pendingJoinRequests,
-                        onPressed: () => _openProfileSettings(context),
-                      ),
-                    ),
-                  ],
-                ),
-                // Hero and bento share one sliver so the bento grid paints
-                // over the parallax band as it lags behind the scroll (the
-                // viewport paints earlier slivers on top of later ones).
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // No match left: the season is over. Trainings often
-                      // keep going, so the next one sits in a compact card.
-                      if (!showMatchBand) ...[
-                        _SeasonEndHero(
-                          state: state,
-                          currentUser: currentUser,
-                        ),
-                        if (nextMatch != null && nextMatch.isTraining)
-                          _NextTrainingCard(
-                            training: nextMatch,
+                  // Hero and bento share one sliver so the bento grid paints
+                  // over the parallax band as it lags behind the scroll (the
+                  // viewport paints earlier slivers on top of later ones).
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // No match left: the season is over. Trainings often
+                        // keep going, so the next one sits in a compact card.
+                        if (!showMatchBand) ...[
+                          _SeasonEndHero(
+                            state: state,
                             currentUser: currentUser,
                           ),
-                      ] else ...[
-                        _HeroMatchCarousel(
-                          matches: upcomingMatches,
-                          fallbackMatch: nextMatch,
-                          currentUser: currentUser,
-                        ),
-                        // A played match drops out of the hero after a day.
-                        // Its result can still be entered from here.
-                        if (currentUser.canManageTeam &&
-                            overdueResults.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              Spacing.md,
-                              Spacing.md,
-                              Spacing.md,
-                              0,
+                          if (nextMatch != null && nextMatch.isTraining)
+                            _NextTrainingCard(
+                              training: nextMatch,
+                              currentUser: currentUser,
                             ),
-                            child: MissingResultCard(
-                              match: overdueResults.first,
-                              otherMissing: overdueResults.length - 1,
-                              onEnterResult: () {
-                                AppAnalytics.logEvent(
-                                  'home_missing_result_entry_opened',
-                                );
-                                _enterHomeMatchResult(
-                                  context,
-                                  overdueResults.first,
-                                );
-                              },
-                            ),
+                        ] else ...[
+                          _HeroMatchCarousel(
+                            matches: upcomingMatches,
+                            fallbackMatch: nextMatch,
+                            currentUser: currentUser,
                           ),
-                      ],
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          Spacing.md,
-                          Spacing.md,
-                          Spacing.md,
-                          0,
-                        ),
-                        child: _BentoGrid(
-                          currentUser: currentUser,
-                          latestMatch: latestMatch,
-                          standings: state.dbuStandings,
-                          statistics: state.statistics,
-                          fineBox: state.fineBox,
-                        ),
-                      ),
-                      if (kDebugMode)
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(
+                          // A played match drops out of the hero after a day.
+                          // Its result can still be entered from here.
+                          if (currentUser.canManageTeam &&
+                              overdueResults.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                Spacing.md,
+                                Spacing.md,
+                                Spacing.md,
+                                0,
+                              ),
+                              child: MissingResultCard(
+                                match: overdueResults.first,
+                                otherMissing: overdueResults.length - 1,
+                                onEnterResult: () {
+                                  AppAnalytics.logEvent(
+                                    'home_missing_result_entry_opened',
+                                  );
+                                  _enterHomeMatchResult(
+                                    context,
+                                    overdueResults.first,
+                                  );
+                                },
+                              ),
+                            ),
+                        ],
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
                             Spacing.md,
                             Spacing.md,
                             Spacing.md,
                             0,
                           ),
-                          child: DbuImportSimulationButton(),
+                          child: _BentoGrid(
+                            currentUser: currentUser,
+                            latestMatch: latestMatch,
+                            standings: state.dbuStandings,
+                            statistics: state.statistics,
+                            fineBox: state.fineBox,
+                          ),
                         ),
-                    ],
+                        if (kDebugMode)
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              Spacing.md,
+                              Spacing.md,
+                              Spacing.md,
+                              0,
+                            ),
+                            child: DbuImportSimulationButton(),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: mainTabBottomContentPadding(context),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: mainTabBottomContentPadding(context),
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Android draws the page behind a see-through status bar, so scrolled content
+/// would mix with the clock and icons. This fades it out there.
+class _StatusBarBackdrop extends StatelessWidget {
+  final Widget child;
+
+  const _StatusBarBackdrop({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).platform != TargetPlatform.android) return child;
+    final background = AppColors.of(context).background;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: MediaQuery.paddingOf(context).top + Spacing.sm,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    background,
+                    background,
+                    background.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 0.75, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -692,7 +739,7 @@ class _HeroCountdownState extends State<_HeroCountdown> {
         const SizedBox(width: 24),
         _HeroCountdownPart(
           value: _remaining.inHours % 24,
-          suffix: 't',
+          suffix: AppLocalizations.of(context)!.homeCountdownHourUnit,
           style: styles,
         ),
         const SizedBox(width: 24),

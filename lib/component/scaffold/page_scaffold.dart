@@ -15,6 +15,10 @@ double mainTabBottomContentPadding(BuildContext context) {
   return MediaQuery.paddingOf(context).bottom;
 }
 
+/// Extra space at the end of a list so its last row scrolls clear of the
+/// Android floating button. iOS has the button in the tab bar instead.
+const double floatingButtonClearance = 72;
+
 class PageScaffold extends StatelessWidget {
   final String title;
   final Widget? titleWidget;

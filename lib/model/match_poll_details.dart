@@ -1,3 +1,4 @@
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/match_poll_user_votes_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/model/external_player_details.dart';
@@ -36,8 +37,8 @@ class MatchPollDetails {
               : ExternalPlayerDetails.fromJson(
                   json['player_of_the_match_external_player_details']),
       playerOfTheMatchVotes: json['player_of_the_match_votes'],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt: DateHelper.parseServerTimestamp(json['created_at']),
+      updatedAt: DateHelper.parseServerTimestamp(json['updated_at']),
       matchPollUserVotesDetails: List<MatchPollUserVotesDetails>.from(
           json['match_poll_user_votes_details']
               .map((x) => MatchPollUserVotesDetails.fromJson(x))),

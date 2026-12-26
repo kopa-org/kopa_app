@@ -4,8 +4,17 @@ import 'package:kopa/helpers/api_config.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/services/secure_storage_service.dart';
 
+/// Login got no usable answer: the server is unreachable or failing. Says
+/// nothing about whether the email and password are right.
+class LoginUnavailableException implements Exception {
+  const LoginUnavailableException();
+}
+
 abstract interface class AuthRepository {
   Future<UserDetails?> getCurrentUser();
+
+  /// False when the email or password is wrong. Throws
+  /// [LoginUnavailableException] when the server can't be reached.
   Future<bool> login(String email, String password);
   Future<void> logout();
   Future<bool> register({
@@ -60,15 +69,21 @@ class ApiAuthRepository implements AuthRepository, PasswordResetRepository {
   @override
   Future<bool> login(String email, String password) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/authentication/login');
+    final http.Response response;
     try {
-      final response = await _httpClient
+      response = await _httpClient
           .post(
             url,
             headers: {'Content-Type': 'application/json'},
             body: json.encode({'email': email, 'password': password}),
           )
           .timeout(_requestTimeout);
+    } catch (e) {
+      throw const LoginUnavailableException();
+    }
+    if (response.statusCode >= 500) throw const LoginUnavailableException();
 
+    try {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         await SecureStorageService.setToken(data['token']);

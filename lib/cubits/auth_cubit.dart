@@ -72,7 +72,17 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> login(String email, String password) async {
     emit(state.copyWith(status: AuthStatus.loading));
-    final success = await _authRepository.login(email, password);
+    final bool success;
+    try {
+      success = await _authRepository.login(email, password);
+    } on LoginUnavailableException {
+      await AppAnalytics.logLogin(success: false);
+      emit(state.copyWith(
+        status: AuthStatus.failure,
+        errorMessage: currentL10n.loginServerUnreachable,
+      ));
+      return;
+    }
     if (success) {
       MatchRepository.invalidateMatchSummaries();
       final user = await _authRepository.getCurrentUser();

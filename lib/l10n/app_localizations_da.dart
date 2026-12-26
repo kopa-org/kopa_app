@@ -818,8 +818,39 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke hente truppen. Tryk for at prøve igen.';
 
   @override
+  String get standingsPlayedShort => 'K';
+
+  @override
+  String get standingsWonShort => 'V';
+
+  @override
+  String get standingsDrawnShort => 'U';
+
+  @override
+  String get standingsLostShort => 'T';
+
+  @override
+  String get standingsGoalsShort => 'M';
+
+  @override
+  String get standingsPointsShort => 'P';
+
+  @override
+  String get loginServerUnreachable =>
+      'Kunne ikke få forbindelse til Kopa. Tjek din forbindelse, og prøv igen.';
+
+  @override
+  String get homeCountdownHourUnit => 't';
+
+  @override
   String teamSquadCount(int count) {
-    return '$count spillere i truppen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spillere i truppen',
+      one: '1 spiller i truppen',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1634,6 +1665,14 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String uiFines(Object a) {
     return 'Bøder - $a';
+  }
+
+  @override
+  String get relativeJustNow => 'Lige nu';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    return '$count min. siden';
   }
 
   @override

@@ -173,11 +173,19 @@ class _PreviewTableHeader extends StatelessWidget {
             child: Text(AppLocalizations.of(context)!.uiTeam, style: style)),
         SizedBox(
           width: 30,
-          child: Text('K', style: style, textAlign: TextAlign.center),
+          child: Text(
+            AppLocalizations.of(context)!.standingsPlayedShort,
+            style: style,
+            textAlign: TextAlign.center,
+          ),
         ),
         SizedBox(
           width: 34,
-          child: Text('P', style: style, textAlign: TextAlign.right),
+          child: Text(
+            AppLocalizations.of(context)!.standingsPointsShort,
+            style: style,
+            textAlign: TextAlign.right,
+          ),
         ),
       ],
     );

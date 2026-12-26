@@ -1,3 +1,4 @@
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/fine_type_details.dart';
 
 class FineDetails {
@@ -33,8 +34,8 @@ class FineDetails {
       match: json['match'] is Map<String, dynamic>
           ? FineMatch.fromJson(json['match'])
           : null,
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt: DateHelper.parseServerTimestamp(json['created_at']),
+      updatedAt: DateHelper.parseServerTimestamp(json['updated_at']),
     );
   }
 }

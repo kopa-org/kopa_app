@@ -301,7 +301,36 @@
   "teamSquadTitle": "Squad",
   "teamSquadEmpty": "No players found.",
   "teamSquadLoadFailed": "Could not load the squad. Tap to try again.",
-  "teamSquadCount": "{count} players in the squad",
+  "standingsPlayedShort": "P",
+  "@standingsPlayedShort": {
+    "description": "Standings column heading: played"
+  },
+  "standingsWonShort": "W",
+  "@standingsWonShort": {
+    "description": "Standings column heading: won"
+  },
+  "standingsDrawnShort": "D",
+  "@standingsDrawnShort": {
+    "description": "Standings column heading: drawn"
+  },
+  "standingsLostShort": "L",
+  "@standingsLostShort": {
+    "description": "Standings column heading: lost"
+  },
+  "standingsGoalsShort": "G",
+  "@standingsGoalsShort": {
+    "description": "Standings column heading: goals"
+  },
+  "standingsPointsShort": "Pts",
+  "@standingsPointsShort": {
+    "description": "Standings column heading: points"
+  },
+  "loginServerUnreachable": "Could not reach Kopa. Check your connection and try again.",
+  "homeCountdownHourUnit": "h",
+  "@homeCountdownHourUnit": {
+    "description": "One-letter unit after the hours in the home countdown"
+  },
+  "teamSquadCount": "{count, plural, =1{1 player in the squad} other{{count} players in the squad}}",
   "@teamSquadCount": {
     "placeholders": {
       "count": {
@@ -775,6 +804,15 @@
     "placeholders": {
       "a": {
         "type": "Object"
+      }
+    }
+  },
+  "relativeJustNow": "Just now",
+  "relativeMinutesAgo": "{count} min ago",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

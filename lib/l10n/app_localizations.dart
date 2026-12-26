@@ -1574,10 +1574,58 @@ abstract class AppLocalizations {
   /// **'Could not load the squad. Tap to try again.'**
   String get teamSquadLoadFailed;
 
+  /// Standings column heading: played
+  ///
+  /// In en, this message translates to:
+  /// **'P'**
+  String get standingsPlayedShort;
+
+  /// Standings column heading: won
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get standingsWonShort;
+
+  /// Standings column heading: drawn
+  ///
+  /// In en, this message translates to:
+  /// **'D'**
+  String get standingsDrawnShort;
+
+  /// Standings column heading: lost
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get standingsLostShort;
+
+  /// Standings column heading: goals
+  ///
+  /// In en, this message translates to:
+  /// **'G'**
+  String get standingsGoalsShort;
+
+  /// Standings column heading: points
+  ///
+  /// In en, this message translates to:
+  /// **'Pts'**
+  String get standingsPointsShort;
+
+  /// No description provided for @loginServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach Kopa. Check your connection and try again.'**
+  String get loginServerUnreachable;
+
+  /// One-letter unit after the hours in the home countdown
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get homeCountdownHourUnit;
+
   /// No description provided for @teamSquadCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} players in the squad'**
+  /// **'{count, plural, =1{1 player in the squad} other{{count} players in the squad}}'**
   String teamSquadCount(int count);
 
   /// No description provided for @fineBoxTitle.
@@ -3001,6 +3049,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fines - {a}'**
   String uiFines(Object a);
+
+  /// No description provided for @relativeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get relativeJustNow;
+
+  /// No description provided for @relativeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String relativeMinutesAgo(int count);
 
   /// No description provided for @ui1HourAgo.
   ///

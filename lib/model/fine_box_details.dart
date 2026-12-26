@@ -1,3 +1,4 @@
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/fine_details.dart';
 import 'package:kopa/model/user_fine_details.dart';
 
@@ -70,8 +71,8 @@ class FineBoxDetails {
           ? List<FineBoxWithdrawal>.from(
               json['withdrawals'].map((x) => FineBoxWithdrawal.fromJson(x)))
           : [],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt: DateHelper.parseServerTimestamp(json['created_at']),
+      updatedAt: DateHelper.parseServerTimestamp(json['updated_at']),
     );
   }
 }
@@ -98,7 +99,7 @@ class FineBoxWithdrawal {
       amount: json['amount'] + .0,
       note: json['note'],
       userName: json['user_name'],
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: DateHelper.parseServerTimestamp(json['created_at']),
     );
   }
 }

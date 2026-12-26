@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -34,7 +36,6 @@ import 'package:kopa/tab/profile_tab.dart';
 import 'package:kopa/utils/app_analytics.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-const double _androidNavigationSurfaceOpacity = 0.82;
 const double _androidNavigationBarRadius = 28;
 
 abstract final class AppRouter {
@@ -419,6 +420,7 @@ class _MainTabNavigationBar extends StatelessWidget {
       return GlassTabBar.bottom(
         selectedIndex: selectedIndex,
         onTabSelected: onTabSelected,
+        settings: _iosGlassSettings(context),
         extraButton: add == null
             ? null
             : GlassTabBarExtraButton(
@@ -458,7 +460,7 @@ class _MainTabNavigationBar extends StatelessWidget {
       );
     }
 
-    return _TransparentAndroidNavigationBar(
+    return _FloatingAndroidNavigationBar(
       tabs: tabs,
       selectedIndex: selectedIndex,
       onTabSelected: onTabSelected,
@@ -467,13 +469,30 @@ class _MainTabNavigationBar extends StatelessWidget {
   }
 }
 
-class _TransparentAndroidNavigationBar extends StatelessWidget {
+/// The package's own bar glass with a stronger tint. With its default tint the
+/// grey labels disappear over dark content such as the line-up pitch.
+LiquidGlassSettings _iosGlassSettings(BuildContext context) {
+  final colors = AppColors.of(context);
+  return LiquidGlassSettings(
+    thickness: 30,
+    blur: 3,
+    chromaticAberration: 0.3,
+    lightIntensity: 0.6,
+    refractiveIndex: 1.59,
+    saturation: 0.7,
+    ambientStrength: 1,
+    lightAngle: 0.75 * math.pi,
+    glassColor: colors.surface.withValues(alpha: 0.72),
+  );
+}
+
+class _FloatingAndroidNavigationBar extends StatelessWidget {
   final List<_MainTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
   final ThemeData theme;
 
-  const _TransparentAndroidNavigationBar({
+  const _FloatingAndroidNavigationBar({
     required this.tabs,
     required this.selectedIndex,
     required this.onTabSelected,
@@ -486,17 +505,28 @@ class _TransparentAndroidNavigationBar extends StatelessWidget {
     final selectedColor = AppColors.of(context).white;
     final selectedBackground = AppColors.of(context).dirt;
     final unselectedColor = theme.unselectedWidgetColor;
+    final background = AppColors.of(context).background;
+    final radius = BorderRadius.circular(_androidNavigationBarRadius);
 
-    return SafeArea(
+    final bar = SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.of(context).black.withValues(alpha: 0.12),
+              blurRadius: 12,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(_androidNavigationBarRadius),
+          borderRadius: radius,
           child: GNav(
-            backgroundColor: AppColors.of(context).surface.withValues(
-                  alpha: _androidNavigationSurfaceOpacity,
-                ),
+            // Solid, so content scrolling behind never mixes with the icons.
+            backgroundColor: AppColors.of(context).surface,
             rippleColor: selectedBackground.withValues(alpha: 0.1),
             hoverColor: selectedBackground.withValues(alpha: 0.1),
             gap: 8,
@@ -538,6 +568,27 @@ class _TransparentAndroidNavigationBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    // Content fades out around the bar and behind the system gesture area.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [background.withValues(alpha: 0), background],
+                  stops: const [0, 0.6],
+                ),
+              ),
+            ),
+          ),
+        ),
+        bar,
+      ],
     );
   }
 }
