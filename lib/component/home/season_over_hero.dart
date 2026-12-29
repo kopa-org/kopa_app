@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:kopa/component/button/full_width_button.dart';
-import 'package:kopa/component/home/home_bento_card.dart';
 import 'package:kopa/cubits/home_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
@@ -126,7 +125,7 @@ class _SeasonOverHeroState extends State<SeasonOverHero> {
           Container(
             decoration: BoxDecoration(
               color: colors.white,
-              borderRadius: BorderRadius.circular(HomeBentoCard.cardRadius),
+              borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
               boxShadow: [
                 BoxShadow(
                   color: colors.black.withValues(alpha: 0.06),
@@ -282,7 +281,7 @@ class _RecapBand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Spacing.md, 14, Spacing.md, 14),
       decoration: BoxDecoration(
         color: colors.lightGrass,
-        borderRadius: BorderRadius.circular(HomeBentoCard.cardRadius),
+        borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
       ),
       child: Row(
         children: [

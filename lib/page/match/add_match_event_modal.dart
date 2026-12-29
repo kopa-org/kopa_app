@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/component/button/button.dart';
+import 'package:kopa/component/match/match_events_timeline.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/create_match_event_command.dart';
 import 'package:kopa/model/match_event_type.dart';
@@ -213,18 +214,6 @@ class _AddMatchEventScreenState extends State<_AddMatchEventScreen> {
         MatchEventType.penaltyKick => l10n.matchEventPenalty,
       };
 
-  /// The same icons as the timeline, so a type looks the same when it is
-  /// picked and when it is read.
-  (IconData, Color) _typeIcon(AppColors colors, MatchEventType type) =>
-      switch (type) {
-        MatchEventType.goal => (Icons.sports_soccer, colors.primary),
-        MatchEventType.opponentGoal => (Icons.sports_soccer, colors.grey4),
-        MatchEventType.yellowCard => (Icons.square, colors.sun),
-        MatchEventType.redCard => (Icons.square, colors.error),
-        MatchEventType.substitution => (Icons.swap_horiz, colors.primary),
-        MatchEventType.penaltyKick => (Icons.sports_soccer, colors.sunset),
-      };
-
   String _primaryLabel(AppLocalizations l10n) => switch (_type) {
         MatchEventType.goal => l10n.matchEventScorer,
         MatchEventType.substitution => l10n.matchEventPlayerIn,
@@ -287,7 +276,7 @@ class _AddMatchEventScreenState extends State<_AddMatchEventScreen> {
                         _TypeChip(
                           key: ValueKey('match-event-type-${type.name}'),
                           label: _typeLabel(l10n, type),
-                          icon: _typeIcon(colors, type),
+                          icon: matchEventIcon(colors, type),
                           selected: type == _type,
                           onTap: _isSaving ? null : () => _selectType(type),
                         ),
@@ -511,7 +500,8 @@ class _TypeChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
-          child: Padding(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -607,7 +597,6 @@ class _PlayerSlot extends StatelessWidget {
                 if (player != null)
                   IconButton(
                     tooltip: l10n.matchEventClearPlayer(player.name),
-                    visualDensity: VisualDensity.compact,
                     onPressed: onClear,
                     icon: Icon(
                       CupertinoIcons.xmark_circle_fill,
@@ -616,7 +605,7 @@ class _PlayerSlot extends StatelessWidget {
                     ),
                   )
                 else
-                  const SizedBox(width: 8, height: 40),
+                  const SizedBox(width: 8, height: 48),
               ],
             ),
           ),

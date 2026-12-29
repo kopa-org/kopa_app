@@ -1,8 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/cubits/statistics_state.dart';
 import 'package:kopa/model/season_details.dart';
+import 'package:kopa/model/statistics.dart';
 import 'package:kopa/repository/statistics_repository.dart';
+import 'package:kopa/repository/team_dbu_repository.dart';
 import 'package:kopa/repository/team_season_repository.dart';
+import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/state/app_data_changes.dart';
 import 'package:kopa/utils/app_analytics.dart';
 
@@ -39,7 +42,16 @@ class StatisticsCubit extends Cubit<StatisticsState> {
   }
 
   Future<void> load() async {
-    await Future.wait([loadStatistics(), _loadSeasons()]);
+    await Future.wait([loadStatistics(), _loadSeasons(), _loadStandings()]);
+  }
+
+  /// Everything again, with the numbers on screen until the new ones are in.
+  Future<void> refresh() async {
+    await Future.wait([
+      loadStatistics(showLoading: false),
+      _loadSeasons(),
+      _loadStandings(),
+    ]);
   }
 
   Future<void> loadStatistics({bool showLoading = true}) async {
@@ -56,20 +68,45 @@ class StatisticsCubit extends Cubit<StatisticsState> {
         state.selectedSeasonId != seasonId ||
         generation != _statisticsGeneration;
     try {
-      final stats = await StatisticsRepository.getStatistics(
-        teamId,
-        seasonId: seasonId,
-      );
+      final (matches, squad, stats) = await (
+        StatisticsRepository.getMatchLog(teamId, seasonId: seasonId),
+        UsersRepository.getSquad(),
+        _statisticsOrNull(seasonId),
+      ).wait;
       if (isStale()) return;
       emit(state.copyWith(
         status: StatisticsStatus.loaded,
+        matches: () => matches,
+        squad: squad,
         stats: () => stats,
       ));
     } catch (_) {
       if (isStale()) return;
       // A quiet refresh that fails keeps the numbers already on screen.
-      if (!showLoading && state.stats != null) return;
+      if (!showLoading && state.matches != null) return;
       emit(state.copyWith(status: StatisticsStatus.failure));
+    }
+  }
+
+  Future<StatisticsResponse?> _statisticsOrNull(int? seasonId) async {
+    try {
+      return await StatisticsRepository.getStatistics(
+        teamId,
+        seasonId: seasonId,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// A failure leaves out the DBU table, nothing else.
+  Future<void> _loadStandings() async {
+    try {
+      final standings = await TeamDbuRepository.getStandings(teamId);
+      if (isClosed || standings == null) return;
+      emit(state.copyWith(standings: standings));
+    } catch (_) {
+      // Not every team plays in a DBU pool.
     }
   }
 
@@ -96,6 +133,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
     );
     emit(state.copyWith(
       selectedSeasonId: () => seasonId,
+      matches: () => null,
       stats: () => null,
       status: StatisticsStatus.loading,
     ));
@@ -112,6 +150,7 @@ class StatisticsCubit extends Cubit<StatisticsState> {
 
     emit(state.copyWith(
       selectedSeasonId: () => null,
+      matches: () => null,
       stats: () => null,
       status: StatisticsStatus.loading,
     ));

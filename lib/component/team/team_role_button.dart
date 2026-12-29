@@ -1,6 +1,5 @@
 import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:kopa/component/adaptive/app_action_sheet.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/adaptive/app_dialog.dart';
@@ -11,7 +10,10 @@ import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/theme/app_colors.dart';
+import 'package:kopa/theme/app_text_styles.dart';
 
+/// "Rediger" on a player's page: role, fine admin, playing, removing.
+/// Only shown to those who may change something.
 class TeamRoleButton extends StatelessWidget {
   final UserDetails player;
   const TeamRoleButton({super.key, required this.player});
@@ -148,6 +150,8 @@ class TeamRoleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final user = context.watch<AuthCubit>().state.user;
     final state = context.watch<TeamMembersCubit>().state;
     // The page may hold a stale snapshot, so prefer the live member.
@@ -159,14 +163,26 @@ class TeamRoleButton extends StatelessWidget {
         (user?.id == player.id && player.isTeamOwner))) {
       return const SizedBox.shrink();
     }
-    if (state.savingUserId == player.id) {
-      return const AppSpinner();
-    }
-    return IconButton(
-      tooltip: AppLocalizations.of(context)!.teamRoleEdit,
-      onPressed:
-          state.savingUserId != null ? null : () => _editRole(context, player),
-      icon: Icon(CupertinoIcons.pencil, color: AppColors.of(context).black),
+    final colors = AppColors.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final saving = state.savingUserId == player.id;
+    return Tooltip(
+      message: l10n.teamRoleEdit,
+      child: TextButton(
+        onPressed: state.savingUserId != null
+            ? null
+            : () => _editRole(context, player),
+        style: TextButton.styleFrom(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.dirt,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          shape: const StadiumBorder(),
+          textStyle: styles.button.copyWith(fontSize: 14),
+        ),
+        child:
+            saving ? const AppSpinner(radius: 9) : Text(l10n.squadEditPlayer),
+      ),
     );
   }
 }

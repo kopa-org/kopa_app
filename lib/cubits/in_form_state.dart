@@ -10,6 +10,9 @@ class InFormState extends Equatable {
   final InFormPeriod period;
   final String? position;
   final InFormLeaderboard? leaderboard;
+
+  /// The signed-in user's latest match in the period, with its points.
+  final InFormMatchBreakdown? ownLatestMatch;
   final String? errorMessage;
 
   /// The team's seasons, for the season selector under "Sæson".
@@ -22,9 +25,10 @@ class InFormState extends Equatable {
   const InFormState({
     this.status = InFormStatus.initial,
     this.teamId,
-    this.period = InFormPeriod.rollingThreeMonths,
+    this.period = InFormPeriod.currentSeason,
     this.position,
     this.leaderboard,
+    this.ownLatestMatch,
     this.errorMessage,
     this.seasons = const [],
     this.selectedSeasonId,
@@ -66,6 +70,7 @@ class InFormState extends Equatable {
     String? position,
     bool clearPosition = false,
     InFormLeaderboard? leaderboard,
+    InFormMatchBreakdown? Function()? ownLatestMatch,
     String? errorMessage,
     List<SeasonDetails>? seasons,
     int? Function()? selectedSeasonId,
@@ -76,6 +81,8 @@ class InFormState extends Equatable {
       period: period ?? this.period,
       position: clearPosition ? null : position ?? this.position,
       leaderboard: leaderboard ?? this.leaderboard,
+      ownLatestMatch:
+          ownLatestMatch != null ? ownLatestMatch() : this.ownLatestMatch,
       errorMessage: errorMessage,
       seasons: seasons ?? this.seasons,
       selectedSeasonId:
@@ -90,6 +97,7 @@ class InFormState extends Equatable {
         period,
         position,
         leaderboard,
+        ownLatestMatch,
         errorMessage,
         seasons,
         selectedSeasonId,

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:kopa/component/avatar/app_avatar.dart';
+import 'package:kopa/l10n/current_l10n.dart';
+import 'package:kopa/model/in_form.dart';
+import 'package:kopa/page/statistics/stat_widgets.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
@@ -239,6 +243,64 @@ class InFormPill extends StatelessWidget {
   }
 }
 
+/// One of several to choose from, such as a position.
+class InFormChoicePill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const InFormChoicePill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final background = selected ? colors.grass : colors.surface;
+    final foreground = selected ? AppColors.of(context).white : colors.dirt;
+
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        // 44 high to look at, 48 to tap.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Ink(
+            decoration: ShapeDecoration(
+              color: background,
+              shape: const StadiumBorder(),
+            ),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: styles.body3.copyWith(
+                      color: foreground,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class InFormSectionTitle extends StatelessWidget {
   final String title;
   final String? action;
@@ -298,11 +360,12 @@ String initialsFor(String value) {
   return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
 }
 
-/// Formats a point value without a trailing ".0" for whole numbers.
+/// A point value in the app's language, without a trailing ",0" for whole
+/// numbers: "104,5", "−3".
 String inFormNumber(double value) {
-  return value == value.roundToDouble()
-      ? '${value.toInt()}'
-      : value.toStringAsFixed(1);
+  final number =
+      NumberFormat('0.#', currentL10n.localeName).format(value.abs());
+  return value < 0 && number != '0' ? '−$number' : number;
 }
 
 /// Like [inFormNumber], with an explicit "+" for positive values.
@@ -311,49 +374,127 @@ String inFormSigned(double value) {
   return '$prefix${inFormNumber(value)}';
 }
 
-/// Rank movement since the previous round: ▲2 (up), ▼2 (down) or – (same).
-class InFormMovement extends StatelessWidget {
-  final int change;
-  final double fontSize;
+/// The tint behind a point category's heading.
+Color inFormCategoryColor(AppColors colors, String category) =>
+    switch (category) {
+      'offensive' => colors.tintBlue,
+      'defensive' => colors.tintGreen,
+      'team_result' => colors.tintOrange,
+      'discipline' => colors.tintRed,
+      'participation' => colors.tintYellow,
+      _ => colors.lightSky65,
+    };
 
-  const InFormMovement({super.key, required this.change, this.fontSize = 12});
+/// Points on a green or red pill, such as "+18,5".
+class InFormPointsPill extends StatelessWidget {
+  final double value;
+
+  const InFormPointsPill(this.value, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    if (change == 0) {
-      return Text(
-        '–',
-        style: styles.caption.copyWith(
-          color: colors.textSecondary,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w700,
+    final colors = AppColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: ShapeDecoration(
+        color: value < 0 ? colors.tintRed : colors.tintGreen,
+        shape: const StadiumBorder(),
+      ),
+      child: Text(
+        inFormSigned(value),
+        textAlign: TextAlign.center,
+        style: context.text(
+          16,
+          weight: FontWeight.w700,
+          height: 1.1,
+          color: value < 0 ? colors.errorForeground : colors.successForeground,
         ),
-      );
-    }
-
-    final up = change > 0;
-    final color = up ? colors.grass : colors.error;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          up ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-          color: color,
-          size: fontSize + 8,
-        ),
-        Text(
-          '${change.abs()}',
-          style: styles.caption.copyWith(
-            color: color,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
+      ),
     );
   }
+}
+
+/// One line of points: what it was for, and "+3" in green or "−1" in red.
+class InFormScoreLine extends StatelessWidget {
+  final String label;
+  final String? caption;
+  final double value;
+
+  const InFormScoreLine({
+    super.key,
+    required this.label,
+    required this.value,
+    this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final caption = this.caption;
+    return MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 38),
+        child: Row(
+          spacing: Spacing.itemGap,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: context.text(16)),
+                    if (caption != null)
+                      Text(
+                        caption,
+                        style: context.text(14, color: colors.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Text(
+              inFormSigned(value),
+              style: context.text(
+                16,
+                weight: FontWeight.w700,
+                color: value < 0
+                    ? colors.errorForeground
+                    : colors.successForeground,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A category's name on its own colour, across the width of the card.
+class InFormCategoryHeading extends StatelessWidget {
+  final String category;
+  final bool large;
+
+  const InFormCategoryHeading(this.category, {super.key, this.large = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        color: inFormCategoryColor(AppColors.of(context), category),
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: large ? 12 : 7,
+        ),
+        child: Semantics(
+          header: true,
+          child: Text(
+            inFormCategoryLabel(category),
+            style: large
+                ? context.text(18,
+                    weight: FontWeight.w700, height: 1.2, spacing: -.4)
+                : context.text(14, weight: FontWeight.w700, height: 1.2),
+          ),
+        ),
+      );
 }

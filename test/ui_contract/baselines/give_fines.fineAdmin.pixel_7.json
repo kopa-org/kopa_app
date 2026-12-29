@@ -1,0 +1,133 @@
+{
+  "screen": "give_fines",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ny bødetype",
+      "rect": [
+        294.5,
+        29.0,
+        101.5,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning, # kr., Ahmed",
+      "rect": [
+        16.0,
+        152.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Jonas Kasserer",
+      "rect": [
+        24.0,
+        222.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Sofie Holdleder",
+      "rect": [
+        97.0,
+        222.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Lise Libero",
+      "rect": [
+        169.5,
+        222.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Mads Testesen",
+      "rect": [
+        242.5,
+        222.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Peter Playmaker",
+      "rect": [
+        315.0,
+        222.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Ahmed Angriber",
+      "rect": [
+        24.0,
+        309.0,
+        73.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Vanløse IF · <day> #. <month>",
+      "rect": [
+        24.0,
+        398.0,
+        193.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj note",
+      "rect": [
+        285.5,
+        398.0,
+        102.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Glemt udstyr, # kr.",
+      "rect": [
+        16.0,
+        470.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Rødt kort, # kr.",
+      "rect": [
+        16.0,
+        542.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Giv # bøde, # kr.",
+      "rect": [
+        16.0,
+        835.0,
+        380.0,
+        56.0
+      ]
+    }
+  ]
+}

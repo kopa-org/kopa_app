@@ -1,0 +1,115 @@
+{
+  "screen": "match_details_hidden_team",
+  "role": "admin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        329.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fælledparken, bane #, åbn kort",
+      "rect": [
+        244.5,
+        235.0,
+        132.5,
+        68.0
+      ]
+    },
+    {
+      "label": "# er med, se hvem",
+      "rect": [
+        16.0,
+        333.0,
+        138.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Du er udtaget. Ændr dit svar",
+      "rect": [
+        200.0,
+        335.0,
+        177.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Ret hold",
+      "rect": [
+        32.0,
+        655.0,
+        123.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Vis for alle",
+      "rect": [
+        163.5,
+        655.0,
+        197.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Til rådighed: Bo Bertelsen",
+      "rect": [
+        32.0,
+        711.0,
+        329.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Mangler svar: Kim Kristensen",
+      "rect": [
+        32.0,
+        759.0,
+        235.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Skub til dem, der mangler svar",
+      "rect": [
+        275.0,
+        761.0,
+        86.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Afbud: Nana Nielsen",
+      "rect": [
+        32.0,
+        807.0,
+        329.0,
+        45.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        768.0,
+        361.0,
+        64.0
+      ]
+    }
+  ]
+}

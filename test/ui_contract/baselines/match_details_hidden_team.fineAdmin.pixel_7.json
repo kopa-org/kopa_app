@@ -1,0 +1,124 @@
+{
+  "screen": "match_details_hidden_team",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        348.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fælledparken, bane #, åbn kort",
+      "rect": [
+        263.5,
+        200.0,
+        132.5,
+        68.0
+      ]
+    },
+    {
+      "label": "# er med, se hvem",
+      "rect": [
+        16.0,
+        298.0,
+        138.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Til rådighed. Ændr dit svar",
+      "rect": [
+        232.5,
+        300.0,
+        163.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Mangler svar: Kim Kristensen",
+      "rect": [
+        32.0,
+        616.0,
+        348.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Afbud: Nana Nielsen",
+      "rect": [
+        32.0,
+        664.0,
+        348.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj lånespiller",
+      "rect": [
+        32.0,
+        716.0,
+        348.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        20.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        94.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        169.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        243.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        317.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    }
+  ]
+}

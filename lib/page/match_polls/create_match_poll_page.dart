@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/component/button/button.dart';
-import 'package:kopa/component/card/kopa_card.dart';
-import 'package:kopa/component/match_poll_row_item.dart';
+import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/cubits/match_polls_cubit.dart';
 import 'package:kopa/cubits/match_polls_state.dart';
+import 'package:kopa/helpers/match_players.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_poll_details.dart';
 import 'package:kopa/model/match_player.dart';
 import 'package:kopa/model/user_vote.dart';
+import 'package:kopa/page/match/after_match/after_match_parts.dart';
+import 'package:kopa/page/match/after_match/vote_board.dart';
 import 'package:kopa/state/user_votes_state.dart';
-import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
-import 'package:kopa/theme/spacing.dart';
 import 'package:provider/provider.dart';
 
 PageRoute<T> createMatchPollPageRoute<T>({required Widget child}) {
@@ -93,136 +93,100 @@ class _CreateMatchPollPageState extends State<CreateMatchPollPage> {
     }
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  /// Votes given on this page, so "Fortryd" takes back the last one.
+  final _given = <MatchPlayer>[];
+
+  void _vote(MatchPlayer player) {
+    final votes = context.read<UserVotesState>();
+    votes.updateUserVote(
+      player.stableId,
+      votes.votesForUser(player.stableId) + 1,
+    );
+    setState(() => _given.add(player));
+  }
+
+  /// Takes back the last vote. Votes from before the page was opened have no
+  /// order, so then it is one from whoever has the most.
+  void _undo(List<MatchPlayer> candidates) {
+    final votes = context.read<UserVotesState>();
+    int count(MatchPlayer player) => votes.votesForUser(player.stableId);
+    final player = _given.isNotEmpty
+        ? _given.last
+        : candidates.reduce((a, b) => count(b) > count(a) ? b : a);
+    if (count(player) == 0) return;
+    votes.updateUserVote(player.stableId, count(player) - 1);
+    setState(() {
+      if (_given.isNotEmpty) _given.removeLast();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    var userVotes = context.watch<UserVotesState>().userVotes;
+    final userVotes = context.watch<UserVotesState>();
     final state = context.watch<MatchPollsCubit>().state;
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
-    final hasMatches = state.matches.isNotEmpty;
     final candidates = _candidates(state);
-    final safeIdx = _safeIndex(state.matches.length);
+    final votes = {
+      for (final player in candidates)
+        if (userVotes.votesForUser(player.stableId) > 0)
+          player.stableId: userVotes.votesForUser(player.stableId),
+    };
 
     return PageScaffold(
       title: widget.isEditing
           ? l10n.matchPollEditTitle
           : l10n.matchPollCreateTitle,
       showBackButton: true,
-      body: Stack(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.md,
-              Spacing.md,
-              Spacing.md,
-              112,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                KopaCard(
-                  padding: const EdgeInsets.all(Spacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color:
-                                  appColors.lightGrass.withValues(alpha: 0.38),
-                              borderRadius: BorderRadius.circular(
-                                Spacing.borderRadiusSmall,
-                              ),
-                            ),
-                            child: Icon(
-                              CupertinoIcons.star_fill,
-                              color: appColors.primary,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: Spacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.matchPollTitle,
-                                  style: appTextStyles.sectionHeader,
-                                ),
-                                Text(
-                                  l10n.matchPollInstruction,
-                                  style: appTextStyles.caption,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Spacing.md),
-                      if (!_loadingFullMatch && candidates.isEmpty)
-                        Text(l10n.matchPollNoParticipants,
-                            style: appTextStyles.body),
-                      ...getMatchPollRowItems(state).map(
-                        (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: Spacing.sm),
-                          child: item,
-                        ),
-                      ),
-                    ],
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 24,
+                children: [
+                  StepHeading(
+                    title: l10n.afterMatchVoteTitle,
+                    subtitle: l10n.afterMatchVoteHint,
                   ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: appColors.background,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.of(context).black.withValues(alpha: 0.08),
-                    blurRadius: 18,
-                    offset: const Offset(0, -6),
-                  ),
+                  if (_loadingFullMatch)
+                    const LoadingIndicator()
+                  else if (candidates.isEmpty)
+                    Text(l10n.matchPollNoParticipants, style: styles.body)
+                  else
+                    VoteBoard(
+                      players: candidates,
+                      votes: votes,
+                      onVote: _vote,
+                      onUndo:
+                          state.isSubmitting ? null : () => _undo(candidates),
+                    ),
                 ],
               ),
-              child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.fromLTRB(
-                  Spacing.md,
-                  Spacing.sm,
-                  Spacing.md,
-                  Spacing.md,
-                ),
-                child: Button(
-                  buttonText: state.isSubmitting
-                      ? (widget.isEditing
-                          ? l10n.matchPollSaving
-                          : l10n.matchPollCreating)
-                      : (widget.isEditing
-                          ? l10n.matchPollSaveAction
-                          : l10n.matchPollCreateAction),
-                  width: double.infinity,
-                  enabled: !state.isSubmitting &&
-                      hasMatches &&
-                      candidates.isNotEmpty &&
-                      !_loadingFullMatch,
-                  onPressed: () => _submitPoll(safeIdx, userVotes),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: TallAction(
+              child: Button(
+                buttonText: state.isSubmitting
+                    ? (widget.isEditing
+                        ? l10n.matchPollSaving
+                        : l10n.matchPollCreating)
+                    : (widget.isEditing
+                        ? l10n.matchPollSaveAction
+                        : l10n.matchPollCreateAction),
+                width: double.infinity,
+                enabled: !state.isSubmitting && votes.isNotEmpty,
+                onPressed: () => _submitPoll(
+                  _safeIndex(state.matches.length),
+                  userVotes.userVotes,
                 ),
               ),
             ),
@@ -286,30 +250,7 @@ class _CreateMatchPollPageState extends State<CreateMatchPollPage> {
   List<MatchPlayer> _candidates(MatchPollsState state) {
     if (state.matches.isEmpty || _loadingFullMatch) return const [];
     final match = state.matches[_safeIndex(state.matches.length)];
-    return [
-      ...(match.attendanceDetailsList ?? const [])
-          .where((attendance) =>
-              attendance.isAttending && attendance.isSelected != false)
-          .map((attendance) => MatchPlayer.user(attendance.userDetails)),
-      ...(match.externalPlayerDetailsList ?? const [])
-          .map(MatchPlayer.external),
-    ];
-  }
-
-  List<MatchPollRowItem> getMatchPollRowItems(MatchPollsState state) {
-    return _candidates(state)
-        .map((player) => MatchPollRowItem(
-              userId: player.userId ?? player.externalPlayerId!,
-              userName: player.name,
-              isExternal: player.isExternal,
-              isUserPlayerOfTheMatch: player.isExternal
-                  ? widget.initialPoll?.playerOfTheMatchExternalPlayerDetails
-                          ?.id ==
-                      player.externalPlayerId
-                  : widget.initialPoll?.playerOfTheMatchDetails?.id ==
-                      player.userId,
-            ))
-        .toList();
+    return playersByLine(matchParticipants(match), attackFirst: true);
   }
 
   int _safeIndex(int length) {

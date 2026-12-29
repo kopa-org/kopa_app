@@ -1,0 +1,70 @@
+{
+  "screen": "fine_box_menu",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "MobilePay-link Hvor bøderne betales",
+      "rect": [
+        132.0,
+        127.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Bødetyper # typer, # til # kr.",
+      "rect": [
+        132.0,
+        187.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Bødeadmins Dig, Sofie og Jonas",
+      "rect": [
+        132.0,
+        247.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Indbetal Læg penge i kassen",
+      "rect": [
+        132.0,
+        307.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Hæv Når I bruger af kassen",
+      "rect": [
+        132.0,
+        367.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Udgifter Hvad pengene er gået til",
+      "rect": [
+        132.0,
+        427.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Luk",
+      "rect": [
+        0.0,
+        0.0,
+        412.0,
+        915.0
+      ]
+    }
+  ]
+}

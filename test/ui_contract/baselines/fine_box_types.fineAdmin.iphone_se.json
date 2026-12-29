@@ -1,0 +1,88 @@
+{
+  "screen": "fine_box_types",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        25.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning",
+      "rect": [
+        16.0,
+        210.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "# kroner mindre",
+      "rect": [
+        28.0,
+        274.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Pris i kroner | #",
+      "rect": [
+        99.0,
+        274.0,
+        28.5,
+        48.0
+      ]
+    },
+    {
+      "label": "# kroner mere",
+      "rect": [
+        176.0,
+        274.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Slet",
+      "rect": [
+        300.0,
+        274.0,
+        51.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Glemt udstyr # kr.",
+      "rect": [
+        16.0,
+        342.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Rødt kort # kr.",
+      "rect": [
+        16.0,
+        414.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Ny bødetype",
+      "rect": [
+        16.0,
+        486.0,
+        343.0,
+        60.0
+      ]
+    }
+  ]
+}

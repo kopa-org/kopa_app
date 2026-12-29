@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:kopa/theme/app_colors.dart';
 
 class AppTextStyles extends ThemeExtension<AppTextStyles> {
@@ -63,7 +62,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     required Color color,
     double letterSpacing = 0,
   }) {
-    return GoogleFonts.rethinkSans(
+    return TextStyle(
+      fontFamily: 'Rethink Sans',
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
@@ -75,10 +75,6 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   static double _minusThreePercent(double fontSize) => -0.03 * fontSize;
 
   static AppTextStyles get light {
-    // Fonts are bundled with the app, so rendering must not depend on a
-    // runtime request to fonts.gstatic.com.
-    GoogleFonts.config.allowRuntimeFetching = false;
-
     final h2 = _rethink(
       fontSize: 40,
       fontWeight: FontWeight.w600,
@@ -163,7 +159,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     );
     final buttonGiant = _rethink(
       fontSize: 16,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       height: 1.1,
       color: _dirt,
     );

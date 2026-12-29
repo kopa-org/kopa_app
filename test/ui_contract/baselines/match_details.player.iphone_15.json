@@ -7,80 +7,89 @@
       "label": "Tilbage",
       "rect": [
         16.0,
-        63.0,
-        44.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Kopa FC VS B.##",
-      "rect": [
-        16.0,
-        121.5,
-        361.0,
-        97.0
-      ]
-    },
-    {
-      "label": "Overblik",
-      "rect": [
-        16.0,
-        237.0,
-        180.5,
-        52.0
+        64.0,
+        48.0,
+        48.0
       ]
     },
     {
       "label": "Kampindstillinger",
       "rect": [
+        329.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fælledparken, bane #, åbn kort",
+      "rect": [
+        244.5,
+        235.0,
+        132.5,
+        68.0
+      ]
+    },
+    {
+      "label": "# er med, se hvem",
+      "rect": [
+        16.0,
         333.0,
-        63.0,
-        44.0,
+        57.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Du er med. Ændr dit svar",
+      "rect": [
+        221.0,
+        335.0,
+        156.0,
         44.0
       ]
     },
     {
-      "label": "# tilmeldte",
+      "label": "Mangler svar: Mads Testesen, Lise Libero, Peter Playmaker",
       "rect": [
-        196.5,
-        237.0,
-        180.5,
-        52.0
+        32.0,
+        564.0,
+        329.0,
+        48.0
       ]
     },
     {
-      "label": "Fælledparken, bane #",
+      "label": "Afbud: Ahmed Angriber",
       "rect": [
-        189.0,
-        476.0,
-        168.0,
-        28.0
+        32.0,
+        612.0,
+        329.0,
+        48.0
       ]
     },
     {
-      "label": "Ændr dit svar Du er tilmeldt",
+      "label": "Tilføj lånespiller",
       "rect": [
-        115.5,
-        645.0,
-        162.0,
-        40.0
+        32.0,
+        664.0,
+        329.0,
+        48.0
       ]
     },
     {
-      "label": "Vask trøjer Derefter: Lise Ahmed Angriber",
+      "label": "Vask trøjer Ahmed",
       "rect": [
         16.0,
-        747.0,
+        810.0,
         361.0,
-        1.0
+        42.0
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         768.0,
-        373.0,
+        361.0,
         64.0
       ]
     }

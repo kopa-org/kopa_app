@@ -4,102 +4,246 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "Statistik Sæson Efterår ####. Skift sæson",
+      "label": "Sæson Efterår #. Skift sæson",
+      "rect": [
+        243.0,
+        34.0,
+        149.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Personlig",
       "rect": [
         16.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Holdet",
+      "rect": [
+        111.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Spillere",
+      "rect": [
+        206.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "I form",
+      "rect": [
+        301.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Sammenlign",
+      "rect": [
+        282.0,
+        172.0,
+        110.0,
+        48.0
+      ]
+    },
+    {
+      "label": "# Mål Delt nr. # på holdet",
+      "rect": [
+        16.0,
+        226.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "# Assists Nr. # på holdet",
+      "rect": [
+        210.0,
+        226.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "# Kampe Ud af #",
+      "rect": [
+        16.0,
+        374.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "# Stemmer Nr. # på holdet",
+      "rect": [
+        210.0,
+        374.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "# Kampens spiller Delt nr. # på holdet",
+      "rect": [
+        16.0,
+        522.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "Kort # gult, # røde",
+      "rect": [
+        210.0,
+        522.0,
+        186.0,
+        140.0
+      ]
+    },
+    {
+      "label": "Modstander #, #. <month>, # mål",
+      "rect": [
         32.0,
-        380.0,
-        85.0
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
-      "label": "In-form Se formranglisten, streaks og point. Dine stats Holdets stats Form Seneste # · nyeste til højre # Kampe # Vundet # Uafgjort # Tabt Mål scoret ## Mål lukket ind # Målforskel +## Holdets pointsnit #,#",
+      "label": "Modstander #, #. <month>, Du var ikke med",
       "rect": [
-        16.0,
-        133.0,
-        380.0,
-        782.0
+        67.0,
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
-      "label": "Mål # Ingen placering",
+      "label": "Modstander #, #. <month>, kampens spiller",
       "rect": [
-        16.0,
-        259.0,
-        184.0,
-        150.0
+        101.5,
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
-      "label": "Assists # Ingen placering",
+      "label": "Modstander #, #. <month>, # mål",
       "rect": [
-        212.0,
-        259.0,
-        184.0,
-        150.0
+        136.5,
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
-      "label": "Kampe # Ingen placering",
+      "label": "Modstander #, #. <month>, Du deltog",
       "rect": [
-        16.0,
-        421.0,
-        184.0,
-        150.0
+        171.0,
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
-      "label": "Stemmer - Ingen placering",
+      "label": "Modstander #, #. <month>, Du var ikke med",
       "rect": [
-        212.0,
-        421.0,
-        184.0,
-        150.0
+        206.0,
+        794.0,
+        35.0,
+        121.0
+      ]
+    },
+    {
+      "label": "Modstander #, #. <month>, # mål, kampens spiller",
+      "rect": [
+        241.0,
+        794.0,
+        35.0,
+        121.0
+      ]
+    },
+    {
+      "label": "Modstander #, #. <month>, Du deltog",
+      "rect": [
+        275.5,
+        794.0,
+        35.0,
+        121.0
+      ]
+    },
+    {
+      "label": "Modstander #, #. <month>, Du deltog",
+      "rect": [
+        310.5,
+        794.0,
+        35.0,
+        121.0
+      ]
+    },
+    {
+      "label": "Modstander #, #. <month>, # mål, # assist",
+      "rect": [
+        345.0,
+        794.0,
+        35.0,
+        121.0
       ]
     },
     {
       "label": "Hjem",
       "rect": [
-        8.0,
-        835.0,
-        48.0,
-        48.0
+        20.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Kampe",
       "rect": [
-        78.0,
-        835.0,
-        48.0,
-        48.0
+        94.5,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
-      "label": "Statistik Statistik",
+      "label": "Statistik",
       "rect": [
-        147.5,
-        835.0,
-        116.5,
-        48.0
+        169.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Bødekasse",
       "rect": [
-        286.0,
-        835.0,
-        48.0,
-        48.0
+        243.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Truppen",
       "rect": [
-        356.0,
-        835.0,
-        48.0,
-        48.0
+        317.5,
+        823.0,
+        74.5,
+        56.0
       ]
     }
   ]

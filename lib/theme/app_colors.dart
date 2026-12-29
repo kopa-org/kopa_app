@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kopa/model/player_line.dart';
 
 class AppColors extends ThemeExtension<AppColors> {
   static const transparent = Colors.transparent;
@@ -90,7 +91,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surface: Color(0xFFFDFDFD), // Figma White
     primary: Color(0xFF00943C), // Græs / Grass
     divider: Color(0xFFB7B7B7), // Grey 3
-    textPrimary: Color(0xFF2D1000), // Jord
+    textPrimary: Color(0xFF140A05), // Ink
     textSecondary: Color(0xFF454B45), // Readable on white and off-white
     lightGrass: Color(0xFF9FFDCC),
     offWhite: Color(0xFFF1F3F2),
@@ -98,7 +99,7 @@ class AppColors extends ThemeExtension<AppColors> {
     // Kept for legacy overlays not present as a Figma token.
     black: Color(0xFF101010),
     grass: Color(0xFF00943C),
-    dirt: Color(0xFF2D1000),
+    dirt: Color(0xFF140A05),
     sky: Color(0xFF1975F2),
     lightSky: Color(0xFFA0EAFF),
     sunset: Color(0xFFFF9F1A),
@@ -122,14 +123,19 @@ class AppColors extends ThemeExtension<AppColors> {
 
   List<Color> get teamLogoPalette => const [
         defaultTeamLogoColor,
-        Color(0xFF15213D),
-        Color(0xFFD22B2B),
-        Color(0xFF1975F2),
-        Color(0xFFF05A00),
-        Color(0xFF6E22A8),
-        Color(0xFF008E7B),
-        Color(0xFF263238),
+        Color(0xFF1257B5),
+        Color(0xFFB51B10),
+        Color(0xFFFF9F1A),
+        Color(0xFFFFFF00),
+        Color(0xFF140A05),
       ];
+
+  /// The edge of a white shirt on the light page.
+  Color get shirtEdge => const Color(0xFFC4CCC8);
+
+  /// Text on a team's own colour: ink on yellow and orange, white on the rest.
+  Color onTeamColor(Color color) =>
+      color.computeLuminance() > .4 ? dirt : white;
 
   List<(Color, Color)> get teamBadgePalettes => [
         (sky, grass),
@@ -142,17 +148,10 @@ class AppColors extends ThemeExtension<AppColors> {
         (const Color(0xFFC2185B), sky),
       ];
 
-  List<Color> get onboardingTeamPalette => [
-        grass,
-        sky,
-        const Color(0xFFEC4899),
-        const Color(0xFF8B5CF6),
-        sunset,
-        const Color(0xFF14B8A6),
-      ];
-
   // Semantic pairs keep small labels readable without changing brand swatches.
-  Color get successForeground => const Color(0xFF006B35);
+  // The brand green is 3.9:1 on white, too light for small text; this one is
+  // 6.1:1. Use `grass` for fills and `successForeground` for text.
+  Color get successForeground => const Color(0xFF00702D);
   Color get successSurface => lightGrass55;
   Color get warningForeground => dirt;
   Color get warningSurface => const Color(0xFFFFE9CA);
@@ -163,6 +162,51 @@ class AppColors extends ThemeExtension<AppColors> {
       Color.alphaBlend(error.withValues(alpha: .12), surface);
   Color get infoForeground => const Color(0xFF1257B5);
   Color get infoSurface => lightSky55;
+
+  // Fills behind numbers and small facts, one hue per kind of fact.
+  Color get tintBlue => const Color(0xFFDFE9FB);
+  Color get tintGreen => const Color(0xFFD5F5E2);
+  Color get tintOrange => const Color(0xFFFFE9CA);
+  Color get tintPurple => const Color(0xFFECE4FB);
+  Color get tintYellow => const Color(0xFFFFF8B0);
+  Color get tintRed => const Color(0xFFFDE4E1);
+
+  /// Votes in the statistics: bars, and numbers on [tintPurple].
+  Color get votes => const Color(0xFF6A3FC0);
+  Color get votesForeground => const Color(0xFF5A33A8);
+
+  /// Numbers on [tintOrange].
+  Color get orangeForeground => const Color(0xFF8F4700);
+
+  /// Behind a selected filter, and the empty part of a bar.
+  Color get track => const Color(0xFFE1E5E3);
+
+  /// A switch that is off.
+  Color get switchOff => const Color(0xFFC9D0CC);
+  Color get cardYellow => const Color(0xFFF0D800);
+  Color get cardRed => const Color(0xFFD22B2B);
+
+  /// Goals against, and other neutral bars.
+  Color get neutralBar => const Color(0xFF5B6864);
+
+  /// The dot under a training in the week strip.
+  Color get trainingDot => const Color(0xFF4A8DF0);
+
+  /// The top card for a match and for a training.
+  Color get matchSurface => lightGrass;
+  Color get trainingSurface => lightSky65;
+
+  /// Shadow under what floats above the page, such as the tab bar.
+  Color get floatingShadow => const Color(0x1A101010);
+
+  /// Shirt and circle colour of a player, with the text colour on top.
+  (Color, Color) playerLine(PlayerLine line) => switch (line) {
+        PlayerLine.goalkeeper => (sunset, dirt),
+        PlayerLine.defence => (infoForeground, white),
+        PlayerLine.midfield => (grass, white),
+        PlayerLine.attack => (sun, dirt),
+        PlayerLine.unknown => (track, dirt),
+      };
 
   // Home hero card: the bright mint pitch with grass markings.
   Color get matchHeroSurface => lightGrass;

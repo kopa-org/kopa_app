@@ -103,6 +103,9 @@ const Object _unset = Object();
 class OnboardingCubit extends Cubit<OnboardingState> {
   final OnboardingRepository _repository;
 
+  /// Counts searches, so a slow answer never replaces a newer one.
+  int _searches = 0;
+
   OnboardingCubit(this._repository) : super(OnboardingState());
 
   Future<void> handleDeepLink(
@@ -269,13 +272,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   Future<void> searchTeams(String query) async {
+    final search = ++_searches;
     if (query.trim().length < 2) {
-      emit(state.copyWith(searchResults: []));
+      emit(state.copyWith(
+        status: OnboardingStatus.initial,
+        searchResults: [],
+      ));
       return;
     }
 
     emit(state.copyWith(status: OnboardingStatus.loading, errorMessage: null));
     final result = await _repository.searchTeams(query.trim());
+    if (search != _searches) return;
     final teams = (result['teams'] as List<dynamic>? ?? [])
         .whereType<Map<String, dynamic>>()
         .toList();
@@ -301,6 +309,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       emit(state.copyWith(
         status: OnboardingStatus.waitingApproval,
         pendingJoinRequestId: request?['id'],
+        // The router keeps the start flow open while the team is known.
+        teamId: teamId,
+        teamTitle: teamName,
       ));
       return true;
     }
@@ -337,6 +348,20 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     return true;
   }
 
+  /// Ends the wait once the team leader has answered: the player is on the
+  /// team ([joined]), or is back to finding one.
+  void settleJoinRequest({required bool joined}) {
+    emit(state.copyWith(
+      status: joined ? OnboardingStatus.success : OnboardingStatus.initial,
+      pendingJoinRequestId: null,
+      teamId: joined ? state.teamId : null,
+      teamTitle: joined ? state.teamTitle : null,
+      teamLeaderName: joined ? state.teamLeaderName : null,
+      searchResults: const [],
+      errorMessage: null,
+    ));
+  }
+
   Future<void> cancelPendingJoinRequest() async {
     final requestId = state.pendingJoinRequestId;
     if (requestId == null) return;
@@ -347,6 +372,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       emit(state.copyWith(
         status: OnboardingStatus.initial,
         pendingJoinRequestId: null,
+        teamId: null,
+        teamTitle: null,
+        teamLeaderName: null,
+        searchResults: const [],
       ));
     } else {
       emit(state.copyWith(

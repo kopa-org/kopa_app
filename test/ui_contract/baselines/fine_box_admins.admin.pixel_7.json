@@ -1,0 +1,52 @@
+{
+  "screen": "fine_box_admins",
+  "role": "admin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ahmed",
+      "rect": [
+        16.0,
+        282.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Jonas Bødeadmin",
+      "rect": [
+        16.0,
+        346.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Lise",
+      "rect": [
+        16.0,
+        410.0,
+        380.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Peter",
+      "rect": [
+        16.0,
+        474.0,
+        380.0,
+        64.0
+      ]
+    }
+  ]
+}

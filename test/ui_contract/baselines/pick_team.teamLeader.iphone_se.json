@@ -1,0 +1,115 @@
+{
+  "screen": "pick_team",
+  "role": "teamLeader",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        24.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Udtag alle",
+      "rect": [
+        242.5,
+        92.0,
+        112.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Fjern Jonas Kasserer",
+      "rect": [
+        26.0,
+        199.0,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Sofie Holdleder",
+      "rect": [
+        107.0,
+        199.0,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Lise Libero",
+      "rect": [
+        187.5,
+        199.0,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Mads Testesen",
+      "rect": [
+        26.0,
+        330.5,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Emil Vestergaard",
+      "rect": [
+        107.0,
+        330.5,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Peter Playmaker",
+      "rect": [
+        187.5,
+        330.5,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Udtag Bo Bertelsen",
+      "rect": [
+        268.5,
+        330.5,
+        81.0,
+        94.5
+      ]
+    },
+    {
+      "label": "Fjern Ahmed Angriber",
+      "rect": [
+        26.0,
+        462.0,
+        81.0,
+        57.0
+      ]
+    },
+    {
+      "label": "Vis holdet for alle Kun ledere kan se hele holdet",
+      "rect": [
+        16.0,
+        531.0,
+        343.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Gem # spillere",
+      "rect": [
+        16.0,
+        591.0,
+        343.0,
+        56.0
+      ]
+    }
+  ]
+}

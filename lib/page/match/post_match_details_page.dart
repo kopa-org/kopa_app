@@ -1,107 +1,69 @@
-import 'package:kopa/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:kopa/component/card/match_hero_card.dart';
+import 'package:kopa/component/button/text_action.dart';
+import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/component/match/match_events_timeline.dart';
+import 'package:kopa/component/match/match_page_scaffold.dart';
 import 'package:kopa/component/match/match_poll_details_card.dart';
-import 'package:kopa/component/match/player_of_match_summary_card.dart';
+import 'package:kopa/component/player/player_grid.dart';
+import 'package:kopa/component/section_header/section_header.dart';
+import 'package:kopa/helpers/match_players.dart';
+import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/user_details.dart';
-import 'package:kopa/template/match_detail_template.dart';
+import 'package:kopa/theme/app_text_styles.dart';
 
+/// A played match: the result, the player of the match, what happened and
+/// who was there.
 class PostMatchDetailsPage extends StatelessWidget {
   final MatchDetails match;
   final UserDetails user;
-  final Widget heroCard;
   final Widget? headerAction;
-  final Widget? belowHeaderAction;
-  final List<Widget> attendanceList;
   final Future<void> Function()? onRefresh;
   final VoidCallback onAddEvent;
   final VoidCallback? onCreateMatchPoll;
   final VoidCallback? onEditMatchPoll;
   final ValueChanged<int>? onDeleteEvent;
   final Future<void> Function(List<int>)? onReorderEvents;
-  final Widget? attendanceActionBar;
-  final MatchDetailSegment selectedSegment;
-  final ValueChanged<MatchDetailSegment> onSegmentChanged;
   final Widget? bottomNavigationBar;
-  final bool useParentBottomNavigationBar;
-  final Widget? floatingActionButton;
-  final Widget? playerPositions;
-  final List<Widget> infoRows;
   final Widget? tasksSection;
-  final String? attendanceSegmentLabel;
-  final String? timelineLabel;
+
+  /// Adds a loan player who also played; no button without it.
+  final VoidCallback? onAddExternalPlayer;
 
   const PostMatchDetailsPage({
     super.key,
     required this.match,
     required this.user,
-    required this.heroCard,
     this.headerAction,
-    this.belowHeaderAction,
-    required this.attendanceList,
     required this.onAddEvent,
     this.onCreateMatchPoll,
     this.onEditMatchPoll,
     this.onDeleteEvent,
     this.onReorderEvents,
-    this.attendanceActionBar,
-    required this.selectedSegment,
-    required this.onSegmentChanged,
     this.onRefresh,
     this.bottomNavigationBar,
-    this.useParentBottomNavigationBar = false,
-    this.floatingActionButton,
-    this.playerPositions,
-    this.infoRows = const [],
     this.tasksSection,
-    this.attendanceSegmentLabel,
-    this.timelineLabel,
+    this.onAddExternalPlayer,
   });
 
   @override
   Widget build(BuildContext context) {
-    return MatchDetailTemplate(
-      onRefresh: onRefresh,
-      useDarkMatchHeader: true,
-      selectedSegment: selectedSegment,
-      onSegmentChanged: onSegmentChanged,
-      heroCard: heroCard,
-      heroLabelLines: MatchHeroCard.teamLabelLines(context, match),
+    final score = '${match.homeTeamScore ?? '-'}–${match.awayTeamScore ?? '-'}';
+    return MatchPageScaffold(
+      match: match,
+      ownTeam: user.teamDetails,
+      showFacts: false,
+      center: _Score(score, size: 64),
+      collapsedCenter: _Score(score, size: 24),
       headerAction: headerAction,
-      belowHeaderAction: belowHeaderAction,
-      // Same tabs and layout as before the match, so the page feels familiar.
-      // Who played comes first now; where and when is history.
-      usePrematchLayout: true,
-      lineupBeforeInfo: true,
-      overviewTitle: AppLocalizations.of(context)!.uiPracticalInformation,
-      attendanceTitle: AppLocalizations.of(context)!.uiRegisteredPlayers,
-      timelineTitle: timelineLabel,
-      attendanceSegmentLabel: attendanceSegmentLabel,
-      timelineSegmentLabel: timelineLabel,
-      showTimelineSegment: true,
-      timelineEmptyMessage:
-          AppLocalizations.of(context)!.uiNoMatchEventsRecordedYet,
-      leadingOverviewWidgets: [
-        if (match.matchPollDetails == null)
-          PlayerOfMatchSummaryCard(
-            playerName: null,
-            onPressed: onCreateMatchPoll,
-          )
-        else
-          MatchPollDetailsCard(
-            poll: match.matchPollDetails!,
-            onEdit: onEditMatchPoll,
-          ),
-      ],
-      overviewWidgets: [if (tasksSection != null) tasksSection!],
-      infoRows: infoRows,
-      votingModule: null,
-      playerPositions: playerPositions,
-      attendanceList: attendanceList,
-      ratingsSection: null,
-      timelineItems: [
+      onRefresh: onRefresh ?? () async {},
+      bottomNavigationBar: bottomNavigationBar,
+      children: [
+        MatchPollDetailsCard(
+          poll: match.matchPollDetails,
+          onCreate: onCreateMatchPoll,
+          onEdit: onEditMatchPoll,
+        ),
         MatchEventsTimeline(
           events: match.matchEventDetailsList ?? const [],
           canAddEvent: true,
@@ -110,14 +72,88 @@ class PostMatchDetailsPage extends StatelessWidget {
           onDeleteEvent: onDeleteEvent,
           onReorderEvents: onReorderEvents,
           opponentName: match.opponentName(user.teamDetails?.title),
-          // The tab already shows the section title.
-          showTitle: false,
+        ),
+        _Team(match: match, onAddExternalPlayer: onAddExternalPlayer),
+        if (tasksSection != null) tasksSection!,
+      ],
+    );
+  }
+}
+
+class _Score extends StatelessWidget {
+  final String text;
+  final double size;
+
+  const _Score(this.text, {required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: styles.h2.copyWith(fontWeight: FontWeight.w800).copyWith(
+          fontSize: size,
+          height: 1,
+          letterSpacing: .03 * size,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Holdet": everybody who played.
+class _Team extends StatelessWidget {
+  final MatchDetails match;
+  final VoidCallback? onAddExternalPlayer;
+
+  const _Team({required this.match, required this.onAddExternalPlayer});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final players = playersByLine(matchParticipants(match));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        SectionHeader(
+          title: l10n.matchTeamTitle,
+          trailing: onAddExternalPlayer == null
+              ? null
+              : TextAction(
+                  key: const ValueKey('match-add-external-player'),
+                  text: l10n.externalPlayerTitle,
+                  padding: EdgeInsets.zero,
+                  onPressed: onAddExternalPlayer!,
+                ),
+        ),
+        KopaCard(
+          borderRadius: 20,
+          padding: players.isEmpty
+              ? const EdgeInsets.all(16)
+              : const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+          child: players.isEmpty
+              ? Text(l10n.matchTeamEmpty, style: styles.body3)
+              : PlayerGrid(
+                  players: [
+                    for (final player in players)
+                      PlayerGridItem(
+                        name: player.name,
+                        position: player.position,
+                        label: shortNameOf(player, players),
+                      ),
+                  ],
+                ),
         ),
       ],
-      bottomNavigationBar: bottomNavigationBar,
-      attendanceActionBar: attendanceActionBar,
-      useParentBottomNavigationBar: useParentBottomNavigationBar,
-      floatingActionButton: floatingActionButton,
     );
   }
 }

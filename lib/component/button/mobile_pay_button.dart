@@ -12,6 +12,7 @@ class MobilePayButton extends StatelessWidget {
   final String? buttonText;
   final bool outlined;
   final double? width;
+  final bool enabled;
 
   /// Runs right before MobilePay is opened, while Kopa is still in front.
   final Future<void> Function()? onBeforeOpen;
@@ -30,6 +31,7 @@ class MobilePayButton extends StatelessWidget {
     this.buttonText,
     this.outlined = true,
     this.width,
+    this.enabled = true,
     this.onBeforeOpen,
     this.onOpened,
     this.onOpenFailed,
@@ -66,6 +68,7 @@ class MobilePayButton extends StatelessWidget {
           }
         },
         outlined: outlined,
+        enabled: enabled,
         width: width);
   }
 }

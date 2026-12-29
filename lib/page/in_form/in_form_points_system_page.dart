@@ -1,12 +1,13 @@
-import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/card/kopa_card.dart';
+import 'package:kopa/component/error_message.dart';
+import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/in_form.dart';
 import 'package:kopa/page/in_form/in_form_ui.dart';
+import 'package:kopa/page/statistics/stat_widgets.dart';
 import 'package:kopa/repository/in_form_repository.dart';
-import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
 
 /// Player-facing overview of how in-form points are earned, per position and
@@ -22,157 +23,177 @@ class InFormPointsSystemPage extends StatefulWidget {
 }
 
 class _InFormPointsSystemPageState extends State<InFormPointsSystemPage> {
-  late final Future<InFormPointsSystem> _system =
-      InFormRepository.getPointsSystem();
-  late String _position = inFormPositions.contains(widget.initialPosition)
-      ? widget.initialPosition!
-      : inFormPositions.first;
+  late Future<InFormPointsSystem> _system = InFormRepository.getPointsSystem();
+
+  /// The player's own position first.
+  late final _positions = [
+    if (inFormPositions.contains(widget.initialPosition))
+      widget.initialPosition!,
+    for (final position in inFormPositions)
+      if (position != widget.initialPosition) position,
+  ];
+  late String _position = _positions.first;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
+    const gutter = EdgeInsets.symmetric(horizontal: Spacing.md);
 
     return PageScaffold(
       title: l10n.inFormPointsSystem,
-      showBackButton: true,
-      body: FutureBuilder<InFormPointsSystem>(
-        future: _system,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return Center(
-              child: AppSpinner.large(color: colors.grass),
-            );
-          }
-          if (!snapshot.hasData) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.lg),
-                child: Text(
-                  l10n.inFormPointsSystemLoadFailed,
-                  textAlign: TextAlign.center,
-                  style: styles.body,
-                ),
-              ),
-            );
-          }
-
-          final rules = snapshot.data!.rulesByPosition[_position] ?? const [];
-          final byCategory = <String, List<InFormPointRule>>{};
-          for (final rule in rules) {
-            byCategory.putIfAbsent(rule.category, () => []).add(rule);
-          }
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.md,
-              Spacing.sm,
-              Spacing.md,
-              Spacing.xxl,
+      showTopBar: false,
+      useBottomSafeArea: false,
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: Spacing.sm,
+          bottom: Spacing.lg + MediaQuery.paddingOf(context).bottom,
+        ),
+        children: [
+          Padding(
+            padding: gutter,
+            child: StatSubpageHeader(title: l10n.inFormPointsSystem),
+          ),
+          const SizedBox(height: Spacing.md),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              l10n.inFormPointsSystemIntro,
+              style: context.text(16, height: 1.4),
             ),
+          ),
+          const SizedBox(height: Spacing.itemGap),
+          FutureBuilder<InFormPointsSystem>(
+            future: _system,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LoadingIndicator();
+              }
+              final system = snapshot.data;
+              if (system == null) {
+                return ErrorMessage(
+                  message: l10n.inFormPointsSystemLoadFailed,
+                  onRetry: () => setState(
+                    () => _system = InFormRepository.getPointsSystem(),
+                  ),
+                );
+              }
+              return _rules(context, system);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rules(BuildContext context, InFormPointsSystem system) {
+    final byCategory = <String, List<InFormPointRule>>{};
+    for (final rule in system.rulesByPosition[_position] ?? const []) {
+      byCategory.putIfAbsent(rule.category, () => []).add(rule);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+          child: Row(
+            spacing: 6,
             children: [
-              Text(
-                l10n.inFormPointsSystemIntro,
-                style: styles.body.copyWith(color: colors.textSecondary),
-              ),
-              const SizedBox(height: Spacing.md),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+              for (final position in _positions)
+                InFormChoicePill(
+                  label: inFormPositionLabel(position),
+                  selected: position == _position,
+                  onTap: () => setState(() => _position = position),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.itemGap,
+            children: [
+              for (final category in inFormCategories)
+                if (byCategory[category] case final rules?)
+                  _CategoryCard(category: category, rules: rules),
+              KopaCard(
+                color: inFormCategoryColor(context.colors, 'bonus'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
                   children: [
-                    for (final position in inFormPositions)
-                      Padding(
-                        padding: const EdgeInsets.only(right: Spacing.sm),
-                        child: InFormPill(
-                          label: inFormPositionLabel(position),
-                          selected: position == _position,
-                          onTap: () => setState(() => _position = position),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        inFormCategoryLabel('bonus'),
+                        style: context.text(
+                          18,
+                          weight: FontWeight.w700,
+                          height: 1.2,
+                          spacing: -.4,
                         ),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Spacing.md),
-              for (final category in inFormCategories)
-                if (byCategory[category] case final items?)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Spacing.sm),
-                    child: _CategoryPanel(category: category, rules: items),
-                  ),
-              InFormPanel(
-                color: colors.lightSky,
-                child: Row(
-                  children: [
-                    Icon(Icons.auto_awesome, color: colors.dirt, size: 20),
-                    const SizedBox(width: Spacing.itemGap),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            inFormCategoryLabel('bonus'),
-                            style: styles.bodyBold,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.inFormPointsSystemExtras,
-                            style: styles.caption,
-                          ),
-                        ],
-                      ),
+                    ),
+                    Text(
+                      AppLocalizations.of(context)!.inFormPointsSystemExtras,
+                      style: context.text(16, height: 1.4),
                     ),
                   ],
                 ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _CategoryPanel extends StatelessWidget {
+class _CategoryCard extends StatelessWidget {
   final String category;
   final List<InFormPointRule> rules;
 
-  const _CategoryPanel({required this.category, required this.rules});
+  const _CategoryCard({required this.category, required this.rules});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return InFormPanel(
+    return KopaCard(
+      padding: EdgeInsets.zero,
+      clip: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(inFormCategoryLabel(category), style: styles.sectionHeader),
-          const SizedBox(height: 2),
-          Text(
-            inFormCategoryDescription(category),
-            style: styles.caption.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: Spacing.sm),
-          for (final rule in rules)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(
-                children: [
-                  Expanded(child: Text(rule.label, style: styles.body)),
-                  Text(
-                    inFormSigned(rule.value),
-                    style: styles.bodyBold.copyWith(
-                      color: rule.value < 0 ? colors.error : colors.grass,
-                      fontWeight: FontWeight.w800,
+          InFormCategoryHeading(category, large: true),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              children: [
+                for (final (i, rule) in rules.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: context.colors.background,
+                    ),
+                  MergeSemantics(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 46),
+                      child: Row(
+                        spacing: Spacing.itemGap,
+                        children: [
+                          Expanded(
+                            child: Text(rule.label, style: context.text(16)),
+                          ),
+                          InFormPointsPill(rule.value),
+                        ],
+                      ),
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
+          ),
         ],
       ),
     );

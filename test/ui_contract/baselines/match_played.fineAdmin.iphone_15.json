@@ -1,0 +1,61 @@
+{
+  "screen": "match_played",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        329.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Opret afstemning",
+      "rect": [
+        32.0,
+        308.0,
+        127.0,
+        48.0
+      ]
+    },
+    {
+      "label": "+ Tilføj hændelse",
+      "rect": [
+        32.0,
+        537.0,
+        329.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj lånespiller",
+      "rect": [
+        261.5,
+        641.0,
+        111.5,
+        48.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        768.0,
+        361.0,
+        64.0
+      ]
+    }
+  ]
+}

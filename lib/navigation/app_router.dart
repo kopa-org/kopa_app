@@ -2,13 +2,12 @@ import 'dart:math' as math;
 
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/button/tab_bar_add_button.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:kopa/config/app_feature_flags.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/auth_state.dart';
@@ -30,13 +29,12 @@ import 'package:kopa/pages/forgot_password_page.dart';
 import 'package:kopa/pages/register_page.dart';
 import 'package:kopa/pages/reset_password_page.dart';
 import 'package:kopa/model/password_reset_request.dart';
+import 'package:kopa/navigation/android_tab_bar.dart';
 import 'package:kopa/navigation/main_tab_back_scope.dart';
 import 'package:kopa/tab/home_tab.dart';
 import 'package:kopa/tab/profile_tab.dart';
 import 'package:kopa/utils/app_analytics.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-
-const double _androidNavigationBarRadius = 28;
 
 abstract final class AppRouter {
   static const login = '/login';
@@ -330,9 +328,7 @@ abstract final class AppRouter {
         return isOnboarding ? null : onboarding;
       }
 
-      // Keep the signup route available while a newly registered user is
-      // standing on the onboarding stack. RegisterPage pushes onboarding so
-      // its back button can return here.
+      // RegisterPage itself moves a newly registered user on to onboarding.
       if (isJoin || isOnboarding || isRegistering || path == dbuWebview) {
         return null;
       }
@@ -426,51 +422,42 @@ class _MainTabNavigationBar extends StatelessWidget {
             : GlassTabBarExtraButton(
                 icon: KeyedSubtree(
                   key: add.buttonKey,
-                  child: Icon(add.icon),
+                  child: KopaIcon(add.icon),
                 ),
                 label: add.label,
                 iconColor: AppColors.of(context).dirt,
                 onTap: () => _runAddActions(context),
               ),
         selectedIconColor: AppColors.of(context).white,
-        selectedLabelColor: AppColors.of(context).white,
         unselectedIconColor: theme.unselectedWidgetColor,
-        unselectedLabelColor: theme.unselectedWidgetColor,
         indicatorColor: AppColors.of(context).dirt,
-        // Five tabs share the bar with the "+" on small phones; the smaller
-        // label keeps "Bødekasse" inside its tab.
-        labelFontSize: tabs.length >= 5 ? 10 : 11,
-        // A wider bar gives those labels room inside the round marker. Also
-        // without the "+", so the bar's edge stays put between tabs.
-        horizontalPadding: tabs.length >= 5 ? 10 : 20,
-        // A full circle is narrowest where the label sits. This is as square
-        // as the marker can be and still fit the bar's rounded ends. The
-        // package doubles the value, so the corners are 20.
-        indicatorBorderRadius: tabs.length >= 5 ? 10 : null,
+        iconSize: 26,
+        horizontalPadding: 16,
+        spacing: 10,
         interactionGlowColor:
             AppColors.of(context).dirt.withValues(alpha: 0.12),
         tabs: [
           for (final tab in tabs)
             GlassTab(
-              icon: Icon(tab.cupertinoIcon),
-              activeIcon: Icon(tab.activeCupertinoIcon),
-              label: tab.label(l10n),
+              icon: KopaIcon(tab.icon, size: 26),
+              semanticLabel: tab.label(l10n),
             ),
         ],
       );
     }
 
-    return _FloatingAndroidNavigationBar(
-      tabs: tabs,
+    return AndroidTabBar(
+      tabs: [
+        for (final tab in tabs) (icon: tab.icon, label: tab.label(l10n)),
+      ],
       selectedIndex: selectedIndex,
       onTabSelected: onTabSelected,
-      theme: theme,
     );
   }
 }
 
 /// The package's own bar glass with a stronger tint. With its default tint the
-/// grey labels disappear over dark content such as the line-up pitch.
+/// grey icons disappear over dark content such as the line-up pitch.
 LiquidGlassSettings _iosGlassSettings(BuildContext context) {
   final colors = AppColors.of(context);
   return LiquidGlassSettings(
@@ -484,113 +471,6 @@ LiquidGlassSettings _iosGlassSettings(BuildContext context) {
     lightAngle: 0.75 * math.pi,
     glassColor: colors.surface.withValues(alpha: 0.72),
   );
-}
-
-class _FloatingAndroidNavigationBar extends StatelessWidget {
-  final List<_MainTab> tabs;
-  final int selectedIndex;
-  final ValueChanged<int> onTabSelected;
-  final ThemeData theme;
-
-  const _FloatingAndroidNavigationBar({
-    required this.tabs,
-    required this.selectedIndex,
-    required this.onTabSelected,
-    required this.theme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final selectedColor = AppColors.of(context).white;
-    final selectedBackground = AppColors.of(context).dirt;
-    final unselectedColor = theme.unselectedWidgetColor;
-    final background = AppColors.of(context).background;
-    final radius = BorderRadius.circular(_androidNavigationBarRadius);
-
-    final bar = SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.of(context).black.withValues(alpha: 0.12),
-              blurRadius: 12,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: GNav(
-            // Solid, so content scrolling behind never mixes with the icons.
-            backgroundColor: AppColors.of(context).surface,
-            rippleColor: selectedBackground.withValues(alpha: 0.1),
-            hoverColor: selectedBackground.withValues(alpha: 0.1),
-            gap: 8,
-            activeColor: selectedColor,
-            iconSize: 24,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            duration: const Duration(milliseconds: 400),
-            tabBackgroundColor: selectedBackground,
-            color: unselectedColor,
-            selectedIndex: selectedIndex,
-            onTabChange: onTabSelected,
-            tabs: [
-              for (var i = 0; i < tabs.length; i++)
-                GButton(
-                  icon: tabs[i].materialIcon,
-                  textColor: selectedColor,
-                  leading: tabs[i].assetPath == null
-                      ? Icon(
-                          tabs[i].materialIcon,
-                          size: 24,
-                          color: selectedIndex == i
-                              ? selectedColor
-                              : unselectedColor,
-                        )
-                      : SvgPicture.asset(
-                          tabs[i].assetPath!,
-                          width: 24,
-                          height: 24,
-                          colorFilter: ColorFilter.mode(
-                            selectedIndex == i
-                                ? selectedColor
-                                : unselectedColor,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                  text: tabs[i].label(l10n),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    // Content fades out around the bar and behind the system gesture area.
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [background.withValues(alpha: 0), background],
-                  stops: const [0, 0.6],
-                ),
-              ),
-            ),
-          ),
-        ),
-        bar,
-      ],
-    );
-  }
 }
 
 enum _MainTab {
@@ -620,43 +500,13 @@ enum _MainTab {
     };
   }
 
-  IconData get materialIcon {
+  KopaIcons get icon {
     return switch (this) {
-      _MainTab.home => Icons.home,
-      _MainTab.matches => Icons.sports_soccer,
-      _MainTab.statistics => Icons.bar_chart,
-      _MainTab.squad => Icons.groups_outlined,
-      _MainTab.fineBox => CupertinoIcons.money_dollar_circle,
-    };
-  }
-
-  IconData get cupertinoIcon {
-    return switch (this) {
-      _MainTab.home => CupertinoIcons.house,
-      _MainTab.matches => CupertinoIcons.sportscourt,
-      _MainTab.statistics => CupertinoIcons.chart_bar,
-      _MainTab.squad => CupertinoIcons.group,
-      _MainTab.fineBox => CupertinoIcons.money_dollar_circle,
-    };
-  }
-
-  IconData get activeCupertinoIcon {
-    return switch (this) {
-      _MainTab.home => CupertinoIcons.house_fill,
-      _MainTab.matches => CupertinoIcons.sportscourt_fill,
-      _MainTab.statistics => CupertinoIcons.chart_bar_fill,
-      _MainTab.squad => CupertinoIcons.group_solid,
-      _MainTab.fineBox => CupertinoIcons.money_dollar_circle_fill,
-    };
-  }
-
-  String? get assetPath {
-    return switch (this) {
-      _MainTab.home => 'assets/logos/home-simple-door.svg',
-      _MainTab.matches => 'assets/logos/soccer-ball.svg',
-      _MainTab.statistics => 'assets/logos/graph-up.svg',
-      _MainTab.squad => null,
-      _MainTab.fineBox => 'assets/logos/piggy-bank.svg',
+      _MainTab.home => KopaIcons.home,
+      _MainTab.matches => KopaIcons.matches,
+      _MainTab.statistics => KopaIcons.statistics,
+      _MainTab.squad => KopaIcons.squad,
+      _MainTab.fineBox => KopaIcons.coin,
     };
   }
 

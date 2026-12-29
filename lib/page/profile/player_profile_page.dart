@@ -1,13 +1,17 @@
-import 'package:kopa/component/avatar/app_avatar.dart';
-import 'package:kopa/l10n/current_l10n.dart';
-import 'package:kopa/l10n/app_localizations.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:kopa/component/avatar/team_badge_label.dart';
-import 'package:kopa/component/future_handler.dart';
-import 'package:kopa/component/scaffold/page_scaffold.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kopa/component/avatar/player_shirt.dart';
+import 'package:kopa/component/button/round_icon_button.dart';
+import 'package:kopa/component/card/kopa_card.dart';
+import 'package:kopa/component/error_message.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/match/team_rows.dart';
+import 'package:kopa/component/motion/rise.dart';
 import 'package:kopa/component/team/team_role_button.dart';
+import 'package:kopa/cubits/team_members_cubit.dart';
+import 'package:kopa/helpers/date_helper.dart';
+import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/in_form.dart';
 import 'package:kopa/model/player_profile.dart';
 import 'package:kopa/model/team_logo_design.dart';
@@ -16,6 +20,20 @@ import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
+
+/// The shirt flies between the squad and the player's page.
+Object playerShirtHeroTag(int playerId) => 'player-shirt-$playerId';
+
+/// A straight, quickly settling flight instead of Material's arc.
+Tween<Rect?> straightShirtFlight(Rect? begin, Rect? end) =>
+    _SettlingRectTween(begin: begin, end: end);
+
+class _SettlingRectTween extends RectTween {
+  _SettlingRectTween({super.begin, super.end});
+
+  @override
+  Rect? lerp(double t) => Rect.lerp(begin, end, settleCurve.transform(t));
+}
 
 class PlayerProfilePage extends StatefulWidget {
   final UserDetails player;
@@ -35,773 +53,347 @@ class _PlayerProfilePageState extends State<PlayerProfilePage> {
   Future<PlayerProfile> _load() =>
       UsersRepository.getPlayerProfile(widget.player.id);
 
-  @override
-  Widget build(BuildContext context) {
-    final player = widget.player;
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-
-    return PageScaffold(
-      title: player.name,
-      showBackButton: true,
-      trailing: [TeamRoleButton(player: player)],
-      backgroundColor: AppColors.of(context).background,
-      systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: AppColors.of(context).background,
-        systemNavigationBarColor: appColors.surface,
-      ),
-      body: FutureHandler<PlayerProfile>(
-        future: _profile,
-        onRetry: () => setState(() {
-          _profile = _load();
-        }),
-        onSuccess: (context, profile) => _PlayerProfileView(profile: profile),
-      ),
-    );
+  /// Position and roles as one line: "Stopper, holdleder".
+  String _roleLine(AppLocalizations l10n, UserDetails player) {
+    final position = playerPositionLabel(player.position);
+    final roles = [
+      if (player.isTeamOwner) l10n.onboardingTeamLeader,
+      if (player.isFineAdmin) l10n.teamRoleFineAdmin,
+      if (player.isTeamOwner && !player.playsMatches) l10n.teamRoleNotPlaying,
+    ];
+    final parts = [if (position != null) position, ...roles];
+    if (parts.isEmpty) return l10n.onboardingPlayer;
+    return [parts.first, for (final part in parts.skip(1)) part.toLowerCase()]
+        .join(', ');
   }
-}
-
-class _PlayerProfileView extends StatelessWidget {
-  final PlayerProfile profile;
-
-  const _PlayerProfileView({required this.profile});
 
   @override
   Widget build(BuildContext context) {
-    final ownTeamLogoDesign = profile.player.teamDetails?.logoDesign;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final l10n = AppLocalizations.of(context)!;
+    // Follow role changes made from this page.
+    final player = context.watch<TeamMembersCubit>().state.members.firstWhere(
+          (member) => member.id == widget.player.id,
+          orElse: () => widget.player,
+        );
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(Spacing.md, 12, Spacing.md, 120),
-      children: [
-        _PlayerHero(profile: profile),
-        const SizedBox(height: 20),
-        _StatsRow(summary: profile.playerPlusSummary),
-        const SizedBox(height: 22),
-        const _MatchHistoryHeader(),
-        const SizedBox(height: 12),
-        _MatchHistoryCard(
-          matches: profile.matchHistory,
-          ownTeamLogoDesign: ownTeamLogoDesign,
-        ),
-      ],
-    );
-  }
-}
-
-class _PlayerHero extends StatelessWidget {
-  final PlayerProfile profile;
-
-  const _PlayerHero({required this.profile});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-    final position = profile.bio.position ?? profile.player.position;
-
-    return Container(
-      padding: const EdgeInsets.all(Spacing.md),
-      decoration: BoxDecoration(
-        color: appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: appColors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: colors.background,
+        systemNavigationBarColor: colors.surface,
       ),
-      child: Row(
-        children: [
-          _PlayerAvatar(name: profile.player.name, size: 64),
-          const SizedBox(width: Spacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.player.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: styles.h5.copyWith(
-                    color: appColors.dirt,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: Spacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Spacing.md, Spacing.xs, Spacing.md, Spacing.xs),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _metaPosition(position),
-                      style: styles.body3.copyWith(
-                        color: appColors.primary,
-                        fontWeight: FontWeight.w700,
+                    RoundIconButton(
+                      icon: KopaIcons.chevronLeft,
+                      label: l10n.uiBack,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    TeamRoleButton(player: player),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    Spacing.md,
+                    Spacing.md,
+                    Spacing.md,
+                    Spacing.lg + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    Center(
+                      child: Hero(
+                        tag: playerShirtHeroTag(player.id),
+                        createRectTween: straightShirtFlight,
+                        child: PlayerShirt(
+                          name: player.name,
+                          position: player.position,
+                          width: 260,
+                          showName: true,
+                        ),
                       ),
                     ),
-                    Text(
-                      '•',
-                      style: styles.body3.copyWith(
-                        color: appColors.textSecondary,
+                    const SizedBox(height: 20),
+                    Rise(
+                      delay: const Duration(milliseconds: 150),
+                      child: Column(
+                        spacing: Spacing.xs,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              player.name,
+                              textAlign: TextAlign.center,
+                              style: styles.h2.copyWith(
+                                fontSize: 34,
+                                height: 1.1,
+                                letterSpacing: -1.1,
+                                fontWeight: FontWeight.w800,
+                                color: colors.dirt,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            _roleLine(l10n, player),
+                            textAlign: TextAlign.center,
+                            style: styles.body.copyWith(
+                              fontSize: 16,
+                              height: 1.4,
+                              letterSpacing: 0,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      AppLocalizations.of(context)!.uiNo,
-                      style: styles.body3.copyWith(
-                        color: appColors.textSecondary,
-                      ),
+                    const SizedBox(height: 20),
+                    FutureBuilder<PlayerProfile>(
+                      future: _profile,
+                      builder: (context, snapshot) {
+                        final loading =
+                            snapshot.connectionState == ConnectionState.waiting;
+                        if (!loading && snapshot.hasError) {
+                          return ErrorMessage(
+                            message: l10n.uiSomethingWentWrongPleaseTryAgain,
+                            onRetry: () {
+                              final profile = _load();
+                              setState(() {
+                                _profile = profile;
+                              });
+                            },
+                          );
+                        }
+                        final profile = loading ? null : snapshot.data;
+                        return _PlayerNumbers(profile: profile);
+                      },
                     ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// This season's numbers and the latest match. The tiles stand ready while
+/// [profile] loads, so nothing jumps under the flying shirt.
+class _PlayerNumbers extends StatelessWidget {
+  final PlayerProfile? profile;
+
+  const _PlayerNumbers({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final summary = profile?.playerPlusSummary;
+    final latest = latestPlayedMatch(profile?.matchHistory ?? const []);
+    final tiles = [
+      (l10n.navMatches, summary?.matchesPlayed),
+      (l10n.matchTimelineGoal, summary?.goalsScored),
+      (l10n.statisticsAssists, summary?.assists),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: Spacing.sm,
+          children: [
+            for (final (index, (label, value)) in tiles.indexed)
+              Expanded(
+                child: Rise(
+                  delay: Duration(milliseconds: 180 + 70 * index),
+                  child: _NumberTile(label: label, value: value),
+                ),
+              ),
+          ],
+        ),
+        if (latest != null) ...[
+          const SizedBox(height: 20),
+          Rise(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.uiLatestMatch,
+                      style: styles.sectionHeader.copyWith(height: 1.1),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _LatestMatch(
+                  match: latest,
+                  ownDesign: profile?.player.teamDetails?.logoDesign,
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  String _metaPosition(String? position) {
-    final value = playerPositionLabel(position);
-    if (value == null) return currentL10n.matchEventPlayer;
-    return value[0].toUpperCase() + value.substring(1);
-  }
-}
-
-class _PlayerAvatar extends StatelessWidget {
-  final String name;
-  final double size;
-
-  const _PlayerAvatar({required this.name, required this.size});
-
-  @override
-  Widget build(BuildContext context) =>
-      AppAvatar.forName(name, radius: size / 2);
-}
-
-class _StatsRow extends StatelessWidget {
-  final PlayerPlusSummary summary;
-
-  const _StatsRow({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatTile(
-            icon: Icons.show_chart,
-            label: AppLocalizations.of(context)!.navMatches,
-            value: '${summary.matchesPlayed}',
-          ),
-        ),
-        const SizedBox(width: Spacing.sm),
-        Expanded(
-          child: _StatTile(
-            icon: Icons.flag_outlined,
-            label: AppLocalizations.of(context)!.matchTimelineGoal,
-            value: '${summary.goalsScored}',
-          ),
-        ),
-        const SizedBox(width: Spacing.sm),
-        Expanded(
-          child: _StatTile(
-            icon: Icons.handshake,
-            label: 'Assists',
-            value: '${summary.assists}',
-          ),
-        ),
       ],
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
+/// The newest match in [history] the player took part in that has a result.
+@visibleForTesting
+PlayerMatchHistoryItem? latestPlayedMatch(
+    List<PlayerMatchHistoryItem> history) {
+  PlayerMatchHistoryItem? latest;
+  for (final match in history) {
+    if (!match.participated ||
+        match.homeTeamScore == null ||
+        match.awayTeamScore == null) {
+      continue;
+    }
+    if (latest == null || match.date.isAfter(latest.date)) latest = match;
+  }
+  return latest;
+}
 
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+class _NumberTile extends StatelessWidget {
+  final String label;
+
+  /// Null while it loads.
+  final int? value;
+
+  const _NumberTile({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
-    return Container(
-      height: 92,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: appColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appColors.divider, width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 14, color: appColors.primary),
-              const SizedBox(width: 4),
-              Expanded(
+    return MergeSemantics(
+      child: KopaCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Spacing.xs,
+          children: [
+            SizedBox(
+              height: 44,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: styles.caption2.copyWith(
-                    color: appColors.dirt,
+                  value?.toString() ?? '–',
+                  style: styles.h2.copyWith(
+                    fontSize: 44,
+                    height: 1,
+                    letterSpacing: -1.4,
                     fontWeight: FontWeight.w800,
+                    color: value == null ? colors.grey4 : colors.dirt,
                   ),
                 ),
               ),
-            ],
-          ),
-          Text(
-            value,
-            style: styles.h4.copyWith(
-              color: appColors.dirt,
-              fontWeight: FontWeight.w800,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MatchHistoryHeader extends StatelessWidget {
-  const _MatchHistoryHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Text(
-      AppLocalizations.of(context)!.uiMatchHistory,
-      style: styles.h5.copyWith(
-        color: appColors.dirt,
-        fontWeight: FontWeight.w800,
-      ),
-    );
-  }
-}
-
-class _MatchHistoryCard extends StatelessWidget {
-  final List<PlayerMatchHistoryItem> matches;
-  final TeamLogoDesign? ownTeamLogoDesign;
-
-  const _MatchHistoryCard({
-    required this.matches,
-    this.ownTeamLogoDesign,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    if (matches.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: _cardDecoration(appColors),
-        child: Text(
-          AppLocalizations.of(context)!.uiNoMatchesFound,
-          style: styles.body3.copyWith(color: appColors.textSecondary),
-        ),
-      );
-    }
-
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: _cardDecoration(appColors),
-      child: Column(
-        children: [
-          for (final group in _seasonGroups(matches)) ...[
-            _SeasonDivider(group: group),
-            for (var index = 0; index < group.matches.length; index++)
-              _MatchHistoryRow(
-                match: group.matches[index],
-                showDivider: index < group.matches.length - 1,
-                ownTeamLogoDesign: ownTeamLogoDesign,
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  List<_SeasonGroup> _seasonGroups(List<PlayerMatchHistoryItem> matches) {
-    final groups = <_SeasonGroup>[];
-
-    for (final match in matches) {
-      final label = _seasonLabel(match);
-      if (groups.isEmpty || groups.last.label != label) {
-        groups.add(_SeasonGroup(label: label, matches: [match]));
-      } else {
-        groups.last.matches.add(match);
-      }
-    }
-
-    return groups;
-  }
-
-  String _seasonLabel(PlayerMatchHistoryItem match) {
-    final season = match.seasonName?.trim();
-    if (season != null && season.isNotEmpty) return season;
-    return currentL10n.uiSeason(match.date.year);
-  }
-
-  BoxDecoration _cardDecoration(AppColors appColors) {
-    return BoxDecoration(
-      color: appColors.surface,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: appColors.divider, width: 0.5),
-      boxShadow: [
-        BoxShadow(
-          color: appColors.black.withValues(alpha: 0.03),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    );
-  }
-}
-
-class _SeasonGroup {
-  final String label;
-  final List<PlayerMatchHistoryItem> matches;
-
-  _SeasonGroup({
-    required this.label,
-    required this.matches,
-  });
-}
-
-class _SeasonDivider extends StatelessWidget {
-  final _SeasonGroup group;
-
-  const _SeasonDivider({required this.group});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-      decoration: BoxDecoration(
-        color: appColors.offWhite,
-        border: Border(
-          bottom: BorderSide(color: AppColors.of(context).divider),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              group.label,
+            Text(
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: styles.caption2.copyWith(
-                color: appColors.primary,
-                fontWeight: FontWeight.w800,
+              style: styles.bodyBold.copyWith(
+                fontSize: 16,
+                height: 1.25,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w600,
+                color: colors.dirt,
               ),
             ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          Text(
-            group.matches.length == 1
-                ? AppLocalizations.of(context)!.uiOneMatch(group.matches.length)
-                : AppLocalizations.of(context)!
-                    .uiManyMatches(group.matches.length),
-            style: styles.caption3.copyWith(
-              color: appColors.textSecondary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _MatchHistoryRow extends StatelessWidget {
+class _LatestMatch extends StatelessWidget {
   final PlayerMatchHistoryItem match;
-  final bool showDivider;
-  final TeamLogoDesign? ownTeamLogoDesign;
+  final TeamLogoDesign? ownDesign;
 
-  const _MatchHistoryRow({
-    required this.match,
-    required this.showDivider,
-    this.ownTeamLogoDesign,
-  });
+  const _LatestMatch({required this.match, required this.ownDesign});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 75),
-      decoration: BoxDecoration(
-        border: showDivider
-            ? Border(bottom: BorderSide(color: AppColors.of(context).divider))
-            : null,
-      ),
-      padding: const EdgeInsets.all(Spacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _DatePill(date: match.date),
-              const SizedBox(width: Spacing.sm),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _MatchIndicators(match: match),
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final home = match.homeTeamScore!;
+    final away = match.awayTeamScore!;
+    final date = DateHelper.getFormattedShortWeekdayDate(match.date);
+
+    Widget row(String name, int score, bool strong, bool own) => Row(
+          children: [
+            Expanded(
+              child: TeamRow(
+                name: name,
+                strong: strong,
+                badgeSize: 28,
+                logoDesign: own ? ownDesign : null,
+              ),
+            ),
+            Container(
+              width: 84,
+              constraints: const BoxConstraints(minHeight: 34),
+              alignment: Alignment.centerRight,
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: colors.track)),
+              ),
+              child: Text(
+                '$score',
+                style: styles.bodyBold.copyWith(
+                  fontSize: 20,
+                  height: 1.2,
+                  letterSpacing: 0,
+                  fontWeight: strong ? FontWeight.w800 : FontWeight.w500,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: colors.dirt,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _HistoryTeams(
-            match: match,
-            ownTeamLogoDesign: ownTeamLogoDesign,
-          ),
-        ],
-      ),
-    );
-  }
-}
+            ),
+          ],
+        );
 
-class _HistoryTeams extends StatelessWidget {
-  final PlayerMatchHistoryItem match;
-  final TeamLogoDesign? ownTeamLogoDesign;
-
-  const _HistoryTeams({
-    required this.match,
-    this.ownTeamLogoDesign,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _HistoryTeamScoreLine(
-          name: match.homeTeam,
-          score: match.homeTeamScore,
-          isOwnTeam: match.isHomeTeam,
-          ownTeamLogoDesign: ownTeamLogoDesign,
-        ),
-        const SizedBox(height: 8),
-        _HistoryTeamScoreLine(
-          name: match.awayTeam,
-          score: match.awayTeamScore,
-          isOwnTeam: !match.isHomeTeam,
-          ownTeamLogoDesign: ownTeamLogoDesign,
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoryTeamScoreLine extends StatelessWidget {
-  final String name;
-  final int? score;
-  final bool isOwnTeam;
-  final TeamLogoDesign? ownTeamLogoDesign;
-
-  const _HistoryTeamScoreLine({
-    required this.name,
-    required this.score,
-    required this.isOwnTeam,
-    this.ownTeamLogoDesign,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _HistoryTeamLine(
-            name: name,
-            isOwnTeam: isOwnTeam,
-            ownTeamLogoDesign: ownTeamLogoDesign,
-          ),
-        ),
-        const SizedBox(width: 12),
-        _HistoryScore(
-          score: score,
-          isOwnTeam: isOwnTeam,
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoryTeamLine extends StatelessWidget {
-  final String name;
-  final bool isOwnTeam;
-  final TeamLogoDesign? ownTeamLogoDesign;
-
-  const _HistoryTeamLine({
-    required this.name,
-    required this.isOwnTeam,
-    this.ownTeamLogoDesign,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return TeamBadgeLabel(
-      teamName: name,
-      teamId: stableTeamSeed(name),
-      logoDesign: isOwnTeam ? ownTeamLogoDesign : null,
-      radius: 8,
-      badgePadding: 2,
-      isHighlighted: isOwnTeam,
-      showShadow: false,
-      labelStyle: styles.body3.copyWith(
-        color: isOwnTeam ? appColors.dirt : appColors.textSecondary,
-        fontSize: 15,
-        fontWeight: isOwnTeam ? FontWeight.w900 : FontWeight.w600,
-      ),
-      layout: TeamBadgeLabelLayout.horizontal,
-    );
-  }
-}
-
-class _HistoryScore extends StatelessWidget {
-  final int? score;
-  final bool isOwnTeam;
-
-  const _HistoryScore({
-    required this.score,
-    required this.isOwnTeam,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return SizedBox(
-      width: 24,
-      child: Text(
-        score?.toString() ?? '-',
-        maxLines: 1,
-        textAlign: TextAlign.end,
-        style: styles.subtitle2.copyWith(
-          color: isOwnTeam ? appColors.dirt : appColors.textSecondary,
-          fontWeight: isOwnTeam ? FontWeight.w900 : FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _DatePill extends StatelessWidget {
-  final DateTime date;
-
-  const _DatePill({required this.date});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: appColors.offWhite,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return KopaCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            date.day.toString().padLeft(2, '0'),
-            style: styles.caption3.copyWith(
-              color: appColors.dirt,
-              fontWeight: FontWeight.w800,
-              fontSize: 10,
+            '${date[0].toUpperCase()}${date.substring(1)}',
+            style: styles.bodyBold.copyWith(
+              fontSize: 14,
+              height: 1.25,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w600,
+              color: colors.textSecondary,
             ),
           ),
-          const SizedBox(width: 4),
-          Text(
-            _monthLabel(date.month),
-            style: styles.caption3.copyWith(
-              color: appColors.textSecondary,
-              fontWeight: FontWeight.w800,
-              fontSize: 10,
-            ),
-          ),
+          const SizedBox(height: 7),
+          row(match.homeTeam, home, home >= away, match.isHomeTeam),
+          row(match.awayTeam, away, away >= home, !match.isHomeTeam),
         ],
-      ),
-    );
-  }
-
-  String _monthLabel(int month) {
-    const months = [
-      'jan',
-      'feb',
-      'mar',
-      'apr',
-      'maj',
-      'jun',
-      'jul',
-      'aug',
-      'sep',
-      'okt',
-      'nov',
-      'dec',
-    ];
-    return months[month - 1].toUpperCase();
-  }
-}
-
-class _MatchIndicators extends StatelessWidget {
-  final PlayerMatchHistoryItem match;
-
-  const _MatchIndicators({required this.match});
-
-  @override
-  Widget build(BuildContext context) {
-    final indicators = <Widget>[
-      if (match.goalsCount > 0)
-        _CountBadge(icon: '⚽', value: match.goalsCount.toString()),
-      if (match.assistsCount > 0)
-        _CountBadge(
-            iconData: Icons.handshake, value: match.assistsCount.toString()),
-      if (match.yellowCardsCount > 0)
-        _CardIndicator(color: AppColors.of(context).sun),
-      if (match.redCardsCount > 0)
-        _CardIndicator(color: AppColors.of(context).error),
-      if (match.playerOfTheMatch) const _MotmBadge(),
-    ];
-
-    if (indicators.isEmpty) return const SizedBox.shrink();
-
-    return Wrap(
-      spacing: 6,
-      runSpacing: 4,
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: indicators,
-    );
-  }
-}
-
-class _CountBadge extends StatelessWidget {
-  final String? icon;
-  final IconData? iconData;
-  final String value;
-
-  const _CountBadge({
-    this.icon,
-    this.iconData,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: appColors.lightGrass65,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null)
-            Text(icon!, style: const TextStyle(fontSize: 12))
-          else
-            Icon(iconData, size: 12, color: appColors.primary),
-          const SizedBox(width: 4),
-          Text(
-            value,
-            style: styles.caption2.copyWith(
-              color: appColors.primary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MotmBadge extends StatelessWidget {
-  const _MotmBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).warningSurface,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(CupertinoIcons.star, size: 12, color: appColors.warning),
-          const SizedBox(width: 2),
-          Text(
-            'MOTM',
-            style: styles.caption3.copyWith(
-              color: appColors.warning,
-              fontWeight: FontWeight.w800,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CardIndicator extends StatelessWidget {
-  final Color color;
-
-  const _CardIndicator({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 14,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(2),
       ),
     );
   }

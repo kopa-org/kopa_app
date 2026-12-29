@@ -4,81 +4,63 @@
   "device": "iphone_15",
   "tappables": [
     {
-      "label": "Overblik Overblik",
-      "rect": [
-        16.0,
-        136.0,
-        107.5,
-        44.0
-      ]
-    },
-    {
-      "label": "Bødetyper",
-      "rect": [
-        202.5,
-        136.0,
-        48.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Bøder",
+      "label": "Administration",
       "rect": [
         329.0,
-        136.0,
+        67.0,
         48.0,
-        44.0
+        48.0
       ]
     },
     {
-      "label": "HOLDETS KASSE ### kr ##% af alle bøder er betalt Indsamlet ### kr Mangler ### kr Se alle spilleres bøder",
+      "label": "Betal med MobilePay, # kr.",
+      "rect": [
+        36.0,
+        277.0,
+        195.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ahmed # bøder # kr.",
       "rect": [
         16.0,
-        196.0,
+        746.0,
         361.0,
-        285.0
+        68.0
+      ]
+    },
+    {
+      "label": "Påmind Ahmed",
+      "rect": [
+        277.0,
+        756.0,
+        88.0,
+        48.0
       ]
     },
     {
       "label": "Se alle",
       "rect": [
-        307.0,
-        611.0,
-        70.0,
-        48.0
-      ]
-    },
-    {
-      "label": "MT Mads ## kr #",
-      "rect": [
-        28.0,
-        761.0,
-        107.0,
-        91.0
-      ]
-    },
-    {
-      "label": "AA Ahmed ### kr #",
-      "rect": [
-        143.0,
-        691.0,
-        107.0,
-        161.0
+        325.0,
+        840.0,
+        48.0,
+        12.0
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         768.0,
-        301.0,
+        287.0,
         64.0
       ]
     },
     {
-      "label": "Ny registrering",
+      "label": "Giv bøde",
       "rect": [
-        319.0,
+        313.0,
         768.0,
         64.0,
         64.0

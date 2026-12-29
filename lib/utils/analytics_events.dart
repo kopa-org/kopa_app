@@ -27,7 +27,6 @@ abstract final class AnalyticsEvents {
     'team_joined',
     'team_join_request_resolved',
     'team_invite_shared',
-    'team_invite_copied',
   };
 
   /// Matches, trainings and RSVP: the core weekly loop.
@@ -40,13 +39,12 @@ abstract final class AnalyticsEvents {
     'match_declined',
     'training_registered',
     'training_unregistered',
-    'match_attendance_selection_updated',
-    'match_attendance_selection_all_approved',
-    'match_squad_pick_updated',
     'match_lineup_updated',
     'match_lineup_visibility_updated',
     'match_external_player_added',
     'match_external_player_sms_opened',
+    'match_team_picked',
+    'match_players_nudged',
     'match_details_segment_selected',
     'match_details_motm_created',
     'match_details_motm_updated',
@@ -62,18 +60,22 @@ abstract final class AnalyticsEvents {
   /// Fine box.
   static const fines = {
     'fine_box_opened',
-    'fine_box_segment_selected',
     'fine_assign_started',
     'fine_assigned',
+    'fine_assign_undone',
     'fine_deleted',
     'fine_marked_paid_by_admin',
+    'fine_reminder_sent',
     'fine_mobile_pay_answered',
     'fine_deposit_started',
     'fine_deposit_completed',
     'fine_withdraw_started',
     'fine_withdraw_completed',
     'fine_type_created',
+    'fine_type_price_changed',
     'fine_type_deleted',
+    'fine_admin_changed',
+    'fine_mobile_pay_link_saved',
   };
 
   /// DBU calendar import and seasons.

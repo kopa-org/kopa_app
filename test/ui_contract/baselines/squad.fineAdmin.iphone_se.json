@@ -4,72 +4,63 @@
   "device": "iphone_se",
   "tappables": [
     {
-      "label": "JK Jonas Kasserer Målmand · Spiller · Bødeansvarlig",
+      "label": "Jonas Kasserer, Bødeansvarlig",
       "rect": [
         16.0,
-        124.0,
-        343.0,
-        76.0
+        139.0,
+        109.0,
+        155.0
       ]
     },
     {
-      "label": "SH Sofie Holdleder Stopper · Holdleder",
+      "label": "Sofie Holdleder, Holdleder",
       "rect": [
         16.0,
-        245.0,
-        343.0,
-        77.0
+        350.0,
+        109.0,
+        155.0
       ]
     },
     {
-      "label": "LL Lise Libero Back / wingback · Spiller",
+      "label": "Lise Libero, Back",
       "rect": [
-        16.0,
-        322.0,
-        343.0,
-        76.0
+        133.0,
+        350.0,
+        109.0,
+        155.0
       ]
     },
     {
-      "label": "MT Mads Testesen Midtbane · Spiller · Bødeansvarlig",
+      "label": "Mads Testesen, Bødeansvarlig",
       "rect": [
         16.0,
-        443.0,
-        343.0,
-        77.0
+        561.5,
+        109.0,
+        105.5
       ]
     },
     {
-      "label": "PP Peter Playmaker Offensiv midtbane · Spiller",
+      "label": "Peter Playmaker, Offensiv midtbane",
       "rect": [
-        16.0,
-        520.0,
-        343.0,
-        76.0
-      ]
-    },
-    {
-      "label": "AA Ahmed Angriber Angriber · Spiller",
-      "rect": [
-        16.0,
-        641.0,
-        343.0,
-        26.0
+        133.0,
+        561.5,
+        109.0,
+        105.5
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         583.0,
-        283.0,
+        269.0,
         64.0
       ]
     },
     {
       "label": "Inviter spillere",
       "rect": [
-        301.0,
+        295.0,
         583.0,
         64.0,
         64.0

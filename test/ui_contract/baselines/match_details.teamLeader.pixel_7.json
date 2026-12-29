@@ -7,135 +7,153 @@
       "label": "Tilbage",
       "rect": [
         16.0,
-        28.0,
-        44.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Kopa FC VS B.##",
-      "rect": [
-        16.0,
-        86.5,
-        380.0,
-        97.0
-      ]
-    },
-    {
-      "label": "Overblik",
-      "rect": [
-        16.0,
-        202.0,
-        190.0,
-        52.0
+        29.0,
+        48.0,
+        48.0
       ]
     },
     {
       "label": "Kampindstillinger",
       "rect": [
         348.0,
-        26.0,
+        29.0,
         48.0,
         48.0
       ]
     },
     {
-      "label": "# tilmeldte",
+      "label": "Fælledparken, bane #, åbn kort",
       "rect": [
-        206.0,
-        202.0,
-        190.0,
-        52.0
+        263.5,
+        200.0,
+        132.5,
+        68.0
       ]
     },
     {
-      "label": "Fælledparken, bane #",
+      "label": "# er med, se hvem",
       "rect": [
-        208.0,
-        441.0,
-        168.0,
-        28.0
+        16.0,
+        298.0,
+        57.0,
+        48.0
       ]
     },
     {
-      "label": "Ændr dit svar Du er tilmeldt",
+      "label": "Du er med. Ændr dit svar",
       "rect": [
-        125.0,
-        610.0,
-        162.0,
-        40.0
+        240.0,
+        300.0,
+        156.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Mangler svar: Mads Testesen, Lise Libero, Peter Playmaker",
+      "rect": [
+        32.0,
+        529.0,
+        254.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Skub til dem, der mangler svar",
+      "rect": [
+        294.0,
+        531.0,
+        86.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Afbud: Ahmed Angriber",
+      "rect": [
+        32.0,
+        577.0,
+        348.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj lånespiller",
+      "rect": [
+        32.0,
+        629.0,
+        348.0,
+        48.0
       ]
     },
     {
       "label": "Faste opgaver",
       "rect": [
-        246.0,
-        678.0,
-        150.0,
-        40.0
+        274.5,
+        725.0,
+        117.5,
+        48.0
       ]
     },
     {
-      "label": "Vask trøjer Derefter: Lise Ahmed Angriber",
+      "label": "Vask trøjer Ahmed",
       "rect": [
         16.0,
-        726.0,
+        775.0,
         380.0,
-        60.0
+        134.0
       ]
     },
     {
       "label": "Tilføj opgave til kampen",
       "rect": [
-        16.0,
-        787.0,
-        380.0,
-        40.0
+        32.0,
+        845.0,
+        348.0,
+        48.0
       ]
     },
     {
       "label": "Hjem",
       "rect": [
-        8.0,
-        835.0,
-        48.0,
-        48.0
+        20.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
-      "label": "Kampe Kampe",
+      "label": "Kampe",
       "rect": [
-        79.5,
-        835.0,
-        109.0,
-        48.0
+        94.5,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Statistik",
       "rect": [
-        212.5,
-        835.0,
-        48.0,
-        48.0
+        169.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Bødekasse",
       "rect": [
-        284.5,
-        835.0,
-        48.0,
-        48.0
+        243.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Truppen",
       "rect": [
-        356.0,
-        835.0,
-        48.0,
-        48.0
+        317.5,
+        823.0,
+        74.5,
+        56.0
       ]
     }
   ]

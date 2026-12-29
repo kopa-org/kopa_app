@@ -150,3 +150,77 @@ class FootballPitchPainter extends CustomPainter {
   bool shouldRepaint(covariant FootballPitchPainter oldDelegate) =>
       oldDelegate.lineColor != lineColor;
 }
+
+/// The pitch on match pages: white with thin green lines, so the players'
+/// colours stand out.
+class WhitePitch extends StatelessWidget {
+  final Widget? child;
+  final double borderRadius;
+  final double lineWidth;
+
+  const WhitePitch({
+    super.key,
+    this.child,
+    this.borderRadius = 20,
+    this.lineWidth = 2,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: ColoredBox(
+        color: colors.surface,
+        child: CustomPaint(
+          painter: WhitePitchPainter(
+            lineColor: colors.grass.withValues(alpha: .28),
+            lineWidth: lineWidth,
+          ),
+          child: SizedBox.expand(child: child),
+        ),
+      ),
+    );
+  }
+}
+
+class WhitePitchPainter extends CustomPainter {
+  final Color lineColor;
+  final double lineWidth;
+
+  const WhitePitchPainter({required this.lineColor, required this.lineWidth});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = lineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = lineWidth;
+    final boxHeight = size.height * .13;
+    final box = Rect.fromLTWH(size.width / 4, 0, size.width / 2, boxHeight);
+
+    // One path, so crossing lines do not get darker.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, size.height / 2)
+        ..lineTo(size.width, size.height / 2)
+        ..moveTo(box.left, 0)
+        ..lineTo(box.left, boxHeight)
+        ..lineTo(box.right, boxHeight)
+        ..lineTo(box.right, 0)
+        ..moveTo(box.left, size.height)
+        ..lineTo(box.left, size.height - boxHeight)
+        ..lineTo(box.right, size.height - boxHeight)
+        ..lineTo(box.right, size.height)
+        ..addOval(Rect.fromCircle(
+          center: size.center(Offset.zero),
+          radius: size.width * .15,
+        )),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(WhitePitchPainter old) =>
+      old.lineColor != lineColor || old.lineWidth != lineWidth;
+}

@@ -3,35 +3,28 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kopa/component/avatar/team_badge_label.dart';
-import 'package:kopa/component/card/match_hero_card.dart';
-import 'package:kopa/component/card/player_positions_card.dart';
-import 'package:kopa/component/match/match_poll_details_card.dart';
-import 'package:kopa/component/match/player_of_match_summary_card.dart';
+import 'package:kopa/component/match/match_page_scaffold.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/auth_state.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/page/match/match_details_page.dart';
+import 'package:kopa/page/match/post_match_details_page.dart';
 import 'package:kopa/repositories/auth_repository.dart';
-import 'package:kopa/theme/app_theme.dart';
 import 'package:kopa/theme/app_colors.dart';
+import 'package:kopa/theme/app_theme.dart';
 
 void main() {
+  const header = ValueKey('match-page-header');
+  const teamSection = ValueKey('match-team-section');
+
   for (final (platform, variant) in [
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS])
-      for (final variant in [
-        'pending',
-        'attending',
-        'declined',
-        'training',
-        'scored'
-      ])
+      for (final variant in ['pending', 'attending', 'declined', 'training'])
         (platform, variant),
   ]) {
-    testWidgets(
-        '$platform $variant stays in place after hero flight and loading',
+    testWidgets('$platform $variant stays in place while it loads',
         (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -41,132 +34,55 @@ void main() {
       final user = _user();
       final auth = _AuthenticatedCubit(user);
       addTearDown(auth.close);
-      final initialMatch = _match(variant, location: 'Home stadium');
       final matchResponse = Completer<MatchDetails>();
       final squadResponse = Completer<List<UserDetails>>();
       var matchStarted = false;
       var squadStarted = false;
-      const heroTag = 'home-match-42-home_hero';
 
       await tester.pumpWidget(_app(
         auth: auth,
         platform: platform,
-        home: Builder(builder: (context) {
-          return Scaffold(
-            body: Column(children: [
-              Row(children: [
-                for (final side in TeamSide.values)
-                  TeamBadgeLabel(
-                    teamName: side == TeamSide.home ? 'Kopa IF' : 'Fremad',
-                    teamId: side.index + 1,
-                    heroTag: MatchHeroCard.logoHeroTag(heroTag, side),
-                  ),
-              ]),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => MatchDetailsPage(
-                    matchId: 42,
-                    initialMatch: initialMatch,
-                    heroTag: heroTag,
-                    showBottomNavigationBar: false,
-                    loadMatch: (id) {
-                      expect(id, 42);
-                      matchStarted = true;
-                      return matchResponse.future;
-                    },
-                    loadSquad: () {
-                      squadStarted = true;
-                      return squadResponse.future;
-                    },
-                  ),
-                )),
-                child: const Text('Open match'),
-              ),
-            ]),
-          );
-        }),
+        home: MatchDetailsPage(
+          matchId: 42,
+          initialMatch: _match(variant, location: 'Home stadium'),
+          showBottomNavigationBar: false,
+          loadMatch: (id) {
+            expect(id, 42);
+            matchStarted = true;
+            return matchResponse.future;
+          },
+          loadSquad: () {
+            squadStarted = true;
+            return squadResponse.future;
+          },
+        ),
       ));
-
-      await tester.tap(find.text('Open match'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
       // Both requests must start before either response is available.
       expect(matchStarted, isTrue);
       expect(squadStarted, isTrue);
-      expect(
-          tester
-              .widget<MatchHeroCard>(find.byType(MatchHeroCard))
-              .match
-              .location,
-          'Home stadium');
-      if (variant != 'scored') {
-        expect(find.text('Praktisk information'), findsOneWidget);
-      }
+      expect(find.text('Home stadium'), findsOneWidget);
+      expect(find.byKey(const ValueKey('match-team-count')), findsNothing);
 
-      final hero = find.byType(MatchHeroCard);
-      final header = find.byKey(const ValueKey('match-details-scroll-header'));
-      final segment =
-          find.byKey(const ValueKey('match-details-segment-overview'));
-      final initialHeroRect = tester.getRect(hero);
-      final initialHeaderRect = tester.getRect(header);
-      final initialSegmentRect = tester.getRect(segment);
-      final practicalTitle = find.text('Praktisk information');
-      final initialPracticalRect =
-          variant == 'scored' ? null : tester.getRect(practicalTitle);
-      if (variant == 'attending') {
-        final darkHeader = tester.getRect(
-          find.byKey(const ValueKey('match-details-dark-header')),
-        );
-        final rsvpCard = tester.getRect(
-          find.byKey(const ValueKey('match-rsvp-card')),
-        );
-        final status = tester.getRect(
-          find.byKey(const ValueKey('match-details-rsvp-status')),
-        );
-        expect(rsvpCard.top, greaterThan(darkHeader.bottom));
-        expect(status.top, greaterThanOrEqualTo(rsvpCard.top));
-        expect(status.top, greaterThan(initialPracticalRect!.bottom));
-        expect(status.center.dx, closeTo(rsvpCard.center.dx, 0.01));
-      }
+      final headerRect = tester.getRect(find.byKey(header));
+      final teamTop = tester.getTopLeft(find.byKey(teamSection));
+      expect(
+        tester.widget<ColoredBox>(find.byKey(header)).color,
+        variant == 'training'
+            ? AppColors.light.trainingSurface
+            : AppColors.light.matchSurface,
+      );
 
       matchResponse.complete(_match(variant, location: 'Fetched stadium'));
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.getRect(hero), initialHeroRect);
-
       squadResponse.complete([user]);
       await tester.pumpAndSettle();
-      expect(
-          tester.widget<MatchHeroCard>(hero).match.location, 'Fetched stadium');
-      expect(tester.getRect(hero), initialHeroRect);
-      expect(tester.getRect(header), initialHeaderRect);
-      expect(tester.getRect(segment), initialSegmentRect);
-      if (initialPracticalRect != null) {
-        expect(tester.getRect(practicalTitle), initialPracticalRect);
-      }
+
+      expect(find.text('Fetched stadium'), findsOneWidget);
+      expect(tester.getRect(find.byKey(header)), headerRect);
+      expect(tester.getTopLeft(find.byKey(teamSection)), teamTop);
+      expect(find.byKey(const ValueKey('match-team-count')), findsOneWidget);
       expect(tester.takeException(), isNull);
-      expect(find.byType(PlayerOfMatchSummaryCard),
-          variant == 'scored' ? findsOneWidget : findsNothing);
-      expect(find.byType(MatchPollDetailsCard), findsNothing);
-      expect(find.byKey(const ValueKey('match-add-external-player')),
-          findsNothing);
-      if (variant == 'training') {
-        expect(
-            tester
-                .widget<ColoredBox>(
-                    find.byKey(const ValueKey('match-details-dark-header')))
-                .color,
-            AppColors.light.lightSky65);
-        final track = tester.widget<Container>(
-            find.byKey(const ValueKey('match-details-dark-segment-control')));
-        expect((track.decoration! as BoxDecoration).color,
-            AppColors.light.background);
-        expect(find.byKey(const ValueKey('match-details-segment-timeline')),
-            findsNothing);
-        await tester.tap(
-            find.byKey(const ValueKey('match-details-segment-attendance')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('match-rsvp-card')), findsNothing);
-        expect(tester.takeException(), isNull);
-      }
     });
   }
 
@@ -187,54 +103,113 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('Fetched stadium'), findsOneWidget);
-    expect(find.text('Praktisk information'), findsOneWidget);
+    expect(find.byKey(const ValueKey('match-team-count')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  for (final variant in ['pending', 'scored']) {
-    testWidgets(
-        'regular player has match actions and the lineup in the overview: $variant',
-        (tester) async {
-      final user = _user(isTeamOwner: false);
-      final auth = _AuthenticatedCubit(user);
-      addTearDown(auth.close);
-      await tester.pumpWidget(_app(
-        auth: auth,
-        home: MatchDetailsPage(
-          matchId: 42,
-          initialMatch: _match(variant, location: 'Stadium'),
-          showBottomNavigationBar: false,
-          loadMatch: (_) async => _match(variant, location: 'Stadium'),
-          loadSquad: () async => [user],
-        ),
-      ));
-      await tester.pumpAndSettle();
 
-      final addExternalPlayer =
-          find.byKey(const ValueKey('match-add-external-player'));
-      expect(addExternalPlayer, findsNothing);
-      final lineup =
-          tester.widget<PlayerPositionsCard>(find.byType(PlayerPositionsCard));
-      expect(lineup.onEditFormation, isNotNull);
-      expect(lineup.onToggleVisibility, isNotNull);
-      expect(lineup.isWaitingForLineup, isFalse);
+  testWidgets('a failed load can be tried again', (tester) async {
+    final user = _user();
+    final auth = _AuthenticatedCubit(user);
+    addTearDown(auth.close);
+    var isOffline = true;
+    await tester.pumpWidget(_app(
+      auth: auth,
+      home: MatchDetailsPage(
+        matchId: 42,
+        showBottomNavigationBar: false,
+        loadMatch: (_) async => isOffline
+            ? throw Exception('offline')
+            : _match('pending', location: 'Fetched stadium'),
+        loadSquad: () async => [user],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(header), findsNothing);
+    isOffline = false;
+    await tester.tap(find.text('Prøv igen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fetched stadium'), findsOneWidget);
+  });
 
-      await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('match-register-result-action')),
-          findsOneWidget);
-      await tester.tapAt(Offset.zero);
-      await tester.pumpAndSettle();
+  testWidgets('opened from the sign-ups, the page starts at the team',
+      (tester) async {
+    final user = _user();
+    final auth = _AuthenticatedCubit(user);
+    addTearDown(auth.close);
+    await tester.pumpWidget(_app(
+      auth: auth,
+      home: MatchDetailsPage(
+        matchId: 42,
+        showBottomNavigationBar: false,
+        opensAtTeam: true,
+        loadMatch: (_) async => _match('pending', location: 'Stadium'),
+        loadSquad: () async => [user],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    // Right below the small header.
+    expect(
+      tester.getTopLeft(find.byKey(teamSection)).dy,
+      closeTo(tester.getRect(find.byKey(header)).bottom, 1),
+    );
+  });
 
-      await tester
-          .tap(find.byKey(const ValueKey('match-details-segment-attendance')));
-      await tester.pumpAndSettle();
-      expect(addExternalPlayer, findsOneWidget);
-      expect(find.byType(PlayerPositionsCard), findsNothing);
-      expect(find.text('Praktisk information'), findsNothing);
-      expect(find.byKey(const ValueKey('match-rsvp-card')), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-  }
+  testWidgets('the header shrinks to the badges and the time', (tester) async {
+    final user = _user();
+    final auth = _AuthenticatedCubit(user);
+    addTearDown(auth.close);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_app(
+      auth: auth,
+      home: MatchPageScaffold(
+        match: _match('pending', location: 'Stadium'),
+        center: const Text('2-1'),
+        collapsedCenter: const Text('small'),
+        controller: controller,
+        onRefresh: () async {},
+        children: const [SizedBox(height: 2000)],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    double opacityOf(String text) => tester
+        .widget<Opacity>(find
+            .ancestor(of: find.text(text), matching: find.byType(Opacity))
+            .first)
+        .opacity;
+    expect(opacityOf('2-1'), 1);
+    expect(opacityOf('small'), 0);
+    controller.jumpTo(600);
+    await tester.pumpAndSettle();
+    expect(opacityOf('2-1'), 0);
+    expect(opacityOf('small'), 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a match with a result opens as a played match', (tester) async {
+    final user = _user(isTeamOwner: false);
+    final auth = _AuthenticatedCubit(user);
+    addTearDown(auth.close);
+    await tester.pumpWidget(_app(
+      auth: auth,
+      home: MatchDetailsPage(
+        matchId: 42,
+        showBottomNavigationBar: false,
+        loadMatch: (_) async => _match('scored', location: 'Stadium'),
+        loadSquad: () async => [user],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(PostMatchDetailsPage), findsOneWidget);
+
+    // Everybody on the team can correct the result and the line-up.
+    await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rediger kampresultat'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('match-edit-lineup-action')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _app({

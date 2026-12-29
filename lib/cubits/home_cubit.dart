@@ -2,18 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kopa/component/home/home_schedule.dart';
 import 'package:kopa/cubits/home_state.dart';
 import 'package:kopa/model/fine_box_details.dart';
 import 'package:kopa/model/dbu_standings.dart';
 import 'package:kopa/model/match_details.dart';
+import 'package:kopa/model/in_form.dart';
+import 'package:kopa/model/match_log.dart';
 import 'package:kopa/model/season_wrapped.dart';
 import 'package:kopa/model/statistics.dart';
 import 'package:kopa/repository/fines_repository.dart';
+import 'package:kopa/repository/in_form_repository.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/onboarding_repository.dart';
 import 'package:kopa/repository/statistics_repository.dart';
 import 'package:kopa/repository/season_wrapped_repository.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
+import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/services/secure_storage_service.dart';
 import 'package:kopa/state/app_data_changes.dart';
 
@@ -21,6 +26,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// Whether the signed-in user can approve join requests (team owner).
   final bool Function() _canApproveJoinRequests;
   final Future<int> Function(int teamId) _countJoinRequests;
+  final int? Function() _currentUserId;
   StreamSubscription<Map<String, dynamic>>? _pushSubscription;
   AppLifecycleListener? _lifecycleListener;
   late final AppDataChangeSubscription _dataChanges;
@@ -30,14 +36,21 @@ class HomeCubit extends Cubit<HomeState> {
   /// a newer one.
   int _dashboardGeneration = 0;
 
+  /// Numbers each fetch of an event and remembers the newest one shown, so an
+  /// answer just saved is not undone by a fetch that started before it.
+  int _eventFetches = 0;
+  final Map<int, int> _shownEventFetch = {};
+
   /// [pushMessages] is the data of incoming push notifications: a join
   /// request push refreshes the badge right away. [watchAppLifecycle] also
   /// refreshes it whenever the app returns to the foreground. [dataChanges]
   /// (by default every write in the app) refreshes the dashboard, which shows
-  /// matches, results, polls, fines and the season state.
+  /// matches, results, polls, fines and the season state. [currentUserId]
+  /// says whose In form points to load.
   HomeCubit({
     bool Function()? canApproveJoinRequests,
     Future<int> Function(int teamId)? countJoinRequests,
+    int? Function()? currentUserId,
     Stream<Map<String, dynamic>>? pushMessages,
     Stream<AppDataChange>? dataChanges,
     bool watchAppLifecycle = false,
@@ -45,6 +58,7 @@ class HomeCubit extends Cubit<HomeState> {
         _countJoinRequests = countJoinRequests ??
             ((teamId) =>
                 OnboardingRepository().countPendingJoinRequests(teamId)),
+        _currentUserId = currentUserId ?? (() => null),
         super(const HomeState()) {
     _pushSubscription = pushMessages?.listen(_onPushMessage);
     if (watchAppLifecycle) {
@@ -123,62 +137,52 @@ class HomeCubit extends Cubit<HomeState> {
         MatchRepository.getMatchSummaries(
           forceRefresh: forceRefresh || showLoading,
         ),
-        _safeFetchStats(teamId),
-        _safeFetchFineBox(),
-        _safeFetchDbuStandings(teamId),
+        _orNull(StatisticsRepository.getStatistics(teamId)),
+        _orNull(FinesRepository.getFineBox()),
+        _orNull(TeamDbuRepository.getStandings(teamId)),
+        _orNull(StatisticsRepository.getMatchLog(teamId)),
       ]);
 
       final matches = results[0] as List<MatchDetails>;
       final statistics = results[1] as StatisticsResponse?;
       final fineBox = results[2] as FineBoxDetails?;
       final dbuStandings = results[3] as DbuStandings?;
+      final matchLog = results[4] as List<MatchLogEntry>?;
 
-      MatchDetails? nextMatch;
-      MatchDetails? lastMatch;
-
-      final now = DateTime.now();
-      final unplayedMatches = matches
-          .where((m) =>
-              !m.hasMatchBeenPlayed &&
-              m.date.isAfter(now.subtract(const Duration(days: 1))))
-          .toList();
-      unplayedMatches.sort((a, b) => a.date.compareTo(b.date));
-      if (unplayedMatches.isNotEmpty) {
-        nextMatch = unplayedMatches.first;
-      }
       // The season is over once no *match* is left; weekly trainings often
       // keep going after the last match and must not hide the season end.
-      final seasonOver = !unplayedMatches.any((m) => m.isMatch);
-
-      final playedMatches = matches.where((m) => m.hasMatchBeenPlayed).toList();
-      playedMatches.sort((a, b) => b.date.compareTo(a.date));
-      if (playedMatches.isNotEmpty) {
-        lastMatch = playedMatches.first;
-      }
-
-      if (lastMatch != null) {
-        try {
-          lastMatch = await MatchRepository.getMatch(lastMatch.id);
-        } catch (_) {
-          // The summary remains usable when the optional result details fail.
-        }
-      }
+      final seasonOver =
+          !upcomingEvents(matches, DateTime.now()).any((m) => m.isMatch);
+      final lastMatch = _latestPlayed(matches);
 
       if (isStale()) return;
       emit(state.copyWith(
         status: HomeStatus.loaded,
-        nextMatch: nextMatch,
-        lastMatch: lastMatch,
+        // The list leaves out the player of the match; keep the loaded one
+        // on screen until it is fetched again below.
+        lastMatch: lastMatch != null && lastMatch.id == state.lastMatch?.id
+            ? state.lastMatch
+            : lastMatch,
         matches: matches,
+        // Only the event on screen is fetched again; the list is newer than
+        // what was loaded for the others.
+        eventDetails: {
+          for (final MapEntry(:key, :value) in state.eventDetails.entries)
+            if (key == state.selectedEventAt(DateTime.now())?.id) key: value,
+        },
         statistics: statistics,
+        matchLog: matchLog ?? state.matchLog,
         fineBox: fineBox,
         dbuStandings: dbuStandings,
-        isRegisteringForNextMatch: false,
         errorMessage: null,
         // Back on schedule: drop any stale season-over outlook.
         seasonOutlook: seasonOver ? state.seasonOutlook : null,
         seasonWrapped: seasonOver ? state.seasonWrapped : null,
       ));
+
+      unawaited(_loadSelectedEvent());
+      unawaited(_loadLastMatch(lastMatch, isStale));
+      unawaited(_loadInForm(teamId, statistics, isStale));
 
       // Nothing left to play: find out whether the next season is out yet.
       // Loaded after the dashboard so a slow DBU lookup never blocks it.
@@ -194,15 +198,86 @@ class HomeCubit extends Cubit<HomeState> {
       if (isStale()) return;
       // A quiet refresh that fails keeps the dashboard already on screen.
       if (!showLoading && state.status == HomeStatus.loaded) {
-        emit(state.copyWith(isRegisteringForNextMatch: false));
         return;
       }
       emit(state.copyWith(
         status: HomeStatus.failure,
         errorMessage: e.toString(),
-        isRegisteringForNextMatch: false,
       ));
     }
+  }
+
+  static MatchDetails? _latestPlayed(List<MatchDetails> matches) {
+    MatchDetails? latest;
+    for (final match in matches) {
+      if (match.hasMatchBeenPlayed &&
+          (latest == null || match.date.isAfter(latest.date))) {
+        latest = match;
+      }
+    }
+    return latest;
+  }
+
+  Future<void> _loadLastMatch(
+    MatchDetails? match,
+    bool Function() isStale,
+  ) async {
+    if (match == null) return;
+    final details = await _orNull(MatchRepository.getMatch(match.id));
+    // The summary remains usable when the optional details fail.
+    if (details != null && !isStale()) emit(state.copyWith(lastMatch: details));
+  }
+
+  /// In form is a feature of its own: a team without it has no rows, and
+  /// then nothing about it is asked for or shown.
+  Future<void> _loadInForm(
+    int teamId,
+    StatisticsResponse? statistics,
+    bool Function() isStale,
+  ) async {
+    final userId = _currentUserId();
+    if (userId == null ||
+        statistics == null ||
+        !statistics.inFormRows.any((row) => row.userId == userId)) {
+      if (state.inForm != null) emit(state.copyWith(inForm: null));
+      return;
+    }
+    final breakdown = await _orNull(InFormRepository.getPlayerBreakdown(
+      teamId: teamId,
+      playerId: userId,
+      period: InFormPeriod.currentSeason,
+    ));
+    if (breakdown != null && !isStale()) {
+      emit(state.copyWith(inForm: breakdown));
+    }
+  }
+
+  /// Shows [eventId] in the big card and loads who is coming.
+  Future<void> selectEvent(int eventId) async {
+    if (state.selectedEventId == eventId) return;
+    emit(state.copyWith(selectedEventId: eventId));
+    if (!state.eventDetails.containsKey(eventId)) await _loadSelectedEvent();
+  }
+
+  Future<void> _loadSelectedEvent() async {
+    final event = state.selectedEventAt(DateTime.now());
+    if (event == null) return;
+    await _loadEvent(event.id);
+  }
+
+  Future<void> _loadEvent(int eventId) async {
+    final fetch = ++_eventFetches;
+    final details = await _orNull(MatchRepository.getMatch(eventId));
+    if (details == null || isClosed) return;
+    final squad = details.usesSquadSelection
+        ? await _orNull(UsersRepository.getSquad())
+        : null;
+    if (isClosed || fetch < (_shownEventFetch[eventId] ?? 0)) return;
+    _shownEventFetch[eventId] = fetch;
+    emit(state.copyWith(
+      eventDetails: {...state.eventDetails, eventId: details},
+      squad: squad,
+    ));
   }
 
   /// Checks DBU for the team's next season. [refresh] is the manager's
@@ -275,143 +350,37 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  Future<StatisticsResponse?> _safeFetchStats(int teamId) async {
+  /// Parts of the dashboard may fail on their own; the rest still shows.
+  static Future<T?> _orNull<T>(Future<T> request) async {
     try {
-      return await StatisticsRepository.getStatistics(teamId);
+      return await request;
     } catch (_) {
       return null;
     }
   }
 
-  Future<FineBoxDetails?> _safeFetchFineBox() async {
+  /// Saves the player's answer to an event and shows it once the server has
+  /// it, with the place it gave: in, or on the waitlist. False when it could
+  /// not be saved.
+  Future<bool> answerEvent(int eventId, {required bool going}) async {
+    if (state.savingEventId != null) return false;
+    emit(state.copyWith(savingEventId: eventId));
     try {
-      return await FinesRepository.getFineBox();
-    } catch (e) {
-      return null;
-    }
-  }
-
-  Future<DbuStandings?> _safeFetchDbuStandings(int teamId) async {
-    try {
-      return await TeamDbuRepository.getStandings(teamId);
+      // The repository publishes the change, which refreshes the dashboard.
+      await (going
+          ? MatchRepository.registerForMatch(eventId)
+          : MatchRepository.unregisterFromMatch(eventId));
     } catch (_) {
-      return null;
+      if (!isClosed) {
+        emit(state.copyWith(
+          savingEventId: null,
+          answerFailures: state.answerFailures + 1,
+        ));
+      }
+      return false;
     }
-  }
-
-  Future<void> registerForMatch(int matchId, int teamId) async {
-    if (state.isRegisteringForNextMatch) return;
-
-    final nextMatch = state.nextMatch;
-    if (nextMatch != null && nextMatch.id == matchId) {
-      emit(state.copyWith(
-        nextMatch: _nextMatchWith(
-          nextMatch,
-          isCurrentUserRegistered: true,
-          isCurrentUserSelected: nextMatch.isCurrentUserSelected,
-          // With squad selection this only takes back a withdrawal; the
-          // count is of picked players, which does not change.
-          registeredCount:
-              nextMatch.isCurrentUserRegistered || nextMatch.usesSquadSelection
-                  ? nextMatch.registeredCount
-                  : nextMatch.registeredCount + 1,
-          unavailableCount: nextMatch.unavailableCount,
-        ),
-        isRegisteringForNextMatch: true,
-      ));
-    } else {
-      emit(state.copyWith(isRegisteringForNextMatch: true));
-    }
-
-    try {
-      await MatchRepository.registerForMatch(matchId);
-      // The repository publishes the change, which refreshes the dashboard.
-      if (!isClosed) emit(state.copyWith(isRegisteringForNextMatch: false));
-    } catch (e) {
-      emit(state.copyWith(
-        isRegisteringForNextMatch: false,
-        errorMessage: e.toString(),
-      ));
-      await fetchDashboardData(teamId, showLoading: false);
-    }
-  }
-
-  Future<void> declineMatch(int matchId, int teamId) async {
-    if (state.isRegisteringForNextMatch) return;
-
-    final nextMatch = state.nextMatch;
-    if (nextMatch != null && nextMatch.id == matchId) {
-      emit(state.copyWith(
-        nextMatch: _nextMatchWith(
-          nextMatch,
-          isCurrentUserRegistered: false,
-          isCurrentUserSelected: null,
-          registeredCount: nextMatch.isCurrentUserRegistered
-              ? nextMatch.registeredCount > 0
-                  ? nextMatch.registeredCount - 1
-                  : 0
-              : nextMatch.registeredCount,
-          unavailableCount: nextMatch.unavailableCount + 1,
-        ),
-        isRegisteringForNextMatch: true,
-      ));
-    } else {
-      emit(state.copyWith(isRegisteringForNextMatch: true));
-    }
-
-    try {
-      await MatchRepository.unregisterFromMatch(matchId);
-      // The repository publishes the change, which refreshes the dashboard.
-      if (!isClosed) emit(state.copyWith(isRegisteringForNextMatch: false));
-    } catch (e) {
-      emit(state.copyWith(
-        isRegisteringForNextMatch: false,
-        errorMessage: e.toString(),
-      ));
-      await fetchDashboardData(teamId, showLoading: false);
-    }
-  }
-
-  MatchDetails _nextMatchWith(
-    MatchDetails match, {
-    required bool isCurrentUserRegistered,
-    required bool? isCurrentUserSelected,
-    required int registeredCount,
-    required int unavailableCount,
-  }) {
-    return MatchDetails(
-      id: match.id,
-      type: match.type,
-      homeTeam: match.homeTeam,
-      awayTeam: match.awayTeam,
-      date: match.date,
-      meetingTime: match.meetingTime,
-      location: match.location,
-      createdAt: match.createdAt,
-      updatedAt: match.updatedAt,
-      notes: match.notes,
-      matchPollDetails: match.matchPollDetails,
-      homeTeamScore: match.homeTeamScore,
-      awayTeamScore: match.awayTeamScore,
-      isHomeTeam: match.isHomeTeam,
-      isCurrentUserRegistered: isCurrentUserRegistered,
-      isCurrentUserAttending: isCurrentUserRegistered,
-      isCurrentUserSelected: isCurrentUserSelected,
-      registeredCount: registeredCount,
-      unavailableCount: unavailableCount,
-      selectedCount: match.selectedCount,
-      availableCount: match.availableCount,
-      externalPlayerCount: match.externalPlayerCount,
-      teamPlayerCount: match.teamPlayerCount,
-      rsvpSelectionMode: match.rsvpSelectionMode,
-      maxSignups: match.maxSignups,
-      lineupVisible: match.lineupVisible,
-      formation: match.formation,
-      latitude: match.latitude,
-      longitude: match.longitude,
-      attendanceDetailsList: match.attendanceDetailsList,
-      matchEventDetailsList: match.matchEventDetailsList,
-      playerRatingDetailsList: match.playerRatingDetailsList,
-    );
+    await _loadEvent(eventId);
+    if (!isClosed) emit(state.copyWith(savingEventId: null));
+    return true;
   }
 }

@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.text('Open editor'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.byKey(const ValueKey('match-editor-close')));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -97,11 +97,11 @@ void main() {
     );
     expect(benchHeader, findsOneWidget);
     expect(
-      tester.getRect(find.text('Alice Jensen')).top,
+      tester.getRect(find.text('Alice')).top,
       greaterThan(tester.getRect(benchHeader).top),
     );
     expect(
-      tester.getRect(find.text('Bob Hansen')).top,
+      tester.getRect(find.text('Bob')).top,
       greaterThan(tester.getRect(benchHeader).top),
     );
   });
@@ -147,13 +147,11 @@ void main() {
           .first,
     );
     expect(benchHeader, findsOneWidget);
-    expect(tester.getRect(find.text('Alice Jensen')).top,
+    expect(tester.getRect(find.text('Alice')).top,
         greaterThan(tester.getRect(benchHeader).top));
   });
 
-  testWidgets(
-      'formation changes preserve sparse starters and full player names',
-      (tester) async {
+  testWidgets('formation changes preserve sparse starters', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -184,9 +182,8 @@ void main() {
     await tester.tap(find.text('Formation 3-2-1'));
     await tester.pumpAndSettle();
     final benchTop = tester.getRect(find.text('Bænken (1 spillere)')).top;
-    expect(tester.getRect(find.text('Nicklas Hansen')).top, lessThan(benchTop));
-    expect(tester.getRect(find.text('Christian Andersen')).top,
-        greaterThan(benchTop));
+    expect(tester.getRect(find.text('Nicklas')).top, lessThan(benchTop));
+    expect(tester.getRect(find.text('Christian')).top, greaterThan(benchTop));
     expect(tester.takeException(), isNull);
   });
 
@@ -230,7 +227,7 @@ void main() {
     );
     expect(benchHeader, findsOneWidget);
     expect(
-      tester.getRect(find.text('Guest Player')).top,
+      tester.getRect(find.text('Guest')).top,
       greaterThan(tester.getRect(benchHeader).top),
     );
   });
@@ -266,7 +263,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final player = find.text('Alice Jensen');
+    final player = find.text('Alice');
     final emptyBench = find.text('Ingen spillere på bænken');
     final gesture = await tester.startGesture(tester.getRect(player).center);
     await tester.pump(const Duration(milliseconds: 600));
@@ -320,11 +317,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final alice = find.text('Alice Jensen');
-    final bob = find.text('Bob Hansen');
+    final alice = find.text('Alice');
+    final bob = find.text('Bob');
     final aliceCenter = tester.getRect(alice).center;
     final bobCenter = tester.getRect(bob).center;
-    expect(aliceCenter.dy, lessThan(bobCenter.dy));
+    // The goalkeeper stands at the bottom.
+    expect(aliceCenter.dy, greaterThan(bobCenter.dy));
 
     final gesture = await tester.startGesture(aliceCenter);
     await tester.pump(const Duration(milliseconds: 600));
@@ -334,8 +332,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bænken (0 spillere)'), findsOneWidget);
-    expect(tester.getRect(find.text('Alice Jensen')).top,
-        greaterThan(tester.getRect(find.text('Bob Hansen')).top));
+    expect(tester.getRect(find.text('Alice')).top,
+        lessThan(tester.getRect(find.text('Bob')).top));
   });
 
   testWidgets('warns before leaving after an unsaved lineup edit',
@@ -392,7 +390,7 @@ void main() {
     await tester.tap(find.text('Open editor'));
     await tester.pumpAndSettle();
 
-    final player = find.text('Alice Jensen');
+    final player = find.text('Alice');
     final emptyBench = find.text('Ingen spillere på bænken');
     final gesture = await tester.startGesture(tester.getRect(player).center);
     await tester.pump(const Duration(milliseconds: 600));

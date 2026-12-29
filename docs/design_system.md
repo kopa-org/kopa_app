@@ -11,18 +11,29 @@ Rethink Sans typography, mint/green palette, Jord text, and supplied artwork.
   headings 20, body text 16, supporting text 14, and metadata at least 12.
   Display scores can use 32–40. Let text grow with the user's text scale.
 - Use 16px page gutters and card padding, 12px item gaps, and 24px section gaps.
-- Controls use 12px corners, standard cards 16px, and hero panels/sheets 28px.
-  Avatars stay circular and status/filter chips use pill shapes.
+- Buttons, chips and tabs are pills. Cards use 20px corners, fields 16px, and
+  the match card and sheets 28px. Players are circles in the colour of their
+  line (`PlayerCircle`), or shirts (`PlayerShirt`) where they are the subject.
+- Colour tells what something is: green for a match, blue for a training, and
+  the tints (`tintBlue`, `tintGreen`, …) for numbers in `TintTile`.
 - Use `Button` with primary, secondary, tertiary, or destructive roles.
-  Primary is mint/Jord; secondary is white/Jord. Loading and disabled actions
+  Primary is Kopa green/white; secondary is white/Jord. Loading and disabled actions
   cannot be activated. Buttons wrap long labels and have a 48px minimum height.
   `FullWidthButton` and `ButtonSmall` delegate to the same implementation.
-- `KopaCard` owns the standard content surface and tap feedback;
-  `HomeBentoCard` delegates to it. Avoid adding local borders and shadows.
+- Use `KopaIcons` for icons and `KopaLoader` (the walking hand) for loading.
+- Who is coming, and the player's own answer, follow one set of rules:
+  `MatchTeam` and `matchRsvpStatusFor`. Every screen goes through them, so no
+  two screens can disagree.
+- `KopaCard` owns the standard content surface and tap feedback. Avoid
+  adding local borders and shadows.
 - Use semantic foreground/surface pairs from `AppColors` for status text.
   Brand swatches are not interchangeable with readable small-text colors.
 - Keep routine statistics neutral; communicate state through labels as well as
   color. Preserve team identity, provider names, and platform navigation behavior.
+- The typeface is one family (`Rethink Sans` in `pubspec.yaml`), so
+  `copyWith(fontWeight:)` gives the real weight.
+- Charts over matches show the latest 10 with a swipe back to older ones;
+  totals always cover the whole season.
 - Localize new user-facing copy through the paired ARB files.
 
 ## Review and verification

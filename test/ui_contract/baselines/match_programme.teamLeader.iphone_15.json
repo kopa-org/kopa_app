@@ -4,72 +4,81 @@
   "device": "iphone_15",
   "tappables": [
     {
-      "label": "Sæson Efterår ####. Skift sæson",
+      "label": "Sæson Efterår #. Skift sæson",
       "rect": [
-        20.0,
-        108.0,
-        191.5,
+        224.0,
+        67.0,
+        149.0,
         44.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK <day> ##. <month> Tilmeldt Sejr Kopa FC # Frederiksberg BK #",
+      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK Kopa FC Frederiksberg BK # # <day> #. <month> Sejr",
       "rect": [
         16.0,
-        168.0,
+        127.0,
         361.0,
-        113.0
+        100.0
       ]
     },
     {
-      "label": "Indtast kampens resultat <day> ##. <month> Tilmeldt ##:## Kopa FC Vanløse IF",
+      "label": "Åbn kamp: Kopa FC vs Vanløse IF Kopa FC Vanløse IF <day> #. <month>",
       "rect": [
         16.0,
-        289.0,
+        235.0,
         361.0,
-        113.0
+        100.0
       ]
     },
     {
       "label": "Indtast kampens resultat",
       "rect": [
-        329.0,
-        289.0,
-        48.0,
+        278.0,
+        273.0,
+        83.0,
         48.0
       ]
     },
     {
-      "label": "Åbn træning <day> ##. <month> ##:## Træning Fælledparken, bane #",
+      "label": "Åbn træning",
       "rect": [
         16.0,
-        410.0,
+        374.0,
         361.0,
-        97.0
+        100.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs B.## <day> ##. <month> Tilmeldt ##:## Kopa FC B.##",
+      "label": "Kommer du?",
+      "rect": [
+        244.0,
+        374.0,
+        125.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs B.# Kopa FC B.# #:# mød #:# <day> #. <month> Tilmeldt",
       "rect": [
         16.0,
-        515.0,
+        482.0,
         361.0,
-        113.0
+        100.0
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         768.0,
-        301.0,
+        287.0,
         64.0
       ]
     },
     {
       "label": "Opret begivenhed",
       "rect": [
-        319.0,
+        313.0,
         768.0,
         64.0,
         64.0

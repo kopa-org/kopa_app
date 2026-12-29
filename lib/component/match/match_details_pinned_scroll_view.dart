@@ -10,6 +10,10 @@ class MatchDetailsPinnedScrollView extends StatelessWidget {
   final double collapsedHeaderExtent;
   final Widget body;
   final Future<void> Function()? onRefresh;
+  final ScrollController? controller;
+
+  /// Shown above the header while the page is pulled down.
+  final Color? backdropColor;
 
   const MatchDetailsPinnedScrollView({
     super.key,
@@ -18,16 +22,20 @@ class MatchDetailsPinnedScrollView extends StatelessWidget {
     required this.collapsedHeaderExtent,
     required this.body,
     this.onRefresh,
+    this.controller,
+    this.backdropColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final background = AppColors.of(context).background;
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     return ColoredBox(
-      color: AppColors.of(context).background,
+      color: backdropColor ?? background,
       child: LayoutBuilder(builder: (context, viewport) {
         final scrollView = CustomScrollView(
           key: const ValueKey('match-details-scroll'),
+          controller: controller,
           physics: AlwaysScrollableScrollPhysics(
             parent: isIOS
                 ? const BouncingScrollPhysics()
@@ -51,7 +59,7 @@ class MatchDetailsPinnedScrollView extends StatelessWidget {
                   minHeight: (viewport.maxHeight - collapsedHeaderExtent)
                       .clamp(0.0, double.infinity),
                 ),
-                child: body,
+                child: ColoredBox(color: background, child: body),
               ),
             ),
           ],

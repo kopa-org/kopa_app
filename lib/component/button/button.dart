@@ -12,6 +12,10 @@ class Button extends StatelessWidget {
   final bool enabled;
   final bool loading;
   final IconData? icon;
+
+  /// An icon that is not an [IconData], such as a KopaIcon. Takes the place
+  /// of [icon].
+  final Widget? leading;
   final double? width;
   final ButtonVariant variant;
   final Color? backgroundColor;
@@ -25,6 +29,7 @@ class Button extends StatelessWidget {
     this.enabled = true,
     this.loading = false,
     this.icon,
+    this.leading,
     this.width,
     this.variant = ButtonVariant.primary,
     this.backgroundColor,
@@ -66,8 +71,7 @@ class Button extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: styles.button,
           elevation: 0,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: const StadiumBorder(),
         ),
         child: Row(
           mainAxisSize:
@@ -80,6 +84,9 @@ class Button extends StatelessWidget {
                 height: 18,
                 child: AppSpinner(radius: 9, color: foreground),
               ),
+              const SizedBox(width: 8),
+            ] else if (leading != null) ...[
+              leading!,
               const SizedBox(width: 8),
             ] else if (icon != null) ...[
               Icon(icon, size: 20),

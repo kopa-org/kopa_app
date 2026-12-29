@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kopa/component/button/full_width_button.dart';
+import 'package:kopa/component/avatar/team_shirt.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/team_logo_design_editor.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/onboarding_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/team_logo_design.dart';
+import 'package:kopa/pages/start/start_controls.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 
@@ -49,28 +50,46 @@ class _TeamLogoDesignPageState extends State<TeamLogoDesignPage> {
       title: l10n.teamLogoEditTitle,
       showBackButton: true,
       backgroundColor: appColors.background,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      body: SafeArea(
+        top: false,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TeamLogoDesignEditor(
-              teamName: widget.teamName,
-              design: _design,
-              onChanged: (design) => setState(() => _design = design),
-            ),
-            const SizedBox(height: 28),
-            if (_errorMessage != null) ...[
-              Text(
-                _errorMessage!,
-                style: appTextStyles.body.copyWith(color: appColors.error),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: TeamShirt(
+                        teamName: widget.teamName,
+                        design: _design,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    TeamLogoDesignEditor(
+                      design: _design,
+                      onChanged: (design) => setState(() => _design = design),
+                    ),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        _errorMessage!,
+                        style: appTextStyles.body
+                            .copyWith(color: appColors.errorForeground),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-            ],
-            FullWidthButton(
-              buttonText: _isSaving ? l10n.teamLogoSaving : l10n.teamLogoSave,
-              icon: Icons.check,
-              onPressed: _isSaving ? () {} : _save,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: StartButton(
+                label: l10n.teamLogoSave,
+                loading: _isSaving,
+                onPressed: _save,
+              ),
             ),
           ],
         ),

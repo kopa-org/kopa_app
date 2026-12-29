@@ -1,28 +1,15 @@
-import 'package:flutter/cupertino.dart';
-import 'package:kopa/component/adaptive/app_spinner.dart';
+import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/kopa_loader.dart';
 
+/// Fills the space of a page or section while it loads.
 class LoadingIndicator extends StatelessWidget {
-  final double radius;
-  final double topSpacing;
-
-  const LoadingIndicator({
-    super.key,
-    this.radius = 15.0,
-    this.topSpacing = 50.0,
-  });
+  const LoadingIndicator({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(height: topSpacing),
-          AppSpinner(
-            radius: radius,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 48),
+          child: KopaLoader(),
+        ),
+      );
 }

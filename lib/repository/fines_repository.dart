@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:kopa/helpers/api_config.dart';
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/create_fine_type_command.dart';
 import 'package:kopa/model/create_user_fine_command.dart';
 import 'package:kopa/model/create_user_fines_command.dart';
 import 'package:kopa/model/deposit_amount_to_fine_box_command.dart';
 import 'package:kopa/model/fine_box_details.dart';
 import 'package:kopa/model/fine_type_details.dart';
+import 'package:kopa/model/reminder_result.dart';
 import 'package:kopa/services/api_client.dart';
 import 'package:kopa/state/app_data_changes.dart';
 
@@ -143,12 +145,27 @@ class FinesRepository {
     return true;
   }
 
+  /// Changes what a fine type costs. Fines already given keep their amount.
+  static Future<void> updateFineTypeAmount(int fineTypeId, int amount) async {
+    final response = await _apiClient.patchJson(
+      Uri.parse('${ApiConfig.baseUrl}/fine/type/$fineTypeId'),
+      body: {'default_amount': amount},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update fine type');
+    }
+
+    AppDataChanges.notify(AppDataChange.fines);
+  }
+
   static Future<void> deleteUserFine(int userFineId) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/fine/users/$userFineId');
 
     final response = await _apiClient.delete(url);
 
-    if (response.statusCode != 200) {
+    // Already gone, e.g. when the answer to the first try got lost.
+    if (response.statusCode != 200 && response.statusCode != 404) {
       throw Exception('Failed to delete fine');
     }
     AppDataChanges.notify(AppDataChange.fines);
@@ -185,6 +202,23 @@ class FinesRepository {
     }
 
     throw Exception('Failed to delete fine type');
+  }
+
+  /// "Påmind": reminds a player of what they owe. Fine admins only.
+  static Future<ReminderResult> remindUser(int userId) async {
+    final response = await _apiClient.postJson(
+      Uri.parse('${ApiConfig.baseUrl}/fine/users/$userId/remind'),
+    );
+    // 409: one was sent a moment ago, and the answer says when.
+    if (response.statusCode != 200 && response.statusCode != 409) {
+      throw Exception('Failed to send the reminder');
+    }
+    final sentAt = jsonDecode(response.body)['reminded_at'] as String;
+    AppDataChanges.notify(AppDataChange.fines);
+    return ReminderResult(
+      sentAt: DateHelper.parseServerTimestamp(sentAt),
+      wasSent: response.statusCode == 200,
+    );
   }
 }
 

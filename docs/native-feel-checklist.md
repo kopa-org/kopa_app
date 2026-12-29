@@ -53,7 +53,9 @@ snackbar, refresh indicator or switch is used outside these helpers.
 - [x] Page transitions and iOS swipe-back.
 - [x] Top bar: `PageScaffold` uses `CupertinoNavigationBar` on iOS and `AppBar`
       on Android.
-- [x] Tab bar: Liquid Glass bar on iOS, pill bar on Android. Tapping the active
+- [x] Tab bar: Liquid Glass bar on iOS, pill bar on Android
+      (`AndroidTabBar`). Icons only on both; the names are for screen
+      readers. Tapping the active
       tab pops to its root.
 - [x] Match details: pull-to-refresh and scroll physics per platform.
 - [x] Scroll bounce (iOS) and stretch (Android): Flutter default.
@@ -97,8 +99,7 @@ snackbar, refresh indicator or switch is used outside these helpers.
       (`showCupertinoModalBottomSheet`, 10 call sites). System controls
       fixed (decision 2); the sheet presentation and the inset grouped lists
       are unchanged on Android.
-- [x] **B6. iOS back chevron on Android** (`match_detail_template.dart`,
-      `match_polls_page.dart`).
+- [x] **B6. iOS back chevron on Android** (match details, player of the match).
 - [x] **B7. iOS slide transition on Android** (lineup editor).
 - [x] **B8. "Exit app?" prompt** removed (decision 1).
 - [x] **B9. iOS share icon on Android** now `Icons.adaptive.share`.
@@ -109,8 +110,7 @@ Tests cover behaviour and layout, not how it looks and feels.
 
 - iPhone: the "+" in the tab bar on Matches and Fine box. The tab pill
   narrows when "+" appears and widens when it leaves; the bar does not
-  animate that change. With all five tabs on a small iPhone (375 pt wide)
-  the labels are tight (they drop to 10 pt when there are five tabs).
+  animate that change.
 - iPhone: the top banner (position under the notch/Dynamic Island, on top of
   an open sheet, swipe up to dismiss).
 - iPhone: password AutoFill offers to fill and to save.

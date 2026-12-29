@@ -1,0 +1,187 @@
+{
+  "screen": "statistics_in_form",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Personlig",
+      "rect": [
+        16.0,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Holdet",
+      "rect": [
+        106.5,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Spillere",
+      "rect": [
+        196.5,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "I form",
+      "rect": [
+        287.0,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Din seneste kamp +#,#",
+      "rect": [
+        16.0,
+        348.0,
+        361.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Målmand",
+      "rect": [
+        32.0,
+        488.0,
+        91.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Stopper",
+      "rect": [
+        131.5,
+        488.0,
+        83.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Back / wingback",
+      "rect": [
+        222.5,
+        488.0,
+        136.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Defensiv midtbane",
+      "rect": [
+        32.0,
+        544.0,
+        151.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Midtbane",
+      "rect": [
+        191.5,
+        544.0,
+        92.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Offensiv midtbane",
+      "rect": [
+        32.0,
+        600.0,
+        149.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Wing",
+      "rect": [
+        189.5,
+        600.0,
+        64.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Angriber",
+      "rect": [
+        262.0,
+        600.0,
+        86.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Sådan får du point",
+      "rect": [
+        222.0,
+        680.0,
+        151.0,
+        48.0
+      ]
+    },
+    {
+      "label": "# måneder",
+      "rect": [
+        16.0,
+        730.0,
+        106.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Sæson",
+      "rect": [
+        126.0,
+        730.0,
+        78.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Alle",
+      "rect": [
+        208.5,
+        730.0,
+        57.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Filtrér ranglisten",
+      "rect": [
+        329.0,
+        728.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ahmed, nr. #, #,# point. Se kampene",
+      "rect": [
+        16.0,
+        820.0,
+        361.0,
+        32.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        768.0,
+        361.0,
+        64.0
+      ]
+    }
+  ]
+}

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -8,23 +7,27 @@ import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/event_attendance_details.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
+import 'package:kopa/theme/app_theme.dart';
 
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('da_DK');
   });
 
+  final inThreeDays = DateTime.now().add(const Duration(days: 3));
+
   testWidgets('sorts matches ascending and makes every entry actionable',
       (tester) async {
-    final upcomingMatch = _match(
+    final upcoming = _match(
       id: 1,
-      date: DateTime.utc(2027, 8, 12, 20),
+      date: DateTime(inThreeDays.year, inThreeDays.month, inThreeDays.day, 20),
+      meetingTime: DateTime(
+          inThreeDays.year, inThreeDays.month, inThreeDays.day, 19, 15),
       homeTeam: 'Kopa IF',
       awayTeam: 'Fremad',
       isCurrentUserRegistered: true,
     );
-    final completedMatch = _match(
+    final completed = _match(
       id: 2,
       date: DateTime(2026, 5, 2, 13),
       homeTeam: 'Kopa IF',
@@ -32,7 +35,7 @@ void main() {
       homeScore: 3,
       awayScore: 1,
     );
-    final earliestMatch = _match(
+    final earliest = _match(
       id: 3,
       date: DateTime(2026, 1, 9, 11),
       homeTeam: 'Østerbro',
@@ -40,328 +43,283 @@ void main() {
       homeScore: 0,
       awayScore: 2,
     );
-    MatchDetails? tappedMatch;
+    MatchDetails? tapped;
+    await _pump(tester, [completed, upcoming, earliest],
+        ownTeamName: 'Profile team name',
+        onMatchTap: (match) => tapped = match);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          extensions: <ThemeExtension<dynamic>>[
-            AppColors.light,
-            AppTextStyles.light,
-          ],
-        ),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: AllGamesCard(
-              matches: [completedMatch, upcomingMatch, earliestMatch],
-              ownTeamName: 'Profile team name',
-              currentUserId: 7,
-              onMatchTap: (match) => tappedMatch = match,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('Kommende kampe'), findsNothing);
-    expect(find.text('Tidligere kampe'), findsNothing);
     expect(find.text('Tilmeldt'), findsOneWidget);
     expect(find.text('20:00'), findsOneWidget);
+    expect(find.text('mød 19:15'), findsOneWidget);
     expect(find.text('Sejr'), findsNWidgets(2));
-    final timeChip = _chipFor(tester, '20:00');
-    expect(timeChip.status, MatchOverviewChipStatus.info);
-    expect(timeChip.icon, isNull);
-    expect(find.byIcon(CupertinoIcons.chevron_right), findsNWidgets(3));
-    expect(find.byType(Hero), findsNothing);
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('match-entry-3'))).dy,
-      lessThan(
-          tester.getTopLeft(find.byKey(const ValueKey('match-entry-2'))).dy),
-    );
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('match-entry-2'))).dy,
-      lessThan(
-          tester.getTopLeft(find.byKey(const ValueKey('match-entry-1'))).dy),
-    );
+    expect(find.text('Fre. 9. jan.'), findsOneWidget);
+    double top(int id) =>
+        tester.getTopLeft(find.byKey(ValueKey('match-entry-$id'))).dy;
+    expect(top(3), lessThan(top(2)));
+    expect(top(2), lessThan(top(1)));
 
-    final kopaLabels = tester
-        .widgetList<Text>(find.text('Kopa IF'))
-        .map((text) => text.style?.fontWeight)
-        .toList();
-    expect(kopaLabels, everyElement(FontWeight.w900));
-    expect(
-      tester.widget<Text>(find.text('Østerbro')).style?.fontWeight,
-      isNot(FontWeight.w900),
-    );
-
-    await tester.tap(find.byKey(const ValueKey('match-entry-1')));
-    await tester.pump();
-
-    expect(tappedMatch, same(upcomingMatch));
+    for (final id in [1, 2, 3]) {
+      await tester.tap(find.byKey(ValueKey('match-entry-$id')));
+      expect(tapped?.id, id);
+    }
   });
 
-  testWidgets('shows declined badge for current user decline', (tester) async {
-    final declinedMatch = _match(
-      id: 4,
-      date: DateTime.utc(2027, 8, 13, 20),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-      isCurrentUserAttending: false,
-    );
+  testWidgets('the winner stands out, and the own team before kick-off',
+      (tester) async {
+    FontWeight? weight(String text) =>
+        tester.widget<Text>(find.text(text)).style?.fontWeight;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('da'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          extensions: <ThemeExtension<dynamic>>[
-            AppColors.light,
-            AppTextStyles.light,
-          ],
-        ),
-        home: Scaffold(
-          body: AllGamesCard(
-            matches: [declinedMatch],
-            currentUserId: 7,
-            onMatchTap: (_) {},
-          ),
-        ),
+    await _pump(tester, [
+      _match(
+        id: 1,
+        date: DateTime(2026, 5, 2),
+        homeTeam: 'Kopa IF',
+        awayTeam: 'Fremad',
+        homeScore: 0,
+        awayScore: 4,
       ),
-    );
+    ]);
+    expect(find.text('Tabt'), findsOneWidget);
+    expect(weight('Fremad'), FontWeight.w700);
+    expect(weight('Kopa IF'), FontWeight.w500);
+    expect(weight('4'), FontWeight.w800);
+    expect(weight('0'), FontWeight.w500);
 
-    expect(find.text('Frameldt'), findsOneWidget);
-    expect(find.text('Tilmeldt'), findsNothing);
-    expect(find.byIcon(CupertinoIcons.xmark), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('Frameldt')).style?.color,
-      AppColors.light.errorForeground,
-    );
+    await _pump(tester, [
+      _match(id: 2, date: inThreeDays, homeTeam: 'Kopa IF', awayTeam: 'Fremad'),
+    ]);
+    expect(weight('Kopa IF'), FontWeight.w700);
+    expect(weight('Fremad'), FontWeight.w500);
   });
 
-  testWidgets('overdue result reminder opens result entry directly',
+  testWidgets('each result has its own colour', (tester) async {
+    MatchDetails result(int id, int own, int other) => _match(
+          id: id,
+          date: DateTime(2026, 5, id),
+          homeTeam: 'Kopa IF',
+          awayTeam: 'Fremad',
+          homeScore: own,
+          awayScore: other,
+        );
+    await _pump(tester, [result(1, 0, 1), result(2, 1, 1), result(3, 2, 1)]);
+
+    const colors = AppColors.light;
+    for (final (label, color) in [
+      ('Tabt', colors.errorForeground),
+      ('Uafgjort', colors.textSecondary),
+      ('Sejr', colors.successForeground),
+    ]) {
+      expect(tester.widget<Text>(find.text(label)).style?.color, color);
+    }
+    // Answers no longer matter once there is a result.
+    expect(find.text('Kommer du?'), findsNothing);
+  });
+
+  testWidgets('asks who has not answered, and lets a no be changed',
+      (tester) async {
+    final asked = <int>[];
+    MatchDetails? opened;
+    await _pump(
+      tester,
+      [
+        _match(id: 1, date: inThreeDays, homeTeam: 'Kopa IF', awayTeam: 'A'),
+        _match(
+          id: 2,
+          date: inThreeDays.add(const Duration(days: 1)),
+          homeTeam: 'Kopa IF',
+          awayTeam: 'B',
+          isCurrentUserAttending: false,
+        ),
+      ],
+      onMatchTap: (match) => opened = match,
+      onAnswer: (match) => asked.add(match.id),
+    );
+
+    final question = find.byKey(const ValueKey('match-answer-1'));
+    expect(tester.getSize(question).height, greaterThanOrEqualTo(48));
+    await tester.tap(question);
+    expect(tester.widget<Text>(find.text('Afbud')).style?.color,
+        AppColors.light.errorForeground);
+    await tester.tap(find.byKey(const ValueKey('match-answer-2')));
+    expect(asked, [1, 2]);
+    expect(opened, isNull);
+  });
+
+  testWidgets('a past season asks nobody', (tester) async {
+    await _pump(tester, [
+      _match(id: 1, date: inThreeDays, homeTeam: 'Kopa IF', awayTeam: 'A'),
+    ]);
+    expect(find.text('Kommer du?'), findsNothing);
+  });
+
+  testWidgets('a missing result is entered from the list, the rest opens',
       (tester) async {
     MatchDetails? resultMatch;
     MatchDetails? openedMatch;
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    final overdueMatch = _match(
-      id: 9,
-      date: DateTime.now().subtract(const Duration(hours: 2)),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('da'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          extensions: <ThemeExtension<dynamic>>[
-            AppColors.light,
-            AppTextStyles.light,
-          ],
+    await _pump(
+      tester,
+      [
+        _match(
+          id: 9,
+          date: DateTime.now().subtract(const Duration(hours: 2)),
+          homeTeam: 'Kopa IF',
+          awayTeam: 'Fremad',
         ),
-        home: Scaffold(
-          body: AllGamesCard(
-            matches: [overdueMatch],
-            canManageTeam: true,
-            onMatchTap: (match) => openedMatch = match,
-            onEnterResult: (match) => resultMatch = match,
-          ),
-        ),
-      ),
+      ],
+      onMatchTap: (match) => openedMatch = match,
+      onEnterResult: (match) => resultMatch = match,
+      onAnswer: (_) {},
     );
 
-    final icon = tester.widget<Icon>(find.byIcon(Icons.info_outline));
-    expect(icon.color, AppColors.light.dirt);
-    expect(
-      tester.getRect(find.byIcon(Icons.info_outline)).right,
-      greaterThan(
-        tester.getRect(find.byKey(const ValueKey('match-entry-9'))).right - 50,
-      ),
-    );
-    expect(
-      tester.getRect(find.byIcon(Icons.info_outline)).top,
-      lessThan(
-        tester.getRect(find.byKey(const ValueKey('match-entry-9'))).center.dy,
-      ),
-    );
-    final reminderCircle = tester.widget<Container>(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.info_outline),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    expect(
-      (reminderCircle.decoration! as BoxDecoration).color,
-      AppColors.light.sunset,
-    );
-
-    await tester.tap(find.byKey(const ValueKey('match-result-reminder')));
-    await tester.pumpAndSettle();
-
-    // The reminder goes straight to result entry: no dialog, no match page.
+    expect(find.text('Kommer du?'), findsNothing);
+    await tester.tap(find.text('Resultat'));
     expect(resultMatch?.id, 9);
     expect(openedMatch, isNull);
-    expect(find.byType(AlertDialog), findsNothing);
+
+    await tester.tap(find.text('Fremad'), warnIfMissed: false);
+    expect(openedMatch?.id, 9);
   });
 
-  testWidgets('uses shared title-case typography for match status chips',
+  testWidgets('today is marked before the first event from today on',
       (tester) async {
-    final finishedMatch = _match(
-      id: 5,
-      date: DateTime(2026, 5, 1, 19),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-      isCurrentUserRegistered: true,
-    );
-    final lossMatch = _match(
-      id: 6,
-      date: DateTime(2026, 5, 2, 19),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-      homeScore: 0,
-      awayScore: 1,
-      isCurrentUserAttending: false,
-    );
-    final drawMatch = _match(
-      id: 7,
-      date: DateTime(2026, 5, 3, 19),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-      homeScore: 1,
-      awayScore: 1,
-    );
-    final winMatch = _match(
-      id: 8,
-      date: DateTime(2026, 5, 4, 19),
-      homeTeam: 'Kopa IF',
-      awayTeam: 'Fremad',
-      homeScore: 2,
-      awayScore: 1,
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          extensions: <ThemeExtension<dynamic>>[
-            AppColors.light,
-            AppTextStyles.light,
-          ],
-        ),
-        home: Scaffold(
-          body: AllGamesCard(
-            matches: [finishedMatch, lossMatch, drawMatch, winMatch],
-            currentUserId: 7,
-            onMatchTap: (_) {},
-          ),
-        ),
+    final matches = [
+      _match(
+        id: 1,
+        date: DateTime.now().subtract(const Duration(days: 3)),
+        homeTeam: 'Kopa IF',
+        awayTeam: 'A',
+        homeScore: 1,
+        awayScore: 0,
       ),
-    );
+      _match(id: 2, date: inThreeDays, homeTeam: 'Kopa IF', awayTeam: 'B'),
+    ];
+    final today = find.byKey(const ValueKey('match-list-today'));
 
-    expect(find.text('19:00'), findsOneWidget);
-    expect(find.text('Tabt'), findsOneWidget);
-    expect(find.text('Uafgjort'), findsOneWidget);
-    expect(find.text('Tilmeldt'), findsOneWidget);
-    expect(find.text('Frameldt'), findsOneWidget);
-    expect(find.text('FÆRDIG'), findsNothing);
-    expect(find.text('TABT'), findsNothing);
-    expect(find.text('UAFGJORT'), findsNothing);
-    expect(find.text('Sejr'), findsOneWidget);
-
-    final registeredStyle = tester.widget<Text>(find.text('Tilmeldt')).style!;
-    for (final label in ['Tabt', 'Uafgjort', 'Frameldt']) {
-      final style = tester.widget<Text>(find.text(label)).style!;
-      expect(style.fontFamily, registeredStyle.fontFamily);
-      expect(style.fontSize, registeredStyle.fontSize);
-      expect(style.fontWeight, registeredStyle.fontWeight);
-      expect(style.height, registeredStyle.height);
-      expect(style.letterSpacing, registeredStyle.letterSpacing);
-    }
-
-    final registeredChip = _chipFor(tester, 'Tilmeldt');
-    final winChip = _chipFor(tester, 'Sejr');
-    final declinedChip = _chipFor(tester, 'Frameldt');
-    final lossChip = _chipFor(tester, 'Tabt');
-
-    expect(winChip.status, registeredChip.status);
-    expect(lossChip.status, declinedChip.status);
-
-    final registeredDecoration = _chipDecoration(tester, 'Tilmeldt');
-    for (final label in ['Sejr']) {
-      expect(
-        _chipDecoration(tester, label).color,
-        registeredDecoration.color,
-      );
-      expect(
-        tester.widget<Text>(find.text(label)).style?.color,
-        registeredStyle.color,
-      );
-    }
-    final declinedDecoration = _chipDecoration(tester, 'Frameldt');
-    expect(_chipDecoration(tester, 'Tabt').color, declinedDecoration.color);
+    await _pump(tester, matches, showToday: true);
+    expect(tester.widget<Text>(today).data, startsWith('I dag, '));
+    final y = tester.getTopLeft(today).dy;
     expect(
-      tester.widget<Text>(find.text('Tabt')).style?.color,
-      tester.widget<Text>(find.text('Frameldt')).style?.color,
-    );
+        y,
+        greaterThan(
+            tester.getTopLeft(find.byKey(const ValueKey('match-entry-1'))).dy));
+    expect(
+        y,
+        lessThan(
+            tester.getTopLeft(find.byKey(const ValueKey('match-entry-2'))).dy));
+
+    await _pump(tester, matches);
+    expect(today, findsNothing);
+    await _pump(tester, matches.take(1).toList(), showToday: true);
+    expect(today, findsNothing);
+  });
+
+  testWidgets('says today and tomorrow in front of the date', (tester) async {
+    final now = DateTime.now();
+    DateTime noon(int days) =>
+        DateTime(now.year, now.month, now.day + days, 12);
+    await _pump(tester, [
+      for (final days in [0, 1, 2])
+        _match(
+            id: days + 1,
+            date: noon(days),
+            homeTeam: 'Kopa IF',
+            awayTeam: 'A',
+            homeScore: 1,
+            awayScore: 1),
+    ]);
+    expect(find.textContaining('I dag, '), findsOneWidget);
+    expect(find.textContaining('I morgen, '), findsOneWidget);
   });
 
   testWidgets('renders training without opponent or result controls',
       (tester) async {
-    final date = DateTime(2027, 8, 14, 18);
-    final training = MatchDetails(
-      id: 20,
-      type: MatchDetails.trainingType,
-      date: date,
-      location: 'Træningsbanen',
-      category: 'Pasninger',
-      createdAt: date,
-      updatedAt: date,
-      isCurrentUserRegistered: true,
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('da'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          extensions: <ThemeExtension<dynamic>>[
-            AppColors.light,
-            AppTextStyles.light,
-          ],
-        ),
-        home: Scaffold(
-          body: AllGamesCard(
-            matches: [training],
-            canManageTeam: true,
-            onMatchTap: (_) {},
+    final date =
+        DateTime(inThreeDays.year, inThreeDays.month, inThreeDays.day, 18);
+    await _pump(
+        tester,
+        [
+          MatchDetails(
+            id: 20,
+            type: MatchDetails.trainingType,
+            date: date,
+            location: 'Træningsbanen',
+            category: 'Pasninger',
+            createdAt: date,
+            updatedAt: date,
+            isCurrentUserRegistered: true,
           ),
-        ),
-      ),
-    );
+          MatchDetails(
+            id: 21,
+            type: MatchDetails.trainingType,
+            date: DateTime.now().subtract(const Duration(days: 2)),
+            location: '',
+            createdAt: date,
+            updatedAt: date,
+          ),
+        ],
+        onEnterResult: (_) {});
 
-    expect(find.text('Træning'), findsOneWidget);
-    expect(find.text('Pasninger'), findsOneWidget);
+    expect(find.text('Træning'), findsNWidgets(2));
+    expect(find.text('Pasninger · Træningsbanen'), findsOneWidget);
     expect(find.text('18:00'), findsOneWidget);
-    final timeChip = _chipFor(tester, '18:00');
-    expect(timeChip.status, MatchOverviewChipStatus.info);
-    expect(timeChip.icon, isNull);
-    expect(find.byIcon(CupertinoIcons.calendar), findsOneWidget);
-    expect(find.textContaining('Træningsbanen'), findsOneWidget);
-    expect(find.text('Hjemme'), findsNothing);
-    expect(find.text('Ude'), findsNothing);
-    expect(find.byKey(const ValueKey('match-result-reminder')), findsNothing);
+    expect(find.text('Tilmeldt'), findsOneWidget);
+    expect(find.text('Resultat'), findsNothing);
     expect(find.byKey(const ValueKey('training-entry-20')), findsOneWidget);
+  });
+
+  testWidgets('large text fits a small phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      [
+        _match(
+          id: 1,
+          date: inThreeDays,
+          meetingTime: inThreeDays,
+          homeTeam: 'Boldklubben Frem af 1886',
+          awayTeam: 'Kopa IF',
+        ),
+        _match(
+          id: 2,
+          date: DateTime.now().subtract(const Duration(days: 1)),
+          homeTeam: 'Boldklubben Frem af 1886',
+          awayTeam: 'Kopa IF',
+        ),
+      ],
+      onAnswer: (_) {},
+      onEnterResult: (_) {},
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  test('results are counted from the own team\'s side', () {
+    expect(
+      ownTeamResults([
+        _match(
+            id: 1,
+            date: DateTime(2026, 5, 1),
+            homeTeam: 'Fremad',
+            awayTeam: 'Kopa IF',
+            homeScore: 0,
+            awayScore: 2),
+        _match(
+            id: 2,
+            date: DateTime(2026, 5, 2),
+            homeTeam: 'Kopa IF',
+            awayTeam: 'Skjold',
+            homeScore: 0,
+            awayScore: 2),
+        _match(
+            id: 3,
+            date: DateTime(2026, 5, 3),
+            homeTeam: 'Kopa IF',
+            awayTeam: 'Vanløse'),
+      ], 'Kopa IF'),
+      [MatchResultStatus.win, MatchResultStatus.loss],
+    );
   });
 
   for (final (mode, selected, visible, past, plays, label) in [
@@ -399,7 +357,6 @@ void main() {
             ],
             currentUserId: 1,
             currentUserPlaysMatches: plays,
-            canManageTeam: false,
             onMatchTap: (_) {},
           ),
         ),
@@ -411,26 +368,34 @@ void main() {
   }
 }
 
-MatchOverviewChip _chipFor(WidgetTester tester, String label) {
-  return tester.widget<MatchOverviewChip>(
-    find.byWidgetPredicate(
-      (widget) => widget is MatchOverviewChip && widget.label == label,
-    ),
-  );
-}
-
-BoxDecoration _chipDecoration(WidgetTester tester, String label) {
-  return tester
-      .widget<Container>(
-        find
-            .ancestor(
-              of: find.text(label),
-              matching: find.byType(Container),
-            )
-            .first,
-      )
-      .decoration! as BoxDecoration;
-}
+Future<void> _pump(
+  WidgetTester tester,
+  List<MatchDetails> matches, {
+  String? ownTeamName = 'Kopa IF',
+  ValueChanged<MatchDetails>? onMatchTap,
+  ValueChanged<MatchDetails>? onAnswer,
+  ValueChanged<MatchDetails>? onEnterResult,
+  bool showToday = false,
+}) =>
+    tester.pumpWidget(MaterialApp(
+      locale: const Locale('da'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: AllGamesCard(
+            matches: matches,
+            ownTeamName: ownTeamName,
+            currentUserId: 7,
+            onMatchTap: onMatchTap ?? (_) {},
+            onAnswer: onAnswer,
+            onEnterResult: onEnterResult,
+            showToday: showToday,
+          ),
+        ),
+      ),
+    ));
 
 MatchDetails _match({
   required int id,
@@ -442,6 +407,7 @@ MatchDetails _match({
   bool isHomeTeam = true,
   bool isCurrentUserRegistered = false,
   bool? isCurrentUserAttending,
+  DateTime? meetingTime,
   List<EventAttendanceDetails> attendanceDetailsList = const [],
 }) {
   return MatchDetails(
@@ -457,6 +423,7 @@ MatchDetails _match({
     isHomeTeam: isHomeTeam,
     isCurrentUserRegistered: isCurrentUserRegistered,
     isCurrentUserAttending: isCurrentUserAttending,
+    meetingTime: meetingTime,
     attendanceDetailsList: attendanceDetailsList,
   );
 }

@@ -1,0 +1,61 @@
+{
+  "screen": "fine_box_menu",
+  "role": "fineAdmin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "MobilePay-link Hvor bøderne betales",
+      "rect": [
+        95.0,
+        123.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Bødetyper # typer, # til # kr.",
+      "rect": [
+        95.0,
+        183.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Indbetal Læg penge i kassen",
+      "rect": [
+        95.0,
+        243.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Hæv Når I bruger af kassen",
+      "rect": [
+        95.0,
+        303.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Udgifter Hvad pengene er gået til",
+      "rect": [
+        95.0,
+        363.0,
+        256.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Luk",
+      "rect": [
+        0.0,
+        0.0,
+        375.0,
+        667.0
+      ]
+    }
+  ]
+}

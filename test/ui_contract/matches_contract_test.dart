@@ -1,7 +1,6 @@
 // What the match programme offers each role. See test/ui_contract/README.md.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kopa/component/match/match_result_reminder.dart';
 import 'package:kopa/component/season/season_selector.dart';
 import 'package:kopa/navigation/app_router.dart';
 
@@ -27,11 +26,12 @@ void main() {
         () => find.byType(SeasonSelectorButton),
         roles: allRoles,
       ),
-      // The fixtures include a played match with no result yet.
+      // The fixtures include a played match with no result yet. Everybody on
+      // the team may enter it.
       UiControl(
         'enter missing result',
-        () => find.byType(MatchResultReminderButton),
-        roles: leaders,
+        () => find.text(da.matchListResult),
+        roles: allRoles,
       ),
     ],
   ));

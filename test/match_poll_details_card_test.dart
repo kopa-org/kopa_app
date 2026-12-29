@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kopa/component/match/match_poll_details_card.dart';
-import 'package:kopa/component/match_poll_row_item.dart';
-import 'package:kopa/component/match/player_of_match_summary_card.dart';
 import 'package:kopa/cubits/match_polls_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
@@ -70,26 +67,21 @@ void main() {
 
     // Only the winner at first.
     expect(find.text('Alice'), findsOneWidget);
+    expect(find.text('3 af 4 stemmer'), findsOneWidget);
+    expect(find.text('Bob'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('match-poll-card')));
+    await tester.pumpAndSettle();
     expect(find.text('3 stemmer'), findsOneWidget);
-    expect(find.text('Bob'), findsNothing);
-    expect(find.text('I alt: 4 stemmer'), findsOneWidget);
-
-    await tester.tap(find.text('Se alle stemmer'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
-    expect(find.text('Charlie'), findsNothing);
     expect(find.text('1 stemme'), findsOneWidget);
-    expect(find.text('0 stemmer'), findsNothing);
 
-    await tester.tap(find.text('Skjul stemmer'));
+    await tester.tap(find.text('Rediger afstemning'));
+    expect(editCount, 1);
+
+    await tester.tap(find.text('3 af 4 stemmer'));
     await tester.pumpAndSettle();
     expect(find.text('Bob'), findsNothing);
-    expect(find.byTooltip('Rediger afstemning'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Rediger afstemning'));
-    expect(editCount, 1);
   });
 
   testWidgets('empty MOTM state invites the owner to create a poll',
@@ -98,18 +90,17 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        PlayerOfMatchSummaryCard(
-          playerName: null,
-          onPressed: () => createCount++,
+        MatchPollDetailsCard(
+          poll: null,
+          onCreate: () => createCount++,
         ),
       ),
     );
 
     expect(find.text('Ikke valgt endnu'), findsOneWidget);
     expect(find.text('Opret afstemning'), findsOneWidget);
-    expect(find.byType(InkWell), findsOneWidget);
 
-    await tester.tap(find.byType(InkWell));
+    await tester.tap(find.text('Opret afstemning'));
     expect(createCount, 1);
   });
 
@@ -148,9 +139,21 @@ void main() {
 
     expect(find.text('Rediger afstemning'), findsOneWidget);
     expect(find.text('Gem ændringer'), findsOneWidget);
-    expect(find.byType(MatchPollRowItem), findsNWidgets(2));
+    expect(find.text('4 stemmer'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+
+    // One tap is one vote, and undo takes back the last one.
+    await tester.tap(find.text('Bob'));
+    await tester.pump();
+    expect(votes.votesForUser(2), 2);
+    await tester.tap(find.text('Fortryd'));
+    await tester.pump();
+    expect((votes.votesForUser(1), votes.votesForUser(2)), (3, 1));
+    // Votes from before have no order: the leader's go first.
+    await tester.tap(find.text('Fortryd'));
+    await tester.pump();
+    expect((votes.votesForUser(1), votes.votesForUser(2)), (2, 1));
   });
 
   testWidgets('MOTM only lists attending players who were not deselected',
@@ -191,12 +194,13 @@ void main() {
         value: cubit,
         child: ChangeNotifierProvider.value(
             value: votes, child: const CreateMatchPollPage()))));
-    expect(find.text('Player 1'), findsOneWidget);
-    expect(find.text('Player 4'), findsOneWidget);
-    for (final id in [2, 3, 5]) {
-      expect(find.text('Player $id'), findsNothing);
+    Finder player(int id) => find.byKey(ValueKey('after-match-player-$id'));
+    for (final id in [1, 4]) {
+      expect(player(id), findsOneWidget);
     }
-    expect(find.byType(MatchPollRowItem), findsNWidgets(2));
+    for (final id in [2, 3, 5]) {
+      expect(player(id), findsNothing);
+    }
   });
 
   testWidgets('loan player can receive a MOTM vote', (tester) async {
@@ -232,15 +236,7 @@ void main() {
       ),
     ));
 
-    final guestRow = find.ancestor(
-      of: find.text('Guest Player'),
-      matching: find.byType(MatchPollRowItem),
-    );
-    expect(guestRow, findsOneWidget);
-    await tester.tap(find.descendant(
-      of: guestRow,
-      matching: find.byIcon(CupertinoIcons.plus),
-    ));
+    await tester.tap(find.text('Guest'));
     await tester.pump();
 
     expect(votes.userVotes.single.externalPlayerId, 7);

@@ -98,47 +98,29 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
-  /// No description provided for @onboardingGetStartedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Get started'**
-  String get onboardingGetStartedTitle;
-
-  /// No description provided for @onboardingGetStartedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How do you want to use Kopa?'**
-  String get onboardingGetStartedSubtitle;
-
   /// No description provided for @onboardingCreateTeamCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create a team'**
+  /// **'No, create a new one'**
   String get onboardingCreateTeamCardTitle;
 
   /// No description provided for @onboardingCreateTeamCardBody.
   ///
   /// In en, this message translates to:
-  /// **'You become the team leader and invite the players afterwards.'**
+  /// **'You become team leader and invite the players.'**
   String get onboardingCreateTeamCardBody;
 
   /// No description provided for @onboardingJoinTeamCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Join a team'**
+  /// **'Yes, find my team'**
   String get onboardingJoinTeamCardTitle;
 
   /// No description provided for @onboardingJoinTeamCardBody.
   ///
   /// In en, this message translates to:
-  /// **'Find your team and send a request to the team leader.'**
+  /// **'The team leader lets you in.'**
   String get onboardingJoinTeamCardBody;
-
-  /// No description provided for @onboardingFindTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Find team'**
-  String get onboardingFindTeam;
 
   /// No description provided for @onboardingInviteLinkHint.
   ///
@@ -157,12 +139,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team leader'**
   String get onboardingTeamLeader;
-
-  /// No description provided for @matchLineupWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for lineup'**
-  String get matchLineupWaiting;
 
   /// No description provided for @loginForgotPassword.
   ///
@@ -308,12 +284,6 @@ abstract class AppLocalizations {
   /// **'Not going'**
   String get homeAttendanceDeclined;
 
-  /// No description provided for @homeAttendanceQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you coming?'**
-  String get homeAttendanceQuestion;
-
   /// No description provided for @homeAttendanceYes.
   ///
   /// In en, this message translates to:
@@ -326,29 +296,11 @@ abstract class AppLocalizations {
   /// **'No'**
   String get homeAttendanceNo;
 
-  /// No description provided for @homeAttendanceSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving…'**
-  String get homeAttendanceSaving;
-
   /// No description provided for @homeAttendanceChange.
   ///
   /// In en, this message translates to:
   /// **'Change your response'**
   String get homeAttendanceChange;
-
-  /// No description provided for @homeMatchCountdownLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Match in:'**
-  String get homeMatchCountdownLabel;
-
-  /// No description provided for @homeTrainingCountdownLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Training in:'**
-  String get homeTrainingCountdownLabel;
 
   /// No description provided for @matchDetailsDecisionTitle.
   ///
@@ -361,18 +313,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are signed up, but your selection is still pending.'**
   String get matchDetailsDecisionPending;
-
-  /// No description provided for @matchDetailsRsvpDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'No, I can\'t'**
-  String get matchDetailsRsvpDecline;
-
-  /// No description provided for @matchDetailsRsvpAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, I\'m coming'**
-  String get matchDetailsRsvpAccept;
 
   /// No description provided for @matchDetailsRsvpRegistered.
   ///
@@ -458,41 +398,17 @@ abstract class AppLocalizations {
   /// **'Enter the final score for each team.'**
   String get matchScoreHelp;
 
-  /// No description provided for @matchScoreSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save result'**
-  String get matchScoreSave;
-
   /// No description provided for @matchScoreSaveFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not save the result. Please try again.'**
   String get matchScoreSaveFailed;
 
-  /// No description provided for @commonGoTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to'**
-  String get commonGoTo;
-
   /// No description provided for @onboardingTitle.
   ///
   /// In en, this message translates to:
   /// **'Join Kopa'**
   String get onboardingTitle;
-
-  /// No description provided for @onboardingCreateTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Team'**
-  String get onboardingCreateTeam;
-
-  /// No description provided for @onboardingJoinTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Join team'**
-  String get onboardingJoinTeam;
 
   /// No description provided for @onboardingTeamName.
   ///
@@ -512,12 +428,6 @@ abstract class AppLocalizations {
   /// **'DBU'**
   String get onboardingDbu;
 
-  /// No description provided for @onboardingDbuRecommendation.
-  ///
-  /// In en, this message translates to:
-  /// **'It is recommended to sync with DBU for the best app experience'**
-  String get onboardingDbuRecommendation;
-
   /// No description provided for @onboardingContinue.
   ///
   /// In en, this message translates to:
@@ -529,12 +439,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create'**
   String get onboardingCreate;
-
-  /// No description provided for @onboardingSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search for a team'**
-  String get onboardingSearchHint;
 
   /// No description provided for @onboardingRequestJoin.
   ///
@@ -575,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNoResults.
   ///
   /// In en, this message translates to:
-  /// **'No teams found'**
+  /// **'We did not find the team. Try a shorter name, or ask the team leader for a link.'**
   String get onboardingNoResults;
 
   /// No description provided for @onboardingFailure.
@@ -680,23 +584,11 @@ abstract class AppLocalizations {
   /// **'Unknown player'**
   String get matchPollUnknownPlayer;
 
-  /// No description provided for @matchTimelineKickoff.
-  ///
-  /// In en, this message translates to:
-  /// **'Kick-off'**
-  String get matchTimelineKickoff;
-
   /// No description provided for @matchTimelineHalftime.
   ///
   /// In en, this message translates to:
   /// **'Half-time'**
   String get matchTimelineHalftime;
-
-  /// No description provided for @matchTimelineFullTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Full time'**
-  String get matchTimelineFullTime;
 
   /// No description provided for @matchTimelineGoal.
   ///
@@ -709,24 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Substitution'**
   String get matchTimelineSubstitution;
-
-  /// No description provided for @matchRegisterResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Register match result'**
-  String get matchRegisterResult;
-
-  /// No description provided for @matchEnterResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter'**
-  String get matchEnterResult;
-
-  /// No description provided for @matchScoreDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter result'**
-  String get matchScoreDialogTitle;
 
   /// No description provided for @matchResultReminderTitle.
   ///
@@ -800,24 +674,6 @@ abstract class AppLocalizations {
   /// **'Don\'t save'**
   String get lineupUnsavedChangesDiscard;
 
-  /// No description provided for @fineTypeDeleteIconLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete fine type'**
-  String get fineTypeDeleteIconLabel;
-
-  /// No description provided for @fineTypeDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete fine type?'**
-  String get fineTypeDeleteTitle;
-
-  /// No description provided for @fineTypeDeleteMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete {title} from the fine catalog?'**
-  String fineTypeDeleteMessage(String title);
-
   /// No description provided for @fineTypeDeleteFailureTitle.
   ///
   /// In en, this message translates to:
@@ -830,12 +686,6 @@ abstract class AppLocalizations {
   /// **'This fine type is already used by existing fines.'**
   String get fineTypeDeleteInUseMessage;
 
-  /// No description provided for @fineTypeDeleteFailureMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong. Try again.'**
-  String get fineTypeDeleteFailureMessage;
-
   /// No description provided for @teamLogoEditButton.
   ///
   /// In en, this message translates to:
@@ -847,18 +697,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change team logo'**
   String get teamLogoEditTitle;
-
-  /// No description provided for @teamLogoDesignTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Design your team logo'**
-  String get teamLogoDesignTitle;
-
-  /// No description provided for @teamLogoDesignSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a background color and shape for your team logo'**
-  String get teamLogoDesignSubtitle;
 
   /// No description provided for @teamLogoBackgroundColor.
   ///
@@ -884,12 +722,6 @@ abstract class AppLocalizations {
   /// **'Save logo'**
   String get teamLogoSave;
 
-  /// No description provided for @teamLogoSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving logo...'**
-  String get teamLogoSaving;
-
   /// No description provided for @teamLogoSaveFailure.
   ///
   /// In en, this message translates to:
@@ -901,18 +733,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Player of the match'**
   String get matchPollTitle;
-
-  /// No description provided for @matchPollInstruction.
-  ///
-  /// In en, this message translates to:
-  /// **'Distribute votes with + and -'**
-  String get matchPollInstruction;
-
-  /// No description provided for @matchPollTotalVotes.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {Total: 1 vote} other {Total: {count} votes}}'**
-  String matchPollTotalVotes(int count);
 
   /// No description provided for @matchPollVoteCount.
   ///
@@ -1045,18 +865,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open training'**
   String get eventOpenTraining;
-
-  /// No description provided for @eventDetailsMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Match details'**
-  String get eventDetailsMatch;
-
-  /// No description provided for @eventDetailsTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Training details'**
-  String get eventDetailsTraining;
 
   /// No description provided for @eventTrainingTime.
   ///
@@ -1322,23 +1130,11 @@ abstract class AppLocalizations {
   /// **'+ Add event'**
   String get matchEventAddAction;
 
-  /// No description provided for @matchEventAssistedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Assisted by {playerName}'**
-  String matchEventAssistedBy(String playerName);
-
   /// No description provided for @matchEventPlayerOff.
   ///
   /// In en, this message translates to:
   /// **'Off: {playerName}'**
   String matchEventPlayerOff(String playerName);
-
-  /// No description provided for @mobilePayBoxTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'MobilePay Box'**
-  String get mobilePayBoxTitle;
 
   /// No description provided for @mobilePayBoxMissing.
   ///
@@ -1346,23 +1142,11 @@ abstract class AppLocalizations {
   /// **'MobilePay Box missing'**
   String get mobilePayBoxMissing;
 
-  /// No description provided for @mobilePayBoxInstructions.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste the payment link from Share in your MobilePay Box. The short Box code cannot open a payment link.'**
-  String get mobilePayBoxInstructions;
-
   /// No description provided for @mobilePayBoxOwnerRequired.
   ///
   /// In en, this message translates to:
   /// **'The team owner must add the MobilePay Box payment link first.'**
   String get mobilePayBoxOwnerRequired;
-
-  /// No description provided for @mobilePayBoxEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit MobilePay Box link'**
-  String get mobilePayBoxEdit;
 
   /// No description provided for @mobilePayBoxAdd.
   ///
@@ -1376,18 +1160,6 @@ abstract class AppLocalizations {
   /// **'Paste the full MobilePay Box payment link. A short code such as 5289PN is not enough.'**
   String get mobilePayBoxInvalid;
 
-  /// No description provided for @mobilePayBoxSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save MobilePay Box'**
-  String get mobilePayBoxSave;
-
-  /// No description provided for @mobilePayBoxSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save MobilePay Box. Try again.'**
-  String get mobilePayBoxSaveFailed;
-
   /// No description provided for @mobilePayOpenFailed.
   ///
   /// In en, this message translates to:
@@ -1399,12 +1171,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Box has a short code instead of a payment link. Ask the team owner to edit the Box and paste its shared payment link.'**
   String get mobilePayBoxLinkRequired;
-
-  /// No description provided for @mobilePayDeposit.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with MobilePay'**
-  String get mobilePayDeposit;
 
   /// No description provided for @mobilePayGoToBox.
   ///
@@ -1423,18 +1189,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you coming?'**
   String get matchRsvpQuestion;
-
-  /// No description provided for @matchRsvpHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Let your team know.'**
-  String get matchRsvpHint;
-
-  /// No description provided for @matchRsvpAwaitingResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting response'**
-  String get matchRsvpAwaitingResponse;
 
   /// No description provided for @matchRsvpConfirmed.
   ///
@@ -1460,12 +1214,6 @@ abstract class AppLocalizations {
   /// **'Cancel attendance'**
   String get matchRsvpCancel;
 
-  /// No description provided for @matchRsvpAttendeeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} registered'**
-  String matchRsvpAttendeeCount(int count);
-
   /// No description provided for @matchActionsMore.
   ///
   /// In en, this message translates to:
@@ -1483,30 +1231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter match result'**
   String get matchFabEnterResult;
-
-  /// No description provided for @onboardingPositionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your position'**
-  String get onboardingPositionTitle;
-
-  /// No description provided for @onboardingPositionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap your position on the pitch'**
-  String get onboardingPositionDescription;
-
-  /// No description provided for @onboardingSearchDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Find your team before choosing your position.'**
-  String get onboardingSearchDescription;
-
-  /// No description provided for @onboardingSelectTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Select team'**
-  String get onboardingSelectTeam;
 
   /// No description provided for @onboardingExit.
   ///
@@ -1634,65 +1358,11 @@ abstract class AppLocalizations {
   /// **'Fine box'**
   String get fineBoxTitle;
 
-  /// No description provided for @fineBoxMyFines.
-  ///
-  /// In en, this message translates to:
-  /// **'My fines'**
-  String get fineBoxMyFines;
-
-  /// No description provided for @fineBoxSegmentOverview.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get fineBoxSegmentOverview;
-
-  /// No description provided for @fineBoxSegmentFineTypes.
-  ///
-  /// In en, this message translates to:
-  /// **'Fine types'**
-  String get fineBoxSegmentFineTypes;
-
-  /// No description provided for @fineBoxSegmentFines.
-  ///
-  /// In en, this message translates to:
-  /// **'Fines'**
-  String get fineBoxSegmentFines;
-
-  /// No description provided for @fineBoxHeroEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Team kitty'**
-  String get fineBoxHeroEyebrow;
-
-  /// No description provided for @fineBoxCollected.
-  ///
-  /// In en, this message translates to:
-  /// **'Collected'**
-  String get fineBoxCollected;
-
   /// No description provided for @fineBoxOutstanding.
   ///
   /// In en, this message translates to:
   /// **'Outstanding'**
   String get fineBoxOutstanding;
-
-  /// No description provided for @fineBoxWithdrawn.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdrawn'**
-  String get fineBoxWithdrawn;
-
-  /// No description provided for @fineBoxInBoxNow.
-  ///
-  /// In en, this message translates to:
-  /// **'In the box right now'**
-  String get fineBoxInBoxNow;
-
-  /// No description provided for @fineBoxPaidPercent.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% of all fines paid'**
-  String fineBoxPaidPercent(int percent);
 
   /// No description provided for @fineBoxGiveFine.
   ///
@@ -1706,47 +1376,11 @@ abstract class AppLocalizations {
   /// **'Deposit'**
   String get fineBoxDeposit;
 
-  /// No description provided for @fineBoxAddEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'New entry'**
-  String get fineBoxAddEntry;
-
-  /// No description provided for @fineBoxPodiumTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fine leaders'**
-  String get fineBoxPodiumTitle;
-
-  /// No description provided for @fineBoxPodiumEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No outstanding fines. The squad has a clean sheet!'**
-  String get fineBoxPodiumEmpty;
-
-  /// No description provided for @fineBoxActivityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get fineBoxActivityTitle;
-
-  /// No description provided for @fineBoxActivityEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity yet.'**
-  String get fineBoxActivityEmpty;
-
   /// No description provided for @fineBoxRecentEmpty.
   ///
   /// In en, this message translates to:
   /// **'No fines given yet.'**
   String get fineBoxRecentEmpty;
-
-  /// No description provided for @fineBoxCreateFineType.
-  ///
-  /// In en, this message translates to:
-  /// **'Create fine type'**
-  String get fineBoxCreateFineType;
 
   /// No description provided for @fineBoxCatalogTitle.
   ///
@@ -1766,18 +1400,6 @@ abstract class AppLocalizations {
   /// **'{count} types'**
   String fineBoxCatalogCount(int count);
 
-  /// No description provided for @fineBoxPersonalEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Your balance'**
-  String get fineBoxPersonalEyebrow;
-
-  /// No description provided for @fineBoxPersonalOwed.
-  ///
-  /// In en, this message translates to:
-  /// **'You owe the team'**
-  String get fineBoxPersonalOwed;
-
   /// No description provided for @fineBoxDebtFreeTitle.
   ///
   /// In en, this message translates to:
@@ -1789,12 +1411,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have no unpaid fines. Keep it that way.'**
   String get fineBoxDebtFreeBody;
-
-  /// No description provided for @fineBoxUnpaidCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} unpaid'**
-  String fineBoxUnpaidCount(int count);
 
   /// No description provided for @fineBoxStatFines.
   ///
@@ -1808,53 +1424,11 @@ abstract class AppLocalizations {
   /// **'Paid'**
   String get fineBoxStatPaid;
 
-  /// No description provided for @fineBoxUnpaidTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpaid fines'**
-  String get fineBoxUnpaidTitle;
-
-  /// No description provided for @fineBoxSelectAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get fineBoxSelectAll;
-
-  /// No description provided for @fineBoxDeselectAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Deselect all'**
-  String get fineBoxDeselectAll;
-
-  /// No description provided for @fineBoxHistoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous fines'**
-  String get fineBoxHistoryTitle;
-
-  /// No description provided for @fineBoxPaidBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid'**
-  String get fineBoxPaidBadge;
-
-  /// No description provided for @fineBoxSelectedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} selected'**
-  String fineBoxSelectedCount(int count);
-
   /// No description provided for @fineBoxMarkCashPaid.
   ///
   /// In en, this message translates to:
   /// **'Or mark as paid in cash'**
   String get fineBoxMarkCashPaid;
-
-  /// No description provided for @fineBoxMobilePayConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'MobilePay Box connected'**
-  String get fineBoxMobilePayConnected;
 
   /// No description provided for @matchTasksTitle.
   ///
@@ -1873,12 +1447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next in line'**
   String get matchTasksNextInLine;
-
-  /// No description provided for @matchTasksUpNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Then: {names}'**
-  String matchTasksUpNext(String names);
 
   /// No description provided for @matchTasksOneOffBadge.
   ///
@@ -2090,12 +1658,6 @@ abstract class AppLocalizations {
   /// **'Not playing'**
   String get teamRoleNotPlaying;
 
-  /// No description provided for @homeNotPlayingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not play matches'**
-  String get homeNotPlayingHint;
-
   /// No description provided for @fineBoxWithdraw.
   ///
   /// In en, this message translates to:
@@ -2198,23 +1760,11 @@ abstract class AppLocalizations {
   /// **'See all'**
   String get fineBoxSeeAll;
 
-  /// No description provided for @fineBoxPlayersTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'All players'**
-  String get fineBoxPlayersTitle;
-
   /// No description provided for @fineBoxAllFinesTitle.
   ///
   /// In en, this message translates to:
   /// **'All fines'**
   String get fineBoxAllFinesTitle;
-
-  /// No description provided for @fineBoxAllPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'All paid'**
-  String get fineBoxAllPaid;
 
   /// No description provided for @fineBoxDeleteFine.
   ///
@@ -2396,12 +1946,6 @@ abstract class AppLocalizations {
   /// **'Could not fetch the invite link.'**
   String get uiCouldNotFetchTheInviteLink;
 
-  /// No description provided for @uiLinkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Link copied'**
-  String get uiLinkCopied;
-
   /// No description provided for @uiJoinOnKopa.
   ///
   /// In en, this message translates to:
@@ -2414,47 +1958,11 @@ abstract class AppLocalizations {
   /// **'Could not save the position. Try again.'**
   String get uiCouldNotSaveThePositionTry;
 
-  /// No description provided for @uiInviteYourTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite your team'**
-  String get uiInviteYourTeam;
-
-  /// No description provided for @uiCreateYourFootballTeamAndKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your football team and keep players, matches and statistics in one place.'**
-  String get uiCreateYourFootballTeamAndKeep;
-
-  /// No description provided for @uiShareTheLinkWithThePlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Share the link with the players so they can find the team.'**
-  String get uiShareTheLinkWithThePlayers;
-
   /// No description provided for @uiContinueToKopa.
   ///
   /// In en, this message translates to:
   /// **'Continue to Kopa'**
   String get uiContinueToKopa;
-
-  /// No description provided for @uiAssociation.
-  ///
-  /// In en, this message translates to:
-  /// **'Association'**
-  String get uiAssociation;
-
-  /// No description provided for @uiYourTeamName.
-  ///
-  /// In en, this message translates to:
-  /// **'Your team name'**
-  String get uiYourTeamName;
-
-  /// No description provided for @uiYouChose.
-  ///
-  /// In en, this message translates to:
-  /// **'You chose: {a} ({b})'**
-  String uiYouChose(Object a, Object b);
 
   /// No description provided for @ui7ASide.
   ///
@@ -2468,42 +1976,6 @@ abstract class AppLocalizations {
   /// **'11-a-side'**
   String get ui11ASide;
 
-  /// No description provided for @uiSearchResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Search results'**
-  String get uiSearchResults;
-
-  /// No description provided for @uiTeamLeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Team leader: {a}'**
-  String uiTeamLeader(Object a);
-
-  /// No description provided for @uiTeamLeaderPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Team leader: Pending'**
-  String get uiTeamLeaderPending;
-
-  /// No description provided for @uiMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} members'**
-  String uiMembers(Object a);
-
-  /// No description provided for @uiTheInviteLinkCouldNotBe.
-  ///
-  /// In en, this message translates to:
-  /// **'The invite link could not be fetched.'**
-  String get uiTheInviteLinkCouldNotBe;
-
-  /// No description provided for @uiCopyLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy link'**
-  String get uiCopyLink;
-
   /// No description provided for @uiShareLink.
   ///
   /// In en, this message translates to:
@@ -2516,12 +1988,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get uiBack;
 
-  /// No description provided for @uiStepOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Step {a} of {b}'**
-  String uiStepOf(Object a, Object b);
-
   /// No description provided for @uiDbuConnected.
   ///
   /// In en, this message translates to:
@@ -2533,42 +1999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team data has been imported'**
   String get uiTeamDataHasBeenImported;
-
-  /// No description provided for @uiLogInThroughDbuToImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in through DBU to import team data'**
-  String get uiLogInThroughDbuToImport;
-
-  /// No description provided for @uiYourTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'your team'**
-  String get uiYourTeam;
-
-  /// No description provided for @uiYourTeam2.
-  ///
-  /// In en, this message translates to:
-  /// **'Your team'**
-  String get uiYourTeam2;
-
-  /// No description provided for @uiWaitingForApproval.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for approval'**
-  String get uiWaitingForApproval;
-
-  /// No description provided for @uiYouHaveAskedToJoinYou.
-  ///
-  /// In en, this message translates to:
-  /// **'You have asked to join {a}. You will be notified when the team leader has accepted your request.'**
-  String uiYouHaveAskedToJoinYou(Object a);
-
-  /// No description provided for @uiPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get uiPending;
 
   /// No description provided for @uiCouldNotValidateTheInvitation.
   ///
@@ -2660,30 +2090,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again later.'**
   String get uiSomethingWentWrongPleaseTryAgain;
 
-  /// No description provided for @uiNoUserFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No user found.'**
-  String get uiNoUserFound;
-
-  /// No description provided for @uiPracticalInformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Practical information'**
-  String get uiPracticalInformation;
-
-  /// No description provided for @uiRegisteredPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Registered players'**
-  String get uiRegisteredPlayers;
-
-  /// No description provided for @uiDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get uiDate;
-
   /// No description provided for @uiTime.
   ///
   /// In en, this message translates to:
@@ -2695,24 +2101,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location'**
   String get uiLocation;
-
-  /// No description provided for @uiCountdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Countdown'**
-  String get uiCountdown;
-
-  /// No description provided for @uiRegistrations.
-  ///
-  /// In en, this message translates to:
-  /// **'Registrations'**
-  String get uiRegistrations;
-
-  /// No description provided for @uiMeetingTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Meeting time'**
-  String get uiMeetingTime;
 
   /// No description provided for @uiNotes.
   ///
@@ -2732,35 +2120,11 @@ abstract class AppLocalizations {
   /// **'Declined'**
   String get uiDeclined;
 
-  /// No description provided for @uiCouldNotUpdateTheApprovalTry.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not update the approval. Try again.'**
-  String get uiCouldNotUpdateTheApprovalTry;
-
-  /// No description provided for @uiCouldNotApproveEveryoneTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not approve everyone. Try again.'**
-  String get uiCouldNotApproveEveryoneTryAgain;
-
   /// No description provided for @uiCouldNotChangeTheVisibilityTry.
   ///
   /// In en, this message translates to:
   /// **'Could not change the visibility. Try again.'**
   String get uiCouldNotChangeTheVisibilityTry;
-
-  /// No description provided for @uiInProgressOrFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'In progress or finished'**
-  String get uiInProgressOrFinished;
-
-  /// No description provided for @uiDaysHours.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} days {b} hours'**
-  String uiDaysHours(Object a, Object b);
 
   /// No description provided for @uiReject.
   ///
@@ -2780,12 +2144,6 @@ abstract class AppLocalizations {
   /// **'No players are awaiting approval.'**
   String get uiNoPlayersAreAwaitingApproval;
 
-  /// No description provided for @uiNoPlayersHere.
-  ///
-  /// In en, this message translates to:
-  /// **'No players here.'**
-  String get uiNoPlayersHere;
-
   /// No description provided for @uiCouldNotSaveTheLineupTry.
   ///
   /// In en, this message translates to:
@@ -2797,12 +2155,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose player'**
   String get uiChoosePlayer;
-
-  /// No description provided for @uiEditLineup.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit lineup'**
-  String get uiEditLineup;
 
   /// No description provided for @uiEditFormation.
   ///
@@ -2857,18 +2209,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GK'**
   String get uiGk;
-
-  /// No description provided for @uiAm.
-  ///
-  /// In en, this message translates to:
-  /// **'AM'**
-  String get uiAm;
-
-  /// No description provided for @uiPl.
-  ///
-  /// In en, this message translates to:
-  /// **'PL'**
-  String get uiPl;
 
   /// No description provided for @uiStandard7ASide.
   ///
@@ -3050,42 +2390,6 @@ abstract class AppLocalizations {
   /// **'Fines - {a}'**
   String uiFines(Object a);
 
-  /// No description provided for @relativeJustNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Just now'**
-  String get relativeJustNow;
-
-  /// No description provided for @relativeMinutesAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min ago'**
-  String relativeMinutesAgo(int count);
-
-  /// No description provided for @ui1HourAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'1 hour ago'**
-  String get ui1HourAgo;
-
-  /// No description provided for @uiHoursAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} hours ago'**
-  String uiHoursAgo(Object a);
-
-  /// No description provided for @uiYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get uiYesterday;
-
-  /// No description provided for @uiDaysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} days ago'**
-  String uiDaysAgo(Object a);
-
   /// No description provided for @uiUserNotLoggedIn.
   ///
   /// In en, this message translates to:
@@ -3110,53 +2414,11 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get uiProfile;
 
-  /// No description provided for @uiNoUpcomingMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'No upcoming match'**
-  String get uiNoUpcomingMatch;
-
-  /// No description provided for @uiTheScheduleIsBeingUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'The schedule is being updated'**
-  String get uiTheScheduleIsBeingUpdated;
-
   /// No description provided for @uiTeam.
   ///
   /// In en, this message translates to:
   /// **'Team'**
   String get uiTeam;
-
-  /// No description provided for @uiOpponent.
-  ///
-  /// In en, this message translates to:
-  /// **'Opponent'**
-  String get uiOpponent;
-
-  /// No description provided for @uiNoMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'No match'**
-  String get uiNoMatch;
-
-  /// No description provided for @uiNoMatchPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'No match planned'**
-  String get uiNoMatchPlanned;
-
-  /// No description provided for @uiNoLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'No location'**
-  String get uiNoLocation;
-
-  /// No description provided for @uiMap.
-  ///
-  /// In en, this message translates to:
-  /// **'Map ›'**
-  String get uiMap;
 
   /// No description provided for @uiLatestMatch.
   ///
@@ -3169,18 +2431,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Standings'**
   String get uiStandings;
-
-  /// No description provided for @uiStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get uiStatistics;
-
-  /// No description provided for @uiRegistered2.
-  ///
-  /// In en, this message translates to:
-  /// **'registered'**
-  String get uiRegistered2;
 
   /// No description provided for @uiANewSeasonHasStartedAnd.
   ///
@@ -3266,41 +2516,11 @@ abstract class AppLocalizations {
   /// **'Team key figures'**
   String get uiTeamKeyFigures;
 
-  /// No description provided for @uiTeamPointsAverage.
-  ///
-  /// In en, this message translates to:
-  /// **'Team points average'**
-  String get uiTeamPointsAverage;
-
   /// No description provided for @uiTeamForm.
   ///
   /// In en, this message translates to:
   /// **'Team form'**
   String get uiTeamForm;
-
-  /// No description provided for @uiGoalsScored.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals scored'**
-  String get uiGoalsScored;
-
-  /// No description provided for @uiGoalsConceded.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals conceded'**
-  String get uiGoalsConceded;
-
-  /// No description provided for @uiSeeTheFormTableStreaksAnd.
-  ///
-  /// In en, this message translates to:
-  /// **'See the form table, streaks and points.'**
-  String get uiSeeTheFormTableStreaksAnd;
-
-  /// No description provided for @uiYourStats.
-  ///
-  /// In en, this message translates to:
-  /// **'Your stats'**
-  String get uiYourStats;
 
   /// No description provided for @uiForThisSeason.
   ///
@@ -3470,24 +2690,6 @@ abstract class AppLocalizations {
   /// **'Leading'**
   String get uiLeading;
 
-  /// No description provided for @uiStable.
-  ///
-  /// In en, this message translates to:
-  /// **'Stable'**
-  String get uiStable;
-
-  /// No description provided for @uiLatestRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest round'**
-  String get uiLatestRound;
-
-  /// No description provided for @uiToFirstPlace.
-  ///
-  /// In en, this message translates to:
-  /// **'To first place'**
-  String get uiToFirstPlace;
-
   /// No description provided for @uiMovement.
   ///
   /// In en, this message translates to:
@@ -3499,12 +2701,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Table'**
   String get uiTable;
-
-  /// No description provided for @uiSomethingWentWrong.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong.'**
-  String get uiSomethingWentWrong;
 
   /// No description provided for @uiNoPointsYetRecordMatchData.
   ///
@@ -3527,7 +2723,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiWhoIsNinForm.
   ///
   /// In en, this message translates to:
-  /// **'Who is\nin form?'**
+  /// **'Who is in form?'**
   String get uiWhoIsNinForm;
 
   /// No description provided for @uiMatchDataStreaksAndBonusesIn.
@@ -3535,12 +2731,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match data, streaks and bonuses in one place.'**
   String get uiMatchDataStreaksAndBonusesIn;
-
-  /// No description provided for @uiYouAreNoWith.
-  ///
-  /// In en, this message translates to:
-  /// **'You are no. {a} with {b}.'**
-  String uiYouAreNoWith(Object a, Object b);
 
   /// No description provided for @uiChoosePosition.
   ///
@@ -3572,59 +2762,11 @@ abstract class AppLocalizations {
   /// **'{a} points'**
   String uiPoints(Object a);
 
-  /// No description provided for @uiPoints2.
-  ///
-  /// In en, this message translates to:
-  /// **'points · {a}'**
-  String uiPoints2(Object a);
-
-  /// No description provided for @uiCouldNotLogInAutomatically.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not log in automatically.'**
-  String get uiCouldNotLogInAutomatically;
-
-  /// No description provided for @uiRegistrationFailedTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Registration failed. Try again.'**
-  String get uiRegistrationFailedTryAgain;
-
-  /// No description provided for @uiPleaseEnterYourName.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter your name'**
-  String get uiPleaseEnterYourName;
-
   /// No description provided for @uiPleaseEnterYourEmail.
   ///
   /// In en, this message translates to:
   /// **'Please enter your email'**
   String get uiPleaseEnterYourEmail;
-
-  /// No description provided for @uiPleaseEnterAValidEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email'**
-  String get uiPleaseEnterAValidEmail;
-
-  /// No description provided for @uiPleaseEnterAPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a password'**
-  String get uiPleaseEnterAPassword;
-
-  /// No description provided for @uiThePasswordMustBeAtLeast.
-  ///
-  /// In en, this message translates to:
-  /// **'The password must be at least 6 characters'**
-  String get uiThePasswordMustBeAtLeast;
-
-  /// No description provided for @uiCreateUser.
-  ///
-  /// In en, this message translates to:
-  /// **'Create user'**
-  String get uiCreateUser;
 
   /// No description provided for @uiName.
   ///
@@ -3691,54 +2833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The first and second team cannot be the same.'**
   String get uiTheFirstAndSecondTeamCannot;
-
-  /// No description provided for @uiAddPlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add player'**
-  String get uiAddPlayer;
-
-  /// No description provided for @uiEGLarsLarsen.
-  ///
-  /// In en, this message translates to:
-  /// **'E.g. Lars Larsen'**
-  String get uiEGLarsLarsen;
-
-  /// No description provided for @uiEGLarsExampleCom.
-  ///
-  /// In en, this message translates to:
-  /// **'E.g. lars@example.com'**
-  String get uiEGLarsExampleCom;
-
-  /// No description provided for @uiEnterThePlayerSName.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the player\'s name'**
-  String get uiEnterThePlayerSName;
-
-  /// No description provided for @uiEnterEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter email'**
-  String get uiEnterEmail;
-
-  /// No description provided for @uiEnterAValidEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email'**
-  String get uiEnterAValidEmail;
-
-  /// No description provided for @uiPleaseEnterNameAndEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter name and email.'**
-  String get uiPleaseEnterNameAndEmail;
-
-  /// No description provided for @uiThePlayerIsAlreadyInThe.
-  ///
-  /// In en, this message translates to:
-  /// **'The player is already in the squad. Enter another name and/or email.'**
-  String get uiThePlayerIsAlreadyInThe;
 
   /// No description provided for @uiNoStandingsAvailable.
   ///
@@ -3824,41 +2918,11 @@ abstract class AppLocalizations {
   /// **'Overall, player of the match, goals, assists, cards and fines in one internal season battle.'**
   String get uiOverallPlayerOfTheMatchGoals;
 
-  /// No description provided for @uiTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get uiTitle;
-
-  /// No description provided for @uiEGArrivedLate.
-  ///
-  /// In en, this message translates to:
-  /// **'E.g. \"Arrived late\"'**
-  String get uiEGArrivedLate;
-
   /// No description provided for @uiEG100.
   ///
   /// In en, this message translates to:
   /// **'E.g. 100'**
   String get uiEG100;
-
-  /// No description provided for @uiEnterATitleForTheFine.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a title for the fine type'**
-  String get uiEnterATitleForTheFine;
-
-  /// No description provided for @uiEnterTheDefaultAmountForThe.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the default amount for the fine type'**
-  String get uiEnterTheDefaultAmountForThe;
-
-  /// No description provided for @uiTheFineTypeAlreadyExistsPlease.
-  ///
-  /// In en, this message translates to:
-  /// **'The fine type already exists. Please enter another title.'**
-  String get uiTheFineTypeAlreadyExistsPlease;
 
   /// No description provided for @uiRegistrationFailed.
   ///
@@ -3866,35 +2930,11 @@ abstract class AppLocalizations {
   /// **'Registration failed'**
   String get uiRegistrationFailed;
 
-  /// No description provided for @uiYouHaveJoinedTheTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'You have joined the team!'**
-  String get uiYouHaveJoinedTheTeam;
-
-  /// No description provided for @uiBecomePartOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Become part of'**
-  String get uiBecomePartOf;
-
   /// No description provided for @uiPleaseEnterYourPassword.
   ///
   /// In en, this message translates to:
   /// **'Please enter your password'**
   String get uiPleaseEnterYourPassword;
-
-  /// No description provided for @uiPasswordMustBeAtLeast6.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 6 characters'**
-  String get uiPasswordMustBeAtLeast6;
-
-  /// No description provided for @uiCreateAccount2.
-  ///
-  /// In en, this message translates to:
-  /// **'CREATE ACCOUNT'**
-  String get uiCreateAccount2;
 
   /// No description provided for @uiLoginFailed.
   ///
@@ -3908,71 +2948,11 @@ abstract class AppLocalizations {
   /// **'Log in'**
   String get uiLogIn;
 
-  /// No description provided for @uiLogIn2.
-  ///
-  /// In en, this message translates to:
-  /// **'LOG IN'**
-  String get uiLogIn2;
-
-  /// No description provided for @uiDonTHaveAnAccountSign.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t have an account? Sign up here'**
-  String get uiDonTHaveAnAccountSign;
-
-  /// No description provided for @uiNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No. -'**
-  String get uiNo;
-
-  /// No description provided for @uiMatchHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Match history'**
-  String get uiMatchHistory;
-
   /// No description provided for @uiNoMatchesFound.
   ///
   /// In en, this message translates to:
   /// **'No matches found.'**
   String get uiNoMatchesFound;
-
-  /// No description provided for @uiSeason.
-  ///
-  /// In en, this message translates to:
-  /// **'Season {a}'**
-  String uiSeason(Object a);
-
-  /// No description provided for @uiLineup.
-  ///
-  /// In en, this message translates to:
-  /// **'Lineup'**
-  String get uiLineup;
-
-  /// No description provided for @uiHideLineupFromPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide lineup from players'**
-  String get uiHideLineupFromPlayers;
-
-  /// No description provided for @uiShowLineupToPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Show lineup to players'**
-  String get uiShowLineupToPlayers;
-
-  /// No description provided for @uiNoBench.
-  ///
-  /// In en, this message translates to:
-  /// **'No bench'**
-  String get uiNoBench;
-
-  /// No description provided for @uiOnTheBench.
-  ///
-  /// In en, this message translates to:
-  /// **'On the bench:'**
-  String get uiOnTheBench;
 
   /// No description provided for @uiGoalkeeper.
   ///
@@ -4004,65 +2984,11 @@ abstract class AppLocalizations {
   /// **'No position'**
   String get squadNoPosition;
 
-  /// No description provided for @uiNoEventsRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'No events recorded'**
-  String get uiNoEventsRecorded;
-
-  /// No description provided for @uiYellowCards.
-  ///
-  /// In en, this message translates to:
-  /// **'Yellow cards'**
-  String get uiYellowCards;
-
-  /// No description provided for @uiRedCards.
-  ///
-  /// In en, this message translates to:
-  /// **'Red cards'**
-  String get uiRedCards;
-
-  /// No description provided for @uiRegistered3.
-  ///
-  /// In en, this message translates to:
-  /// **'Registered'**
-  String get uiRegistered3;
-
-  /// No description provided for @uiNoRegisteredPlayersYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No registered players yet.'**
-  String get uiNoRegisteredPlayersYet;
-
-  /// No description provided for @uiNoEventsRecorded2.
-  ///
-  /// In en, this message translates to:
-  /// **'No events recorded.'**
-  String get uiNoEventsRecorded2;
-
-  /// No description provided for @uiPoll.
-  ///
-  /// In en, this message translates to:
-  /// **'Poll'**
-  String get uiPoll;
-
-  /// No description provided for @uiMatchRating.
-  ///
-  /// In en, this message translates to:
-  /// **'Match rating'**
-  String get uiMatchRating;
-
   /// No description provided for @uiMatchEvents.
   ///
   /// In en, this message translates to:
   /// **'Match events'**
   String get uiMatchEvents;
-
-  /// No description provided for @uiNoMatchEventsRecordedYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No match events recorded yet.'**
-  String get uiNoMatchEventsRecordedYet;
 
   /// No description provided for @ui3Months.
   ///
@@ -4124,24 +3050,6 @@ abstract class AppLocalizations {
   /// **'Still to be paid'**
   String get uiStillToBePaid;
 
-  /// No description provided for @uiSelectedAmountToDeposit.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected amount to deposit'**
-  String get uiSelectedAmountToDeposit;
-
-  /// No description provided for @uiFineType.
-  ///
-  /// In en, this message translates to:
-  /// **'Fine type'**
-  String get uiFineType;
-
-  /// No description provided for @uiPleaseChooseAFineToPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Please choose a fine to pay.'**
-  String get uiPleaseChooseAFineToPay;
-
   /// No description provided for @uiAmountToDeposit.
   ///
   /// In en, this message translates to:
@@ -4178,12 +3086,6 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get uiLoading;
 
-  /// No description provided for @uiNoStatisticsAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No statistics available'**
-  String get uiNoStatisticsAvailable;
-
   /// No description provided for @uiCouldNotProcessTheRequest2.
   ///
   /// In en, this message translates to:
@@ -4214,65 +3116,17 @@ abstract class AppLocalizations {
   /// **'Requested {a}/{b}'**
   String uiRequested(Object a, Object b);
 
-  /// No description provided for @uiAssignFines.
-  ///
-  /// In en, this message translates to:
-  /// **'Assign fines'**
-  String get uiAssignFines;
-
-  /// No description provided for @uiNoFineTypesFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No fine types found.'**
-  String get uiNoFineTypesFound;
-
   /// No description provided for @uiAddNoteOptional.
   ///
   /// In en, this message translates to:
   /// **'Add note (optional)'**
   String get uiAddNoteOptional;
 
-  /// No description provided for @uiNoFinesWereAssignedPleaseChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'No fines were assigned. Please choose at least one player.'**
-  String get uiNoFinesWereAssignedPleaseChoose;
-
-  /// No description provided for @uiPolls.
-  ///
-  /// In en, this message translates to:
-  /// **'Polls'**
-  String get uiPolls;
-
   /// No description provided for @uiCouldNotFetchPolls.
   ///
   /// In en, this message translates to:
   /// **'Could not fetch polls.'**
   String get uiCouldNotFetchPolls;
-
-  /// No description provided for @uiNoPollsFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No polls found.'**
-  String get uiNoPollsFound;
-
-  /// No description provided for @uiVotes2.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} votes'**
-  String uiVotes2(Object a);
-
-  /// No description provided for @uiUnknownMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown match'**
-  String get uiUnknownMatch;
-
-  /// No description provided for @uiTeamStats.
-  ///
-  /// In en, this message translates to:
-  /// **'Team stats'**
-  String get uiTeamStats;
 
   /// No description provided for @uiWon.
   ///
@@ -4291,12 +3145,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lost'**
   String get uiLost;
-
-  /// No description provided for @uiGoalDifference.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal difference'**
-  String get uiGoalDifference;
 
   /// No description provided for @uiCouldNotCreateThePoll.
   ///
@@ -4352,12 +3200,6 @@ abstract class AppLocalizations {
   /// **'Open match: {a}'**
   String uiOpenMatch(Object a);
 
-  /// No description provided for @uiFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Finished'**
-  String get uiFinished;
-
   /// No description provided for @uiBringYourTeamNtogether.
   ///
   /// In en, this message translates to:
@@ -4382,12 +3224,6 @@ abstract class AppLocalizations {
   /// **'SHOW FULL TABLE'**
   String get uiShowFullTable;
 
-  /// No description provided for @uiTotalFines.
-  ///
-  /// In en, this message translates to:
-  /// **'Total fines'**
-  String get uiTotalFines;
-
   /// No description provided for @uiNoRanking.
   ///
   /// In en, this message translates to:
@@ -4405,12 +3241,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong during registration. Try again.'**
   String get uiSomethingWentWrongDuringRegistrationTry;
-
-  /// No description provided for @uiAddNewPlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add new player'**
-  String get uiAddNewPlayer;
 
   /// No description provided for @uiCouldNotFetchSeasons.
   ///
@@ -4475,7 +3305,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiLoginFailedPleaseCheckYourCredentials.
   ///
   /// In en, this message translates to:
-  /// **'Login failed. Please check your credentials.'**
+  /// **'Wrong email or password'**
   String get uiLoginFailedPleaseCheckYourCredentials;
 
   /// No description provided for @uiRegistrationFailedPleaseTryAgain.
@@ -4538,12 +3368,6 @@ abstract class AppLocalizations {
   /// **'{a} team badge'**
   String uiTeamBadge(Object a);
 
-  /// No description provided for @uiShield7.
-  ///
-  /// In en, this message translates to:
-  /// **'Shield 7'**
-  String get uiShield7;
-
   /// No description provided for @uiTeamLeaderNames.
   ///
   /// In en, this message translates to:
@@ -4553,7 +3377,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiLandingIntro.
   ///
   /// In en, this message translates to:
-  /// **'Get a full overview of your matches, lineups, fine box and team communication.'**
+  /// **'Matches, line-ups and the fine box. Your place is ready.'**
   String get uiLandingIntro;
 
   /// No description provided for @uiNewSeasonBody.
@@ -4579,18 +3403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{a} events'**
   String uiManyEvents(Object a);
-
-  /// No description provided for @uiOneMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} match'**
-  String uiOneMatch(Object a);
-
-  /// No description provided for @uiManyMatches.
-  ///
-  /// In en, this message translates to:
-  /// **'{a} matches'**
-  String uiManyMatches(Object a);
 
   /// No description provided for @uiMatchSingular.
   ///
@@ -4705,12 +3517,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'D'**
   String get uiPositionShortDefender;
-
-  /// No description provided for @uiPositionShortWing.
-  ///
-  /// In en, this message translates to:
-  /// **'W'**
-  String get uiPositionShortWing;
 
   /// No description provided for @uiPositionShortForward.
   ///
@@ -4868,12 +3674,6 @@ abstract class AppLocalizations {
   /// **'L'**
   String get resultLetterLoss;
 
-  /// No description provided for @statisticsInFormTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'In-form'**
-  String get statisticsInFormTitle;
-
   /// No description provided for @statisticsAssists.
   ///
   /// In en, this message translates to:
@@ -4885,12 +3685,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Form'**
   String get statisticsFormTitle;
-
-  /// No description provided for @statisticsFormHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Last {count} · newest on the right'**
-  String statisticsFormHint(int count);
 
   /// No description provided for @statisticsNoFormYet.
   ///
@@ -4997,7 +3791,7 @@ abstract class AppLocalizations {
   /// No description provided for @inFormPointsSystemIntro.
   ///
   /// In en, this message translates to:
-  /// **'Your points depend on the position you played. Defenders earn more for clean sheets, attackers for goals and assists.'**
+  /// **'Your points depend on the position you played.'**
   String get inFormPointsSystemIntro;
 
   /// No description provided for @inFormPointsSystemExtras.
@@ -5011,12 +3805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Matches'**
   String get inFormMatches;
-
-  /// No description provided for @inFormBonuses.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonuses'**
-  String get inFormBonuses;
 
   /// No description provided for @inFormHome.
   ///
@@ -5792,18 +4580,6 @@ abstract class AppLocalizations {
   /// **'The fine could not be marked as paid. Try again.'**
   String get fineBoxMarkPaidFailed;
 
-  /// No description provided for @fineBoxHeroSeePlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'See every player\'s fines'**
-  String get fineBoxHeroSeePlayers;
-
-  /// No description provided for @fineBoxPodiumNoFines.
-  ///
-  /// In en, this message translates to:
-  /// **'No fines yet. The leaderboard fills up once the first fines are given.'**
-  String get fineBoxPodiumNoFines;
-
   /// No description provided for @fineDetailPlayer.
   ///
   /// In en, this message translates to:
@@ -5851,12 +4627,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get fineDetailClose;
-
-  /// No description provided for @fineAssignMatchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Match'**
-  String get fineAssignMatchLabel;
 
   /// No description provided for @fineAssignNoMatch.
   ///
@@ -6050,12 +4820,6 @@ abstract class AppLocalizations {
   /// **'You\'re available'**
   String get matchSquadAvailableTitle;
 
-  /// No description provided for @matchSquadAvailableBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The coach picks the team. Withdraw if you can\'t make it.'**
-  String get matchSquadAvailableBody;
-
   /// No description provided for @matchSquadSelectedStatus.
   ///
   /// In en, this message translates to:
@@ -6073,36 +4837,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw'**
   String get matchSquadWithdraw;
-
-  /// No description provided for @matchSquadUndoWithdraw.
-  ///
-  /// In en, this message translates to:
-  /// **'I can make it after all'**
-  String get matchSquadUndoWithdraw;
-
-  /// No description provided for @matchSquadPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get matchSquadPick;
-
-  /// No description provided for @matchSquadUnpick.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from team'**
-  String get matchSquadUnpick;
-
-  /// No description provided for @matchSquadNoneSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Nobody is selected yet.'**
-  String get matchSquadNoneSelected;
-
-  /// No description provided for @matchSquadSelectFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The player could not be selected. Try again.'**
-  String get matchSquadSelectFailed;
 
   /// No description provided for @settingsMeetingTimeSection.
   ///
@@ -6283,12 +5017,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'max {count}'**
   String settingsSignupLimitSummary(int count);
-
-  /// No description provided for @matchWaitlistPosition.
-  ///
-  /// In en, this message translates to:
-  /// **'Waitlist #{position}'**
-  String matchWaitlistPosition(int position);
 
   /// No description provided for @settingsSeasonCurrentLabel.
   ///
@@ -6663,12 +5391,6 @@ abstract class AppLocalizations {
   /// **'The messaging app could not be opened.'**
   String get externalPlayerSmsFailed;
 
-  /// No description provided for @matchTasksYours.
-  ///
-  /// In en, this message translates to:
-  /// **'Your task'**
-  String get matchTasksYours;
-
   /// No description provided for @matchTasksHandOverHint.
   ///
   /// In en, this message translates to:
@@ -6681,59 +5403,11 @@ abstract class AppLocalizations {
   /// **'You\'re selected'**
   String get matchRsvpYouAreSelected;
 
-  /// No description provided for @matchRsvpYouAreNotSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re not selected'**
-  String get matchRsvpYouAreNotSelected;
-
   /// No description provided for @matchRsvpAvailabilityQuestion.
   ///
   /// In en, this message translates to:
   /// **'Can you play?'**
   String get matchRsvpAvailabilityQuestion;
-
-  /// No description provided for @matchRsvpAvailabilityHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The coach picks the team from the available players.'**
-  String get matchRsvpAvailabilityHint;
-
-  /// No description provided for @matchRsvpAvailableAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, I\'m available'**
-  String get matchRsvpAvailableAccept;
-
-  /// No description provided for @matchRsvpAvailableOption.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m available'**
-  String get matchRsvpAvailableOption;
-
-  /// No description provided for @homeSignupsSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'selected'**
-  String get homeSignupsSelected;
-
-  /// No description provided for @homeSignupsAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'available'**
-  String get homeSignupsAvailable;
-
-  /// No description provided for @matchSquadTabLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Squad'**
-  String get matchSquadTabLabel;
-
-  /// No description provided for @matchInfoYourStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Your status'**
-  String get matchInfoYourStatus;
 
   /// No description provided for @matchSelectedCount.
   ///
@@ -6752,6 +5426,2220 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select everybody'**
   String get matchSelectAll;
+
+  /// No description provided for @matchFactMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet'**
+  String get matchFactMeet;
+
+  /// No description provided for @matchFactKickOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Kick-off'**
+  String get matchFactKickOff;
+
+  /// No description provided for @matchFactTrainingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Training starts'**
+  String get matchFactTrainingStart;
+
+  /// No description provided for @matchFactPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get matchFactPlace;
+
+  /// No description provided for @matchFactOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, open map'**
+  String matchFactOpenMap(String place);
+
+  /// No description provided for @matchAnswerComing.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m coming'**
+  String get matchAnswerComing;
+
+  /// No description provided for @matchAnswerCanPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'I can play'**
+  String get matchAnswerCanPlay;
+
+  /// No description provided for @matchAnswerWaitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get matchAnswerWaitlist;
+
+  /// No description provided for @matchAnswerIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in'**
+  String get matchAnswerIn;
+
+  /// No description provided for @matchAnswerOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not coming'**
+  String get matchAnswerOut;
+
+  /// No description provided for @matchAnswerNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get matchAnswerNotSelected;
+
+  /// No description provided for @matchAnswerLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw from this match?'**
+  String get matchAnswerLeaveTitle;
+
+  /// No description provided for @matchAnswerLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose your place, and it can go to somebody else.'**
+  String get matchAnswerLeaveBody;
+
+  /// No description provided for @matchAnswerSeeWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody is in yet} =1{1 is in, see who} other{{count} are in, see who}}'**
+  String matchAnswerSeeWho(int count);
+
+  /// No description provided for @amountKroner.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} kr.'**
+  String amountKroner(int amount);
+
+  /// No description provided for @fineBoxInBox.
+  ///
+  /// In en, this message translates to:
+  /// **'In the box'**
+  String get fineBoxInBox;
+
+  /// No description provided for @fineBoxWhenAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'When everything is paid'**
+  String get fineBoxWhenAllPaid;
+
+  /// No description provided for @seeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get seeMore;
+
+  /// No description provided for @statisticsTabPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get statisticsTabPersonal;
+
+  /// No description provided for @statisticsTabTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get statisticsTabTeam;
+
+  /// No description provided for @statisticsTabPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get statisticsTabPlayers;
+
+  /// No description provided for @statisticsTabInForm.
+  ///
+  /// In en, this message translates to:
+  /// **'In form'**
+  String get statisticsTabInForm;
+
+  /// No description provided for @statisticsYourSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your season'**
+  String get statisticsYourSeason;
+
+  /// No description provided for @statisticsCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get statisticsCompare;
+
+  /// No description provided for @statisticsCompareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with {name}'**
+  String statisticsCompareWith(String name);
+
+  /// No description provided for @statisticsCompareRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you have {own}, {name} has {other}'**
+  String statisticsCompareRow(String label, int own, String name, int other);
+
+  /// No description provided for @statisticsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get statisticsYou;
+
+  /// No description provided for @statisticsRank.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {rank}'**
+  String statisticsRank(int rank);
+
+  /// No description provided for @statisticsRankShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint no. {rank}'**
+  String statisticsRankShared(int rank);
+
+  /// No description provided for @statisticsOnTheTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank} on the team'**
+  String statisticsOnTheTeam(String rank);
+
+  /// No description provided for @statisticsNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody on the team yet'**
+  String get statisticsNobodyYet;
+
+  /// No description provided for @statisticsOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of {count}'**
+  String statisticsOutOf(int count);
+
+  /// No description provided for @statisticsYellowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} yellow}}'**
+  String statisticsYellowCount(int count);
+
+  /// No description provided for @statisticsRedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} red}}'**
+  String statisticsRedCount(int count);
+
+  /// No description provided for @statisticsYourMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Your matches'**
+  String get statisticsYourMatches;
+
+  /// No description provided for @statisticsLegendPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get statisticsLegendPlayed;
+
+  /// No description provided for @statisticsLegendAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist'**
+  String get statisticsLegendAssist;
+
+  /// No description provided for @statisticsLegendAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get statisticsLegendAbsent;
+
+  /// No description provided for @statisticsYouWereAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'You did not play'**
+  String get statisticsYouWereAbsent;
+
+  /// No description provided for @statisticsYouPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'You played'**
+  String get statisticsYouPlayed;
+
+  /// No description provided for @statisticsGoalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 goal} other{{count} goals}}'**
+  String statisticsGoalCount(int count);
+
+  /// No description provided for @statisticsAssistCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 assist} other{{count} assists}}'**
+  String statisticsAssistCount(int count);
+
+  /// No description provided for @statisticsWasPlayerOfTheMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'player of the match'**
+  String get statisticsWasPlayerOfTheMatch;
+
+  /// No description provided for @statisticsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All matches'**
+  String get statisticsFilterAll;
+
+  /// No description provided for @statisticsFilterWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'With you'**
+  String get statisticsFilterWithYou;
+
+  /// No description provided for @statisticsFilterWithoutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Without you'**
+  String get statisticsFilterWithoutYou;
+
+  /// No description provided for @statisticsInMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'from {count, plural, =1{1 match} other{{count} matches}}'**
+  String statisticsInMatches(int count);
+
+  /// No description provided for @statisticsPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get statisticsPoints;
+
+  /// No description provided for @statisticsWon.
+  ///
+  /// In en, this message translates to:
+  /// **'won'**
+  String get statisticsWon;
+
+  /// No description provided for @statisticsDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'drawn'**
+  String get statisticsDrawn;
+
+  /// No description provided for @statisticsLost.
+  ///
+  /// In en, this message translates to:
+  /// **'lost'**
+  String get statisticsLost;
+
+  /// No description provided for @statisticsGoalDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal difference'**
+  String get statisticsGoalDifference;
+
+  /// No description provided for @statisticsCleanSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean sheets'**
+  String get statisticsCleanSheets;
+
+  /// No description provided for @statisticsScoredAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored per match'**
+  String get statisticsScoredAverage;
+
+  /// No description provided for @statisticsConcededAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Conceded per match'**
+  String get statisticsConcededAverage;
+
+  /// No description provided for @statisticsGoalsByMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, match by match'**
+  String get statisticsGoalsByMatch;
+
+  /// No description provided for @statisticsMatchesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{match} other{matches}}'**
+  String statisticsMatchesUnit(int count);
+
+  /// No description provided for @statisticsScored.
+  ///
+  /// In en, this message translates to:
+  /// **'scored'**
+  String get statisticsScored;
+
+  /// No description provided for @statisticsConceded.
+  ///
+  /// In en, this message translates to:
+  /// **'conceded'**
+  String get statisticsConceded;
+
+  /// No description provided for @statisticsChartRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {from}–{to} of {total}'**
+  String statisticsChartRange(int from, int to, int total);
+
+  /// No description provided for @statisticsChartOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older matches'**
+  String get statisticsChartOlder;
+
+  /// No description provided for @statisticsChartNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer matches'**
+  String get statisticsChartNewer;
+
+  /// No description provided for @statisticsPlayedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You have played every match.'**
+  String get statisticsPlayedAll;
+
+  /// No description provided for @statisticsPlayedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not played a match yet.'**
+  String get statisticsPlayedNone;
+
+  /// No description provided for @statisticsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers appear once the first result is in.'**
+  String get statisticsEmptyHint;
+
+  /// No description provided for @statisticsNoneInSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get statisticsNoneInSeason;
+
+  /// No description provided for @inFormUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} behind no. {rank}'**
+  String inFormUpTo(String points, int rank);
+
+  /// No description provided for @inFormDownTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} ahead of no. {rank}'**
+  String inFormDownTo(String points, int rank);
+
+  /// No description provided for @inFormLevelWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Level with no. {rank}'**
+  String inFormLevelWith(int rank);
+
+  /// No description provided for @inFormYourLatestMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest match'**
+  String get inFormYourLatestMatch;
+
+  /// No description provided for @inFormFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter the table'**
+  String get inFormFilter;
+
+  /// No description provided for @inFormLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get inFormLatest;
+
+  /// No description provided for @inFormUpToFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind no. 1'**
+  String get inFormUpToFirst;
+
+  /// No description provided for @inFormFirstPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'First place'**
+  String get inFormFirstPlace;
+
+  /// No description provided for @inFormRowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, no. {rank}, {points} points. See the matches'**
+  String inFormRowLabel(String name, int rank, String points);
+
+  /// No description provided for @homeTwoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String homeTwoMonths(String first, String second);
+
+  /// No description provided for @homeWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String homeWeekLabel(String from, String to);
+
+  /// No description provided for @homeEventStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'On now'**
+  String get homeEventStarted;
+
+  /// No description provided for @homeCountdownDaysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'d'**
+  String get homeCountdownDaysUnit;
+
+  /// No description provided for @homeCountdownMinutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get homeCountdownMinutesUnit;
+
+  /// No description provided for @homeCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In {days, plural, =1{1 day} other{{days} days}}, {hours, plural, =1{1 hour} other{{hours} hours}} and {minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String homeCountdownLabel(int days, int hours, int minutes);
+
+  /// No description provided for @homeOpenEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{event}, {date}. See more'**
+  String homeOpenEvent(String event, String date);
+
+  /// No description provided for @matchVersus.
+  ///
+  /// In en, this message translates to:
+  /// **'{home} v {away}'**
+  String matchVersus(String home, String away);
+
+  /// No description provided for @homeTasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get homeTasksTitle;
+
+  /// No description provided for @homeTaskResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result against {opponent}'**
+  String homeTaskResult(String opponent);
+
+  /// No description provided for @homeTaskDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String homeTaskDebt(String amount);
+
+  /// No description provided for @homeTaskFines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fine} other{{count} fines}}'**
+  String homeTaskFines(int count);
+
+  /// No description provided for @homeTaskPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get homeTaskPay;
+
+  /// No description provided for @homeTaskJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player wants to join the team} other{{count} players want to join the team}}'**
+  String homeTaskJoin(int count);
+
+  /// No description provided for @homeTaskJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get homeTaskJoinHint;
+
+  /// No description provided for @homeTaskReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get homeTaskReply;
+
+  /// No description provided for @homePersonalStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your match'**
+  String get homePersonalStats;
+
+  /// No description provided for @homeVotesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{votes} of {total} votes'**
+  String homeVotesOf(int votes, int total);
+
+  /// No description provided for @homeStatGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get homeStatGoals;
+
+  /// No description provided for @homeStatAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'Assists'**
+  String get homeStatAssists;
+
+  /// No description provided for @homeStatForm.
+  ///
+  /// In en, this message translates to:
+  /// **'In form'**
+  String get homeStatForm;
+
+  /// No description provided for @homeStatRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get homeStatRank;
+
+  /// No description provided for @homeStatMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get homeStatMatches;
+
+  /// No description provided for @homeStatVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Votes'**
+  String get homeStatVotes;
+
+  /// No description provided for @homeStatVoteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Vote} other{Votes}}'**
+  String homeStatVoteCount(int count);
+
+  /// No description provided for @homeStatCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get homeStatCards;
+
+  /// No description provided for @homeRank.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {rank} in the team'**
+  String homeRank(int rank);
+
+  /// No description provided for @homeRankShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint no. {rank} in the team'**
+  String homeRankShared(int rank);
+
+  /// No description provided for @homeYourStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statistics'**
+  String get homeYourStatistics;
+
+  /// No description provided for @homeUnitGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{goal} other{goals}}'**
+  String homeUnitGoals(int count);
+
+  /// No description provided for @homeUnitAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{assist} other{assists}}'**
+  String homeUnitAssists(int count);
+
+  /// No description provided for @homeUnitMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{match} other{matches}}'**
+  String homeUnitMatches(int count);
+
+  /// No description provided for @homeUnitVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{vote} other{votes}}'**
+  String homeUnitVotes(int count);
+
+  /// No description provided for @homeUnitCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{card} other{cards}}'**
+  String homeUnitCards(int count);
+
+  /// No description provided for @homeUnitYellowCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{yellow card} other{yellow cards}}'**
+  String homeUnitYellowCards(int count);
+
+  /// No description provided for @homeUnitRedCards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{red card} other{red cards}}'**
+  String homeUnitRedCards(int count);
+
+  /// No description provided for @homeNoRedCards.
+  ///
+  /// In en, this message translates to:
+  /// **'No red cards'**
+  String get homeNoRedCards;
+
+  /// No description provided for @homeNoYellowCards.
+  ///
+  /// In en, this message translates to:
+  /// **'No yellow cards'**
+  String get homeNoYellowCards;
+
+  /// No description provided for @homeNoCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither yellow nor red'**
+  String get homeNoCards;
+
+  /// No description provided for @homeCardsSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{yellow} yellow and {red} red'**
+  String homeCardsSplit(int yellow, int red);
+
+  /// No description provided for @homeFormSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'In form this season'**
+  String get homeFormSeason;
+
+  /// No description provided for @homeRankNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank}'**
+  String homeRankNumber(int rank);
+
+  /// No description provided for @homeRankUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'in the team'**
+  String get homeRankUnit;
+
+  /// No description provided for @homeMatchesOfTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Of the team\'s {total}'**
+  String homeMatchesOfTeam(int total);
+
+  /// No description provided for @homePlayerOfTheMatchTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Player of the match once} other{Player of the match {count} times}}'**
+  String homePlayerOfTheMatchTimes(int count);
+
+  /// No description provided for @homeFineBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine box'**
+  String get homeFineBox;
+
+  /// No description provided for @matchListToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String matchListToday(String date);
+
+  /// No description provided for @matchListTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow, {date}'**
+  String matchListTomorrow(String date);
+
+  /// No description provided for @matchListResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get matchListResult;
+
+  /// No description provided for @matchListMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'meet {time}'**
+  String matchListMeet(String time);
+
+  /// No description provided for @matchAnswerDoneMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet at {time}, {place}'**
+  String matchAnswerDoneMeet(String time, String place);
+
+  /// No description provided for @matchAnswerDoneStart.
+  ///
+  /// In en, this message translates to:
+  /// **'We start at {time}, {place}'**
+  String matchAnswerDoneStart(String time, String place);
+
+  /// No description provided for @matchAnswerDoneAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'You will hear when the team is picked'**
+  String get matchAnswerDoneAvailable;
+
+  /// No description provided for @matchAnswerDoneOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The team leader can see it now'**
+  String get matchAnswerDoneOut;
+
+  /// No description provided for @matchAnswerDoneWaitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the waitlist'**
+  String get matchAnswerDoneWaitlist;
+
+  /// No description provided for @matchAnswerDoneWaitlistPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'You are no. {position} and move up if somebody drops out'**
+  String matchAnswerDoneWaitlistPlace(int position);
+
+  /// No description provided for @matchAnswerSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer could not be saved. Try again.'**
+  String get matchAnswerSaveFailed;
+
+  /// No description provided for @matchAnswerYesCanPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I can play'**
+  String get matchAnswerYesCanPlay;
+
+  /// No description provided for @afterMatchScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How did it go?'**
+  String get afterMatchScoreTitle;
+
+  /// No description provided for @afterMatchScoreMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{home} v {away}, {date}'**
+  String afterMatchScoreMatch(String home, String away, String date);
+
+  /// No description provided for @afterMatchMoreGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'More goals for {team}'**
+  String afterMatchMoreGoals(String team);
+
+  /// No description provided for @afterMatchFewerGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer goals for {team}'**
+  String afterMatchFewerGoals(String team);
+
+  /// No description provided for @afterMatchSaveScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {score}'**
+  String afterMatchSaveScore(String score);
+
+  /// No description provided for @afterMatchProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 3'**
+  String afterMatchProgress(int step);
+
+  /// No description provided for @afterMatchScorerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who scored?'**
+  String get afterMatchScorerTitle;
+
+  /// No description provided for @afterMatchScorerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the scorer, one goal at a time.'**
+  String get afterMatchScorerHint;
+
+  /// No description provided for @afterMatchAssistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who set it up?'**
+  String get afterMatchAssistTitle;
+
+  /// No description provided for @afterMatchAssistHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} scored. Tap who set it up.'**
+  String afterMatchAssistHint(String name);
+
+  /// No description provided for @afterMatchGoalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {number} of {total}'**
+  String afterMatchGoalOf(int number, int total);
+
+  /// No description provided for @afterMatchGoalsGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'{given} of {total} goals'**
+  String afterMatchGoalsGiven(int given, int total);
+
+  /// No description provided for @afterMatchGoalWithAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'{scorer}, assist {assist}'**
+  String afterMatchGoalWithAssist(String scorer, String assist);
+
+  /// No description provided for @afterMatchGoalNoAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'{scorer}, no assist'**
+  String afterMatchGoalNoAssist(String scorer);
+
+  /// No description provided for @afterMatchBallGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {number}: {goal}. Change the goal'**
+  String afterMatchBallGiven(int number, String goal);
+
+  /// No description provided for @afterMatchBallEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {number} has no scorer'**
+  String afterMatchBallEmpty(int number);
+
+  /// No description provided for @afterMatchTooManyGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'{given} goals have a scorer, but you scored {total}. Take {extra, plural, =1{one} other{{extra}}} away.'**
+  String afterMatchTooManyGoals(int given, int total, int extra);
+
+  /// No description provided for @afterMatchUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get afterMatchUndo;
+
+  /// No description provided for @afterMatchLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes and cards can be added afterwards.'**
+  String get afterMatchLaterHint;
+
+  /// No description provided for @afterMatchContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get afterMatchContinue;
+
+  /// No description provided for @afterMatchContinueUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Continue, 1 goal without a name} other{Continue, {count} goals without a name}}'**
+  String afterMatchContinueUnnamed(int count);
+
+  /// No description provided for @afterMatchNoAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'No assist'**
+  String get afterMatchNoAssist;
+
+  /// No description provided for @afterMatchSkipAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for the rest of the goals'**
+  String get afterMatchSkipAssists;
+
+  /// No description provided for @afterMatchAskAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about assists again'**
+  String get afterMatchAskAssists;
+
+  /// No description provided for @afterMatchRemoveGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the goal'**
+  String get afterMatchRemoveGoal;
+
+  /// No description provided for @afterMatchVoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Player of the match?'**
+  String get afterMatchVoteTitle;
+
+  /// No description provided for @afterMatchVoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go round the changing room. One tap is one vote.'**
+  String get afterMatchVoteHint;
+
+  /// No description provided for @afterMatchSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get afterMatchSkip;
+
+  /// No description provided for @afterMatchCrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {name}'**
+  String afterMatchCrown(String name);
+
+  /// No description provided for @afterMatchCrownMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {count} players'**
+  String afterMatchCrownMany(int count);
+
+  /// No description provided for @afterMatchPickPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a player'**
+  String get afterMatchPickPlayer;
+
+  /// No description provided for @afterMatchAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String afterMatchAnd(String first, String second);
+
+  /// No description provided for @afterMatchWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Win against {opponent}'**
+  String afterMatchWin(String opponent);
+
+  /// No description provided for @afterMatchLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Defeat to {opponent}'**
+  String afterMatchLoss(String opponent);
+
+  /// No description provided for @afterMatchDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw with {opponent}'**
+  String afterMatchDraw(String opponent);
+
+  /// No description provided for @afterMatchWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Player of the match} other{Players of the match}}'**
+  String afterMatchWinners(int count);
+
+  /// No description provided for @afterMatchGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get afterMatchGoals;
+
+  /// No description provided for @afterMatchAssists.
+  ///
+  /// In en, this message translates to:
+  /// **'Assists'**
+  String get afterMatchAssists;
+
+  /// No description provided for @afterMatchGiveFines.
+  ///
+  /// In en, this message translates to:
+  /// **'Give fines'**
+  String get afterMatchGiveFines;
+
+  /// No description provided for @afterMatchDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get afterMatchDone;
+
+  /// No description provided for @afterMatchPlayersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The result is saved, but the players could not be fetched. Try again.'**
+  String get afterMatchPlayersFailed;
+
+  /// No description provided for @afterMatchGoalsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The goals could not be saved. Try again.'**
+  String get afterMatchGoalsFailed;
+
+  /// No description provided for @afterMatchGoalsFromOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else has also added goals to the match. Look them through.'**
+  String get afterMatchGoalsFromOthers;
+
+  /// No description provided for @afterMatchVoteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The votes could not be saved. Try again.'**
+  String get afterMatchVoteFailed;
+
+  /// No description provided for @afterMatchVoteFromOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else has already saved votes. They are shown here, and you can change them.'**
+  String get afterMatchVoteFromOthers;
+
+  /// No description provided for @afterMatchLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving?'**
+  String get afterMatchLeaveTitle;
+
+  /// No description provided for @afterMatchLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have not saved yet will be lost.'**
+  String get afterMatchLeaveBody;
+
+  /// No description provided for @afterMatchStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get afterMatchStay;
+
+  /// No description provided for @afterMatchLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get afterMatchLeave;
+
+  /// No description provided for @matchVotesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{votes} of {total} votes'**
+  String matchVotesOf(int votes, int total);
+
+  /// No description provided for @matchTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The team'**
+  String get matchTeamTitle;
+
+  /// No description provided for @matchTimelineEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get matchTimelineEdit;
+
+  /// No description provided for @matchTimelineEditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get matchTimelineEditDone;
+
+  /// No description provided for @matchTimelineAssist.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist: {name}'**
+  String matchTimelineAssist(String name);
+
+  /// No description provided for @matchTeamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is registered for the match.'**
+  String get matchTeamEmpty;
+
+  /// No description provided for @fineYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get fineYou;
+
+  /// No description provided for @fineToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get fineToday;
+
+  /// No description provided for @fineYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get fineYesterday;
+
+  /// No description provided for @fineOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String fineOwe(String amount);
+
+  /// No description provided for @fineUnpaidCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unpaid fine} other{{count} unpaid fines}}'**
+  String fineUnpaidCount(int count);
+
+  /// No description provided for @finePayWithMobilePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with MobilePay'**
+  String get finePayWithMobilePay;
+
+  /// No description provided for @finePayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay fines'**
+  String get finePayTitle;
+
+  /// No description provided for @fineUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get fineUnpaid;
+
+  /// No description provided for @fineTeamBox.
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s box'**
+  String get fineTeamBox;
+
+  /// No description provided for @fineYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fines'**
+  String get fineYours;
+
+  /// No description provided for @fineOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others\' fines'**
+  String get fineOthers;
+
+  /// No description provided for @fineOthersOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Others who still owe'**
+  String get fineOthersOwing;
+
+  /// No description provided for @fineOthersPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone else has paid'**
+  String get fineOthersPaid;
+
+  /// No description provided for @fineRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest fines'**
+  String get fineRecent;
+
+  /// No description provided for @fineRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get fineRemind;
+
+  /// No description provided for @fineReminded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get fineReminded;
+
+  /// No description provided for @fineRemindPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String fineRemindPlayer(String name);
+
+  /// No description provided for @fineRemindFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder could not be sent. Try again.'**
+  String get fineRemindFailed;
+
+  /// No description provided for @fineMarkPaidShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get fineMarkPaidShort;
+
+  /// No description provided for @fineShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get fineShowFewer;
+
+  /// No description provided for @fineAdministration.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get fineAdministration;
+
+  /// No description provided for @fineLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MobilePay link'**
+  String get fineLinkTitle;
+
+  /// No description provided for @fineLinkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where fines are paid'**
+  String get fineLinkSubtitle;
+
+  /// No description provided for @fineLinkIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Players come here when they tap Pay.'**
+  String get fineLinkIntro;
+
+  /// No description provided for @fineLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s link'**
+  String get fineLinkLabel;
+
+  /// No description provided for @fineLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the link from MobilePay'**
+  String get fineLinkHint;
+
+  /// No description provided for @fineLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it in MobilePay under the team\'s Box'**
+  String get fineLinkHelp;
+
+  /// No description provided for @fineLinkWrongHost.
+  ///
+  /// In en, this message translates to:
+  /// **'The link must be from mobilepay.dk'**
+  String get fineLinkWrongHost;
+
+  /// No description provided for @fineLinkSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save link'**
+  String get fineLinkSave;
+
+  /// No description provided for @fineLinkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be saved. Try again.'**
+  String get fineLinkSaveFailed;
+
+  /// No description provided for @fineLinkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The link is saved'**
+  String get fineLinkSaved;
+
+  /// No description provided for @fineLinkSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New payments go here'**
+  String get fineLinkSavedBody;
+
+  /// No description provided for @fineLinkBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the fine box'**
+  String get fineLinkBack;
+
+  /// No description provided for @fineTypesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine types'**
+  String get fineTypesTitle;
+
+  /// No description provided for @fineTypesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a fine to change its price. It only applies to new fines.'**
+  String get fineTypesIntro;
+
+  /// No description provided for @fineTypesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 type} other{{count} types}}, {price}'**
+  String fineTypesCount(int count, String price);
+
+  /// No description provided for @fineTypesPriceRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max} kr.'**
+  String fineTypesPriceRange(int min, int max);
+
+  /// No description provided for @fineTypesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get fineTypesNone;
+
+  /// No description provided for @fineTypeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New fine type'**
+  String get fineTypeNew;
+
+  /// No description provided for @fineTypeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the fine for?'**
+  String get fineTypeNameLabel;
+
+  /// No description provided for @fineTypeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. forgot the ball'**
+  String get fineTypeNameHint;
+
+  /// No description provided for @fineTypeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get fineTypeAdd;
+
+  /// No description provided for @fineTypePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price in kroner'**
+  String get fineTypePrice;
+
+  /// No description provided for @finePriceLess.
+  ///
+  /// In en, this message translates to:
+  /// **'5 kroner less'**
+  String get finePriceLess;
+
+  /// No description provided for @finePriceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'5 kroner more'**
+  String get finePriceMore;
+
+  /// No description provided for @fineTypeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is deleted'**
+  String fineTypeDeleted(String title);
+
+  /// No description provided for @fineTypePriceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The price could not be saved. Try again.'**
+  String get fineTypePriceFailed;
+
+  /// No description provided for @fineTypeCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The fine type could not be created. Try again.'**
+  String get fineTypeCreateFailed;
+
+  /// No description provided for @fineTypeExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That fine type already exists.'**
+  String get fineTypeExists;
+
+  /// No description provided for @fineUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get fineUndo;
+
+  /// No description provided for @fineAdminsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine admins'**
+  String get fineAdminsTitle;
+
+  /// No description provided for @fineAdminsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'They can give fines, mark them as paid and change the MobilePay link.'**
+  String get fineAdminsIntro;
+
+  /// No description provided for @fineAdminBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine admin'**
+  String get fineAdminBadge;
+
+  /// No description provided for @fineAdminsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved. Try again.'**
+  String get fineAdminsSaveFailed;
+
+  /// No description provided for @fineNamesTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String fineNamesTwo(String first, String last);
+
+  /// No description provided for @fineNamesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {count} others'**
+  String fineNamesMore(String names, int count);
+
+  /// No description provided for @fineDepositSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put money in the box'**
+  String get fineDepositSubtitle;
+
+  /// No description provided for @fineWithdrawSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you spend from the box'**
+  String get fineWithdrawSubtitle;
+
+  /// No description provided for @fineSpendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get fineSpendingTitle;
+
+  /// No description provided for @fineSpendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the money went to'**
+  String get fineSpendingSubtitle;
+
+  /// No description provided for @fineSpendingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been spent from the box yet.'**
+  String get fineSpendingEmpty;
+
+  /// No description provided for @fineGiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give fines'**
+  String get fineGiveTitle;
+
+  /// No description provided for @fineGivePickFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a fine'**
+  String get fineGivePickFine;
+
+  /// No description provided for @fineGivePickPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick players'**
+  String get fineGivePickPlayers;
+
+  /// No description provided for @fineGiveWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who gets it?'**
+  String get fineGiveWho;
+
+  /// No description provided for @fineGiveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Give {count, plural, =1{1 fine} other{{count} fines}}, {amount}'**
+  String fineGiveButton(int count, String amount);
+
+  /// No description provided for @fineGiveAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get fineGiveAddNote;
+
+  /// No description provided for @fineGiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The fines could not be given. Try again.'**
+  String get fineGiveFailed;
+
+  /// No description provided for @fineGivePartlyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{fines} was not given. The rest were. Try again.'**
+  String fineGivePartlyFailed(String fines);
+
+  /// No description provided for @fineGivenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fine is given} other{{count} fines are given}}'**
+  String fineGivenTitle(int count);
+
+  /// No description provided for @fineGivenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in total. The players will be told shortly.'**
+  String fineGivenBody(String amount);
+
+  /// No description provided for @fineGiveUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the fines could not be undone. Try again.'**
+  String get fineGiveUndoFailed;
+
+  /// No description provided for @fineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get fineDone;
+
+  /// No description provided for @fineAdminsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can give fines'**
+  String get fineAdminsSubtitle;
+
+  /// No description provided for @squadEditPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get squadEditPlayer;
+
+  /// No description provided for @startProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get startProgress;
+
+  /// No description provided for @startShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get startShowPassword;
+
+  /// No description provided for @startHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get startHidePassword;
+
+  /// No description provided for @startInvitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} has a place for you'**
+  String startInvitedTitle(String team);
+
+  /// No description provided for @startInvitedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account and you are on the team right away.'**
+  String get startInvitedText;
+
+  /// No description provided for @startTakePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the place'**
+  String get startTakePlace;
+
+  /// No description provided for @startHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get startHaveAccount;
+
+  /// No description provided for @startLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get startLoginTitle;
+
+  /// No description provided for @startNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Kopa? Create an account'**
+  String get startNewHere;
+
+  /// No description provided for @startEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get startEmailHint;
+
+  /// No description provided for @startNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your name?'**
+  String get startNameTitle;
+
+  /// No description provided for @startNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First and last name'**
+  String get startNameHint;
+
+  /// No description provided for @startAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}. Create your login'**
+  String startAccountTitle(String name);
+
+  /// No description provided for @startPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get startPasswordRule;
+
+  /// No description provided for @startChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you already have a team?'**
+  String get startChooseTitle;
+
+  /// No description provided for @startSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your team'**
+  String get startSearchTitle;
+
+  /// No description provided for @startSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the team'**
+  String get startSearchHint;
+
+  /// No description provided for @startTeamPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String startTeamPlayers(int count);
+
+  /// No description provided for @startTeamLeaderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Team leader {name}'**
+  String startTeamLeaderName(String name);
+
+  /// No description provided for @startPositionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you play?'**
+  String get startPositionTitle;
+
+  /// No description provided for @startPositionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your place'**
+  String get startPositionHint;
+
+  /// No description provided for @startSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get startSendRequest;
+
+  /// No description provided for @startCreateTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the team'**
+  String get startCreateTeam;
+
+  /// No description provided for @startEnterTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the team'**
+  String get startEnterTeam;
+
+  /// No description provided for @startTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the team called?'**
+  String get startTeamTitle;
+
+  /// No description provided for @startTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the name of the team'**
+  String get startTeamHint;
+
+  /// No description provided for @startTeamFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Players on the pitch'**
+  String get startTeamFormat;
+
+  /// No description provided for @startDbuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the team from DBU'**
+  String get startDbuTitle;
+
+  /// No description provided for @startDbuText.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with DBU and we fetch the team\'s data.'**
+  String get startDbuText;
+
+  /// No description provided for @startLogoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the team a badge'**
+  String get startLogoTitle;
+
+  /// No description provided for @teamColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get teamColorGreen;
+
+  /// No description provided for @teamColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get teamColorBlue;
+
+  /// No description provided for @teamColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get teamColorRed;
+
+  /// No description provided for @teamColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get teamColorOrange;
+
+  /// No description provided for @teamColorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get teamColorYellow;
+
+  /// No description provided for @teamColorBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get teamColorBlack;
+
+  /// No description provided for @teamColorCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current colour'**
+  String get teamColorCurrent;
+
+  /// No description provided for @teamShapeCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get teamShapeCircle;
+
+  /// No description provided for @teamShapeSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get teamShapeSquare;
+
+  /// No description provided for @teamShapeShield.
+  ///
+  /// In en, this message translates to:
+  /// **'Shield'**
+  String get teamShapeShield;
+
+  /// No description provided for @teamShapeRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get teamShapeRounded;
+
+  /// No description provided for @teamPatternSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get teamPatternSolid;
+
+  /// No description provided for @teamPatternVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get teamPatternVertical;
+
+  /// No description provided for @teamPatternHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get teamPatternHorizontal;
+
+  /// No description provided for @teamPatternGradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade'**
+  String get teamPatternGradient;
+
+  /// No description provided for @startWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are almost on the team'**
+  String get startWaitTitle;
+
+  /// No description provided for @startWaitText.
+  ///
+  /// In en, this message translates to:
+  /// **'{leader} from {team} just has to say yes. We will let you know as soon as it happens.'**
+  String startWaitText(String leader, String team);
+
+  /// No description provided for @startWaitTextTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'The team leader of {team} just has to say yes. We will let you know as soon as it happens.'**
+  String startWaitTextTeam(String team);
+
+  /// No description provided for @startUndoRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo request'**
+  String get startUndoRequest;
+
+  /// No description provided for @startRequestGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was not approved. Find your team again, or ask the team leader for a link.'**
+  String get startRequestGone;
+
+  /// No description provided for @startJoinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the team, {name}'**
+  String startJoinedTitle(String name);
+
+  /// No description provided for @startFirstMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first match is {day} against {opponent}. Meet at {time}.'**
+  String startFirstMatch(String day, String opponent, String time);
+
+  /// No description provided for @startFirstMatchKickOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first match is {day} against {opponent}. Kick-off at {time}.'**
+  String startFirstMatchKickOff(String day, String opponent, String time);
+
+  /// No description provided for @startNoMatchYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s matches show up in Kopa as soon as they are added.'**
+  String get startNoMatchYet;
+
+  /// No description provided for @startGoToTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the team'**
+  String get startGoToTeam;
+
+  /// No description provided for @startShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shirt is ready'**
+  String get startShareTitle;
+
+  /// No description provided for @startShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the link and {team} will fill the other pegs.'**
+  String startShareText(String team);
+
+  /// No description provided for @matchTeamYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get matchTeamYou;
+
+  /// No description provided for @matchTeamFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get matchTeamFull;
+
+  /// No description provided for @matchTeamLeadersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders see this'**
+  String get matchTeamLeadersOnly;
+
+  /// No description provided for @matchTeamSignedUpCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} signed up'**
+  String matchTeamSignedUpCount(int count);
+
+  /// No description provided for @matchTeamPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} places'**
+  String matchTeamPlaces(int count, int max);
+
+  /// No description provided for @matchTeamPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick team'**
+  String get matchTeamPick;
+
+  /// No description provided for @matchTeamEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit team'**
+  String get matchTeamEdit;
+
+  /// No description provided for @matchTeamShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone'**
+  String get matchTeamShow;
+
+  /// No description provided for @matchTeamNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in yet.'**
+  String get matchTeamNobodyYet;
+
+  /// No description provided for @matchTeamNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge'**
+  String get matchTeamNudge;
+
+  /// No description provided for @matchTeamNudgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge those who have not answered'**
+  String get matchTeamNudgeLabel;
+
+  /// No description provided for @matchTeamNudged.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get matchTeamNudged;
+
+  /// No description provided for @matchTeamNudgeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The nudge could not be sent. Try again.'**
+  String get matchTeamNudgeFailed;
+
+  /// No description provided for @matchTeamRowNames.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {names}'**
+  String matchTeamRowNames(String label, String names);
+
+  /// No description provided for @pickTeamSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'picked'**
+  String get pickTeamSelected;
+
+  /// No description provided for @pickTeamOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} available'**
+  String pickTeamOf(int count);
+
+  /// No description provided for @pickTeamClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get pickTeamClear;
+
+  /// No description provided for @pickTeamCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be picked: {names}'**
+  String pickTeamCannot(String names);
+
+  /// No description provided for @pickTeamNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (no answer)'**
+  String pickTeamNoAnswer(String name);
+
+  /// No description provided for @pickTeamDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (not coming)'**
+  String pickTeamDeclined(String name);
+
+  /// No description provided for @pickTeamOtherLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No position'**
+  String get pickTeamOtherLine;
+
+  /// No description provided for @pickTeamAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick {name}'**
+  String pickTeamAdd(String name);
+
+  /// No description provided for @pickTeamRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String pickTeamRemove(String name);
+
+  /// No description provided for @pickTeamShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the team to everyone'**
+  String get pickTeamShow;
+
+  /// No description provided for @pickTeamShowOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is notified when you save'**
+  String get pickTeamShowOn;
+
+  /// No description provided for @pickTeamShowAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can see the team'**
+  String get pickTeamShowAlready;
+
+  /// No description provided for @pickTeamShowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders can see the whole team'**
+  String get pickTeamShowOff;
+
+  /// No description provided for @pickTeamSave.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 player} other{Save {count} players}}'**
+  String pickTeamSave(int count);
+
+  /// No description provided for @pickTeamSaveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one'**
+  String get pickTeamSaveNone;
+
+  /// No description provided for @pickTeamNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is available yet.'**
+  String get pickTeamNobody;
+
+  /// No description provided for @pickTeamFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The team could not be saved. Try again.'**
+  String get pickTeamFailed;
+
+  /// No description provided for @pickTeamUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not saved the team'**
+  String get pickTeamUnsaved;
+
+  /// No description provided for @matchTasksWhenPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'When the team is picked'**
+  String get matchTasksWhenPicked;
+
+  /// No description provided for @matchLineupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line-up'**
+  String get matchLineupTitle;
+
+  /// No description provided for @matchLineupPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the team first'**
+  String get matchLineupPickFirst;
+
+  /// No description provided for @matchLineupWaitingTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the team'**
+  String get matchLineupWaitingTeam;
+
+  /// No description provided for @matchLineupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No line-up yet'**
+  String get matchLineupNone;
+
+  /// No description provided for @matchLineupBench.
+  ///
+  /// In en, this message translates to:
+  /// **'On the bench: {names}'**
+  String matchLineupBench(String names);
+
+  /// No description provided for @matchMenuEditLineup.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit line-up'**
+  String get matchMenuEditLineup;
+
+  /// No description provided for @matchMenuShowLineup.
+  ///
+  /// In en, this message translates to:
+  /// **'Show line-up to everyone'**
+  String get matchMenuShowLineup;
+
+  /// No description provided for @matchMenuHideLineup.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide line-up'**
+  String get matchMenuHideLineup;
+
+  /// No description provided for @matchMenuHideTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide team'**
+  String get matchMenuHideTeam;
+
+  /// No description provided for @matchMenuClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the menu'**
+  String get matchMenuClose;
+
+  /// No description provided for @uiYellowCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow cards'**
+  String get uiYellowCards;
+
+  /// No description provided for @uiRedCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Red cards'**
+  String get uiRedCards;
+
+  /// No description provided for @matchEnterResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get matchEnterResult;
+
+  /// No description provided for @matchRegisterResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Register match result'**
+  String get matchRegisterResult;
+
+  /// No description provided for @pickTeamWithdrew.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} can no longer play and is not on the team.'**
+  String pickTeamWithdrew(String names);
+
+  /// No description provided for @fineBoxDepositFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit was not saved. Try again.'**
+  String get fineBoxDepositFailed;
 }
 
 class _AppLocalizationsDelegate

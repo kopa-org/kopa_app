@@ -1,0 +1,61 @@
+{
+  "screen": "after_match_score",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        24.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Færre mål til Kopa FC",
+      "rect": [
+        40.0,
+        422.0,
+        64.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Flere mål til Kopa FC",
+      "rect": [
+        112.0,
+        422.0,
+        64.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Færre mål til Vanløse IF",
+      "rect": [
+        236.0,
+        422.0,
+        64.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Flere mål til Vanløse IF",
+      "rect": [
+        308.0,
+        422.0,
+        64.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Gem #–#",
+      "rect": [
+        16.0,
+        835.0,
+        380.0,
+        56.0
+      ]
+    }
+  ]
+}

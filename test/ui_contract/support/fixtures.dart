@@ -36,6 +36,11 @@ void seedDefaultFixtures(FakeBackend backend, TestRole role) {
     })
     ..get('/match/:id/tasks', (_) => {'tasks': _matchTasks})
     ..get('/statistics/:teamId', (_) => {'statistics': _statistics})
+    ..get('/statistics/:teamId/matches', (_) => {'matches': matchLog})
+    ..post('/match/:id/nudge',
+        (_) => {'nudged_count': 3, 'nudged_at': _at(0, _today.hour)})
+    ..post(
+        '/fine/users/:id/remind', (_) => {'reminded_at': _at(0, _today.hour)})
     ..get(
         '/teams/:teamId/seasons',
         (_) => {
@@ -333,6 +338,31 @@ Map<String, dynamic> _fineBox(List<Map<String, dynamic>> squad) => {
       'created_at': _stamp,
       'updated_at': _stamp,
     };
+
+/// Twelve finished matches, oldest first, so lists that show the latest ten
+/// have something to leave out. User 1 is in all but two of them.
+final matchLog = [
+  for (var i = 0; i < 12; i++)
+    {
+      'event_id': 900 + i,
+      'date': _at(-7 * (13 - i), 19),
+      'opponent': 'Modstander ${i + 1}',
+      'own_score': const [2, 1, 3, 0, 4, 2, 1, 2, 5, 0, 3, 2][i],
+      'opponent_score': const [1, 1, 0, 2, 1, 2, 0, 3, 1, 0, 2, 1][i],
+      'players': [
+        for (final id in [if (i != 3 && i != 7) 1, 2, 3, 4])
+          {
+            'user_id': id,
+            'goals': (i + id) % 3 == 0 ? 1 : 0,
+            'assists': (i + id) % 4 == 0 ? 1 : 0,
+            'votes': (i + id) % 5,
+            'player_of_the_match': i % 4 + 1 == id,
+            'yellow': i == 5 && id == 1 ? 1 : 0,
+            'red': 0,
+          },
+      ],
+    },
+];
 
 const _statistics = {
   'player': {

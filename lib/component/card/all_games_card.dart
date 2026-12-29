@@ -1,42 +1,53 @@
-import 'package:kopa/l10n/current_l10n.dart';
-import 'package:flutter/cupertino.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:kopa/component/avatar/team_avatar.dart';
 import 'package:kopa/component/avatar/team_badge_label.dart';
+import 'package:kopa/component/button/orange_pill.dart';
 import 'package:kopa/component/chip/match_result_badge.dart';
-import 'package:kopa/component/match/match_rsvp_card.dart';
-import 'package:kopa/component/match/match_result_reminder.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/match/match_outcome_text.dart';
+import 'package:kopa/helpers/match_rsvp_status.dart';
 import 'package:kopa/helpers/date_helper.dart';
+import 'package:kopa/helpers/match_answer.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/team_logo_design.dart';
 import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
+import 'package:kopa/theme/sized_text.dart';
 import 'package:kopa/theme/spacing.dart';
 
+/// The team's matches and trainings, earliest first, split by today's date.
 class AllGamesCard extends StatelessWidget {
   final List<MatchDetails> matches;
   final ValueChanged<MatchDetails> onMatchTap;
 
-  /// Opens result entry straight from the overdue-result reminder. Falls back
-  /// to [onMatchTap] when not set.
+  /// Asks the player whether they come. Null while looking at a finished
+  /// season.
+  final ValueChanged<MatchDetails>? onAnswer;
+
+  /// Enters the result of a match that is over. Everybody on the team may.
   final ValueChanged<MatchDetails>? onEnterResult;
   final Map<int, GlobalKey>? matchItemKeys;
   final String? ownTeamName;
   final TeamLogoDesign? ownTeamLogoDesign;
   final int? currentUserId;
   final bool currentUserPlaysMatches;
-  final bool canManageTeam;
+
+  /// Marks where today is in the list.
+  final bool showToday;
 
   const AllGamesCard({
     required this.matches,
     required this.onMatchTap,
+    this.onAnswer,
     this.onEnterResult,
     this.matchItemKeys,
     this.ownTeamName,
     this.ownTeamLogoDesign,
     this.currentUserId,
     this.currentUserPlaysMatches = true,
-    this.canManageTeam = false,
+    this.showToday = false,
     super.key,
   });
 
@@ -45,17 +56,31 @@ class AllGamesCard extends StatelessWidget {
     final sortedMatches = matches.toList()
       ..sort((a, b) => a.date.compareTo(b.date));
     final resolvedOwnTeamName = _inferOwnTeamName(sortedMatches, ownTeamName);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final firstFromToday =
+        sortedMatches.indexWhere((match) => !match.date.isBefore(today));
 
-    return _MatchList(
-      matches: sortedMatches,
-      onMatchTap: onMatchTap,
-      onEnterResult: onEnterResult ?? onMatchTap,
-      matchItemKeys: matchItemKeys,
-      ownTeamName: resolvedOwnTeamName,
-      ownTeamLogoDesign: ownTeamLogoDesign,
-      currentUserId: currentUserId,
-      currentUserPlaysMatches: currentUserPlaysMatches,
-      canManageTeam: canManageTeam,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.sm,
+      children: [
+        for (final (i, match) in sortedMatches.indexed) ...[
+          if (showToday && i == firstFromToday) const _TodayDivider(),
+          GameCard(
+            key: matchItemKeys?[match.id],
+            match: match,
+            onTap: () => onMatchTap(match),
+            onAnswer: onAnswer == null ? null : () => onAnswer!(match),
+            onEnterResult:
+                onEnterResult == null ? null : () => onEnterResult!(match),
+            ownTeamName: resolvedOwnTeamName,
+            ownTeamLogoDesign: ownTeamLogoDesign,
+            currentUserId: currentUserId,
+            currentUserPlaysMatches: currentUserPlaysMatches,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -73,577 +98,496 @@ List<MatchResultStatus> ownTeamResults(
   return [
     for (final match in sortedMatches)
       if (match.hasMatchBeenPlayed)
-        _MatchStatus.from(
-          match,
-          _OwnTeamSide.from(match, resolvedOwnTeamName),
-        ).result!,
+        if (match.scoresFor(resolvedOwnTeamName) case final scores?)
+          scores.own == scores.opponent
+              ? MatchResultStatus.draw
+              : MatchResultStatus.fromScores(
+                  teamScore: scores.own,
+                  opponentScore: scores.opponent,
+                ),
   ];
 }
 
-class _MatchList extends StatelessWidget {
-  final List<MatchDetails> matches;
-  final ValueChanged<MatchDetails> onMatchTap;
-  final ValueChanged<MatchDetails> onEnterResult;
-  final Map<int, GlobalKey>? matchItemKeys;
+class _TodayDivider extends StatelessWidget {
+  const _TodayDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final date = DateHelper.getFormattedMatchDate(DateTime.now());
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+      child: Semantics(
+        header: true,
+        child: Text(
+          // The weekday says nothing new about today.
+          l10n.matchListToday(date.substring(date.indexOf(' ') + 1)),
+          key: const ValueKey('match-list-today'),
+          style: sizedText(context, 14, FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+/// One match or training: when, who, and either the result, the way to enter
+/// it, or the time and the player's own answer.
+class GameCard extends StatelessWidget {
+  final MatchDetails match;
+  final VoidCallback onTap;
+  final VoidCallback? onAnswer;
+  final VoidCallback? onEnterResult;
   final String? ownTeamName;
   final TeamLogoDesign? ownTeamLogoDesign;
   final int? currentUserId;
   final bool currentUserPlaysMatches;
-  final bool canManageTeam;
 
-  const _MatchList({
-    required this.matches,
-    required this.onMatchTap,
-    required this.onEnterResult,
-    this.matchItemKeys,
+  const GameCard({
+    super.key,
+    required this.match,
+    required this.onTap,
+    this.onAnswer,
+    this.onEnterResult,
     this.ownTeamName,
     this.ownTeamLogoDesign,
     this.currentUserId,
     this.currentUserPlaysMatches = true,
-    required this.canManageTeam,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: matches.indexed.expand((entry) sync* {
-        final row = _GameResultRow(
-          match: entry.$2,
-          onTap: () => onMatchTap(entry.$2),
-          onEnterResult: () => onEnterResult(entry.$2),
-          ownTeamName: ownTeamName,
-          ownTeamLogoDesign: ownTeamLogoDesign,
-          currentUserId: currentUserId,
-          currentUserPlaysMatches: currentUserPlaysMatches,
-          canManageTeam: canManageTeam,
-        );
-        final itemKey = matchItemKeys?[entry.$2.id];
-
-        yield itemKey == null ? row : KeyedSubtree(key: itemKey, child: row);
-        if (entry.$1 != matches.length - 1) {
-          yield const SizedBox(height: Spacing.sm);
-        }
-        if (entry.$1 == matches.length - 1) {
-          yield const SizedBox(height: Spacing.lg * 3);
-        }
-      }).toList(),
-    );
-  }
-}
-
-class _GameResultRow extends StatelessWidget {
-  final MatchDetails match;
-  final VoidCallback onTap;
-  final VoidCallback onEnterResult;
-  final String? ownTeamName;
-  final TeamLogoDesign? ownTeamLogoDesign;
-  final int? currentUserId;
-  final bool currentUserPlaysMatches;
-  final bool canManageTeam;
-
-  const _GameResultRow({
-    required this.match,
-    required this.onTap,
-    required this.onEnterResult,
-    required this.ownTeamName,
-    required this.ownTeamLogoDesign,
-    required this.currentUserId,
-    required this.currentUserPlaysMatches,
-    required this.canManageTeam,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (match.isTraining) {
-      return _TrainingEventRow(
-        match: match,
-        onTap: onTap,
-        currentUserId: currentUserId,
-      );
-    }
-
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final ownSide = _OwnTeamSide.from(match, ownTeamName);
-    final status = _MatchStatus.from(match, ownSide);
-    final attendanceBadge = _AttendanceBadge.forMatch(
-      match,
-      currentUserId,
-      playsMatches: currentUserPlaysMatches,
-    );
-    final borderRadius = BorderRadius.circular(Spacing.borderRadiusSmall);
-    // Once the result reminder is due, tapping anywhere on the card asks for
-    // the result instead of opening the match, so it gets entered.
-    final promptForResult =
-        canManageTeam && match.shouldPromptForResultAt(DateTime.now());
-
-    return Semantics(
-      key: ValueKey('match-entry-${match.id}'),
-      button: true,
-      label: promptForResult
-          ? AppLocalizations.of(context)!.matchResultReminderTitle
-          : AppLocalizations.of(context)!.uiOpenMatch(match.matchName),
-      child: Material(
-        color: AppColors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: appColors.white,
-            borderRadius: borderRadius,
-            boxShadow: [
-              BoxShadow(
-                color: appColors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: InkWell(
-            onTap: promptForResult ? onEnterResult : onTap,
-            borderRadius: borderRadius,
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Spacing.md, 12, 60, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.calendar,
-                                  size: 14,
-                                  color: appColors.grey5,
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    DateHelper.getFormattedShortWeekdayDate(
-                                            match.date)
-                                        .toUpperCase(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: appTextStyles.buttonTiny.copyWith(
-                                      color: appColors.grey5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                if (attendanceBadge != null) ...[
-                                  const SizedBox(width: 6),
-                                  attendanceBadge,
-                                ],
-                                const SizedBox(width: 6),
-                                _StatusBadge(status: status),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            _GameTeamLine(
-                              name: match.homeTeam ??
-                                  AppLocalizations.of(context)!.matchScoreHome,
-                              score: match.homeTeamScore,
-                              isOwnTeam: ownSide.isHome,
-                              ownTeamLogoDesign: ownTeamLogoDesign,
-                            ),
-                            const SizedBox(height: Spacing.sm),
-                            _GameTeamLine(
-                              name: match.awayTeam ??
-                                  AppLocalizations.of(context)!.matchScoreAway,
-                              score: match.awayTeamScore,
-                              isOwnTeam: ownSide.isAway,
-                              ownTeamLogoDesign: ownTeamLogoDesign,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (canManageTeam)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: MatchResultReminderButton(
-                      match: match,
-                      backgroundColor: appColors.sunset,
-                      onPressed: onEnterResult,
-                    ),
-                  ),
-                Positioned(
-                  right: 12,
-                  bottom: 12,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 17,
-                      color: appColors.dirt,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TrainingEventRow extends StatelessWidget {
-  final MatchDetails match;
-  final VoidCallback onTap;
-  final int? currentUserId;
-
-  const _TrainingEventRow({
-    required this.match,
-    required this.onTap,
-    required this.currentUserId,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
-    final isDeclined = match.isCurrentUserAttending == false ||
-        (match.attendanceDetailsList ?? []).any(
-          (attendance) =>
-              attendance.userDetails.id == currentUserId &&
-              !attendance.isAttending,
-        );
-    final borderRadius = BorderRadius.circular(Spacing.borderRadiusSmall);
+    final colors = AppColors.of(context);
+    final now = DateTime.now();
+    final needsResult = match.shouldPromptForResultAt(now);
+    final answer = MatchAnswer.of(match, currentUserId ?? -1);
+    final asked = match.isTraining || currentUserPlaysMatches;
+    final faded = !match.hasMatchBeenPlayed &&
+        !needsResult &&
+        asked &&
+        answer.status == MatchRsvpStatus.declined;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(20.0);
+    final radius = BorderRadius.circular(Spacing.borderRadius);
 
     return Semantics(
-      key: ValueKey('training-entry-${match.id}'),
-      button: true,
-      label: l10n.eventOpenTraining,
+      key: ValueKey(
+        '${match.isTraining ? 'training' : 'match'}-entry-${match.id}',
+      ),
+      container: true,
       child: Material(
-        color: AppColors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: appColors.white,
-            borderRadius: borderRadius,
-            boxShadow: [
-              BoxShadow(
-                color: appColors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+        color: colors.surface,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Semantics(
+                button: true,
+                label: match.isTraining
+                    ? l10n.eventOpenTraining
+                    : l10n.uiOpenMatch(match.matchName),
+                child: InkWell(onTap: onTap),
               ),
-            ],
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: borderRadius,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Spacing.md, 12, 12, 12),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, 10 + lineHeight + 6, 16, 12),
               child: Row(
+                spacing: 12,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              CupertinoIcons.calendar,
-                              color: appColors.grey5,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                DateHelper.getFormattedShortWeekdayDate(
-                                        match.date)
-                                    .toUpperCase(),
-                                style: appTextStyles.buttonTiny.copyWith(
-                                  color: appColors.grey5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            _TimeBadge(
-                              time: DateHelper.getFormattedTime(match.date),
-                            ),
-                            if (match.isCurrentUserRegistered)
-                              _AttendanceBadge.registered()
-                            else if (isDeclined)
-                              _AttendanceBadge.declined(),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.eventTraining,
-                          style: appTextStyles.body1.copyWith(
-                            color: appColors.dirt,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        if (match.category?.trim().isNotEmpty ?? false) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            match.category!.trim(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: appTextStyles.body4.copyWith(
-                              color: appColors.grey5,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 2),
-                        Text(
-                          match.location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: appTextStyles.body4.copyWith(
-                            color: appColors.grey5,
-                          ),
-                        ),
-                      ],
+                    child: IgnorePointer(
+                      child: match.isTraining
+                          ? _training(context, l10n)
+                          : _teams(context, faded: faded),
                     ),
                   ),
-                  const SizedBox(width: Spacing.sm),
-                  Icon(
-                    CupertinoIcons.chevron_right,
-                    size: 17,
-                    color: appColors.dirt,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    child: Align(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      alignment: Alignment.centerRight,
+                      child: match.hasMatchBeenPlayed
+                          ? IgnorePointer(child: _score(context))
+                          : needsResult
+                              ? onEnterResult == null
+                                  ? null
+                                  : OrangePill(
+                                      key: ValueKey(
+                                          'match-enter-result-${match.id}'),
+                                      text: l10n.matchListResult,
+                                      semanticLabel:
+                                          l10n.matchResultReminderTitle,
+                                      onPressed: onEnterResult!,
+                                    )
+                              : IgnorePointer(
+                                  child: _time(context, l10n, faded: faded),
+                                ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
+            // Above the rest, so the answer can be taller to tap than the
+            // line of text it stands on.
+            Positioned(
+              top: 0,
+              left: 16,
+              right: 8,
+              height: math.max(48, lineHeight + 20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: IgnorePointer(
+                      child: SizedBox(
+                        height: lineHeight + 20,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _date(l10n, now),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: sizedText(context, 14, FontWeight.w600,
+                                color: colors.textSecondary),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (match.hasMatchBeenPlayed)
+                    _HeaderEnd(
+                      lineHeight: lineHeight,
+                      child: MatchOutcomeText(
+                        match: match,
+                        ownTeam: ownTeamName,
+                      ),
+                    )
+                  else if (!needsResult && asked)
+                    _answer(context, l10n, answer, lineHeight,
+                        canChange: match.date.isAfter(now)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _AttendanceBadge extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final MatchOverviewChipStatus status;
-
-  /// The player's own status, the same as on the match page. Null when there
-  /// is nothing to say: no answer yet, or only "available" for a match that
-  /// has been played or for somebody who does not play.
-  static _AttendanceBadge? forMatch(
-    MatchDetails match,
-    int? userId, {
-    required bool playsMatches,
-  }) {
-    final status = matchRsvpStatusFor(match, userId ?? -1);
-    if (status == MatchRsvpStatus.pending) return null;
-    if (status.isAvailable &&
-        (!playsMatches || !match.date.isAfter(DateTime.now()))) {
-      return null;
-    }
-
-    final (icon, chip) = switch (status) {
-      MatchRsvpStatus.attending => (
-          CupertinoIcons.check_mark,
-          MatchOverviewChipStatus.success,
-        ),
-      MatchRsvpStatus.declined => (
-          CupertinoIcons.xmark,
-          MatchOverviewChipStatus.error,
-        ),
-      MatchRsvpStatus.notSelected => (
-          CupertinoIcons.minus,
-          MatchOverviewChipStatus.info,
-        ),
-      _ => (CupertinoIcons.clock, MatchOverviewChipStatus.info),
+  String _date(AppLocalizations l10n, DateTime now) {
+    final date = DateHelper.getFormattedShortWeekdayDate(match.date);
+    final days = DateUtils.dateOnly(match.date)
+        .difference(DateUtils.dateOnly(now))
+        .inHours;
+    // Counted in hours, as a day is 23 or 25 of them when the clocks change.
+    return switch ((days / 24).round()) {
+      0 => l10n.matchListToday(date),
+      1 => l10n.matchListTomorrow(date),
+      _ => '${date[0].toUpperCase()}${date.substring(1)}',
     };
-    return _AttendanceBadge._(
-      status.shortLabel(currentL10n, coachPicks: match.coachPicksTeam),
-      icon,
-      chip,
-    );
   }
 
-  const _AttendanceBadge._(this.label, this.icon, this.status);
+  Widget _answer(
+    BuildContext context,
+    AppLocalizations l10n,
+    MatchAnswer answer,
+    double lineHeight, {
+    required bool canChange,
+  }) {
+    final colors = AppColors.of(context);
+    final onAnswer = canChange ? this.onAnswer : null;
+    final waiting = answer.queuePosition != null ||
+        (match.usesWaitlist &&
+            answer.status == MatchRsvpStatus.attending &&
+            match.isCurrentUserSelected == null);
 
-  _AttendanceBadge.registered()
-      : label = currentL10n.matchDetailsRsvpRegistered,
-        icon = CupertinoIcons.check_mark,
-        status = MatchOverviewChipStatus.success;
-
-  _AttendanceBadge.declined()
-      : label = currentL10n.uiDeclined,
-        icon = CupertinoIcons.xmark,
-        status = MatchOverviewChipStatus.error;
-
-  @override
-  Widget build(BuildContext context) {
-    return MatchOverviewChip(
-      label: label,
-      icon: icon,
-      status: status,
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final _MatchStatus status;
-
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final result = status.result;
-    if (result != null) {
-      return MatchResultBadge(result: result);
-    }
-
-    if (status.chipStatus == MatchOverviewChipStatus.info) {
-      return _TimeBadge(time: status.label!);
-    }
-
-    return MatchOverviewChip(
-      label: status.label!,
-      status: status.chipStatus!,
-    );
-  }
-}
-
-class _TimeBadge extends StatelessWidget {
-  final String time;
-
-  const _TimeBadge({required this.time});
-
-  @override
-  Widget build(BuildContext context) {
-    return MatchOverviewChip(
-      label: time,
-      status: MatchOverviewChipStatus.info,
-    );
-  }
-}
-
-class _GameTeamLine extends StatelessWidget {
-  final String name;
-  final int? score;
-  final bool isOwnTeam;
-  final TeamLogoDesign? ownTeamLogoDesign;
-
-  const _GameTeamLine({
-    required this.name,
-    required this.score,
-    required this.isOwnTeam,
-    this.ownTeamLogoDesign,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final appTextStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-
-    return Row(
-      children: [
-        Expanded(
-          child: TeamBadgeLabel(
-            teamName: name,
-            teamId: stableTeamSeed(name),
-            logoDesign: isOwnTeam ? ownTeamLogoDesign : null,
-            radius: 10,
-            badgePadding: 2,
-            isHighlighted: isOwnTeam,
-            labelStyle: appTextStyles.body4.copyWith(
-              color: isOwnTeam ? appColors.dirt : appColors.grey5,
-              fontWeight: isOwnTeam ? FontWeight.w900 : FontWeight.w600,
-            ),
-            layout: TeamBadgeLabelLayout.horizontal,
-          ),
+    if (waiting) {
+      return _HeaderEnd(
+        lineHeight: lineHeight,
+        child: _AnswerText(
+          text: l10n.matchAnswerWaitlist,
+          color: colors.warningForeground,
         ),
-        if (score != null) ...[
-          const SizedBox(width: Spacing.sm),
-          SizedBox(
-            width: 24,
-            child: Text(
-              '$score',
-              textAlign: TextAlign.end,
-              style: appTextStyles.subtitle2.copyWith(
-                color: appColors.dirt,
-                fontWeight: FontWeight.w900,
+      );
+    }
+
+    switch (answer.status) {
+      case MatchRsvpStatus.pending:
+        if (onAnswer == null) return const SizedBox.shrink();
+        final question = answer.coachPicks
+            ? l10n.matchRsvpAvailabilityQuestion
+            : l10n.matchRsvpQuestion;
+        return _HeaderEnd(
+          key: ValueKey('match-answer-${match.id}'),
+          lineHeight: lineHeight,
+          onTap: onAnswer,
+          semanticLabel: question,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.tintOrange,
+              borderRadius: BorderRadius.circular(Spacing.borderRadiusFull),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: Text(
+                question,
+                maxLines: 1,
+                style: sizedText(context, 14, FontWeight.w700, height: 1.1),
               ),
             ),
           ),
-        ],
+        );
+      case MatchRsvpStatus.declined:
+        return _HeaderEnd(
+          key: ValueKey('match-answer-${match.id}'),
+          lineHeight: lineHeight,
+          onTap: onAnswer,
+          semanticLabel:
+              '${l10n.homeAttendanceDeclined}. ${l10n.homeAttendanceChange}',
+          child: _AnswerText(
+            icon: KopaIcons.close,
+            text: l10n.matchAnswerOut,
+            color: colors.errorForeground,
+          ),
+        );
+      case MatchRsvpStatus.notSelected:
+        return _HeaderEnd(
+          lineHeight: lineHeight,
+          child: _AnswerText(
+            text: l10n.matchAnswerNotSelected,
+            color: colors.textSecondary,
+          ),
+        );
+      case MatchRsvpStatus.attending:
+      case MatchRsvpStatus.available:
+      case MatchRsvpStatus.awaitingSelection:
+        // Being available means nothing once the match has begun.
+        if (answer.status.isAvailable && !canChange) {
+          return const SizedBox.shrink();
+        }
+        return _HeaderEnd(
+          lineHeight: lineHeight,
+          child: _AnswerText(
+            icon: KopaIcons.check,
+            text: answer.status.shortLabel(l10n, coachPicks: answer.coachPicks),
+            color: colors.successForeground,
+          ),
+        );
+    }
+  }
+
+  Widget _teams(BuildContext context, {required bool faded}) {
+    final colors = AppColors.of(context);
+    final ownIsHome = match.isOwnTeamHome(ownTeamName);
+    final home = match.homeTeamScore;
+    final away = match.awayTeamScore;
+
+    Widget team(String name, {required bool own, required bool strong}) =>
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 24),
+          child: Row(
+            spacing: 10,
+            children: [
+              ExcludeSemantics(
+                child: Opacity(
+                  opacity: faded ? .5 : 1,
+                  child: TeamAvatar(
+                    teamName: name,
+                    teamId: stableTeamSeed(name),
+                    logoDesign: own ? ownTeamLogoDesign : null,
+                    radius: 12,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: sizedText(
+                    context,
+                    16,
+                    strong ? FontWeight.w700 : FontWeight.w500,
+                    color: faded ? colors.textSecondary : colors.dirt,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+    final played = home != null && away != null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        team(
+          match.homeTeam ?? '?',
+          own: ownIsHome,
+          strong: played ? home >= away : ownIsHome,
+        ),
+        team(
+          match.awayTeam ?? '?',
+          own: !ownIsHome,
+          strong: played ? away >= home : !ownIsHome,
+        ),
+      ],
+    );
+  }
+
+  Widget _score(BuildContext context) {
+    final home = match.homeTeamScore!;
+    final away = match.awayTeamScore!;
+    final line = MediaQuery.textScalerOf(context).scale(16 * 1.2);
+
+    Widget goals(int own, int other) => SizedBox(
+          height: math.max(24, line),
+          child: Center(
+            child: Text(
+              '$own',
+              style: sizedText(
+                context,
+                20,
+                own >= other ? FontWeight.w800 : FontWeight.w500,
+                height: 1,
+              ).copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 4,
+      children: [goals(home, away), goals(away, home)],
+    );
+  }
+
+  Widget _time(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool faded,
+  }) {
+    final colors = AppColors.of(context);
+    final meetingTime = match.meetingTime;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 2,
+      children: [
+        Text(
+          DateHelper.getFormattedTime(match.date),
+          style: sizedText(context, 22, FontWeight.w800,
+              height: 1.1,
+              spacing: -.7,
+              color: faded ? colors.textSecondary : colors.dirt),
+        ),
+        if (meetingTime != null)
+          Text(
+            l10n.matchListMeet(DateHelper.getFormattedTime(meetingTime)),
+            style: sizedText(context, 14, FontWeight.w400,
+                height: 1.4, color: colors.textSecondary),
+          ),
+      ],
+    );
+  }
+
+  Widget _training(BuildContext context, AppLocalizations l10n) {
+    final category = match.category?.trim() ?? '';
+    final details = [
+      if (category.isNotEmpty) category,
+      if (match.location.trim().isNotEmpty) match.location.trim(),
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          l10n.eventTraining,
+          style: sizedText(context, 16, FontWeight.w700, height: 1.5),
+        ),
+        if (details.isNotEmpty)
+          Text(
+            details,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: sizedText(context, 14, FontWeight.w400,
+                height: 1.4, color: AppColors.of(context).textSecondary),
+          ),
       ],
     );
   }
 }
 
-class _MatchStatus {
-  final String? label;
-  final MatchOverviewChipStatus? chipStatus;
-  final MatchResultStatus? result;
+/// The end of the card's first line, centred on the text, with the full
+/// height to tap when it is a button.
+class _HeaderEnd extends StatelessWidget {
+  final double lineHeight;
+  final VoidCallback? onTap;
 
-  const _MatchStatus({
-    this.label,
-    this.chipStatus,
-    this.result,
+  /// What the button is called; needed with [onTap].
+  final String? semanticLabel;
+  final Widget child;
+
+  const _HeaderEnd({
+    super.key,
+    required this.lineHeight,
+    required this.child,
+    this.onTap,
+    this.semanticLabel,
   });
 
-  factory _MatchStatus.from(
-    MatchDetails match,
-    _OwnTeamSide ownSide,
-  ) {
-    if (!match.hasMatchBeenPlayed) {
-      return _MatchStatus(
-        label: DateHelper.getFormattedTime(match.date),
-        chipStatus: MatchOverviewChipStatus.info,
-      );
-    }
-
-    if (!match.hasFinalScore) {
-      return _MatchStatus(
-        label: currentL10n.uiFinished,
-        chipStatus: MatchOverviewChipStatus.success,
-      );
-    }
-
-    final teamScore =
-        ownSide.isAway ? match.awayTeamScore! : match.homeTeamScore!;
-    final opponentScore =
-        ownSide.isAway ? match.homeTeamScore! : match.awayTeamScore!;
-
-    if (teamScore == opponentScore) {
-      return const _MatchStatus(result: MatchResultStatus.draw);
-    }
-
-    return _MatchStatus(
-      result: MatchResultStatus.fromScores(
-        teamScore: teamScore,
-        opponentScore: opponentScore,
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Align(
+        widthFactor: 1,
+        alignment: Alignment.topRight,
+        child: SizedBox(
+          height: lineHeight + 20,
+          child: Center(widthFactor: 1, child: child),
+        ),
+      ),
+    );
+    if (onTap == null) return IgnorePointer(child: content);
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: content,
       ),
     );
   }
 }
 
-enum _OwnTeamSide {
-  home,
-  away;
+class _AnswerText extends StatelessWidget {
+  final KopaIcons? icon;
+  final String text;
+  final Color color;
 
-  bool get isHome => this == _OwnTeamSide.home;
-  bool get isAway => this == _OwnTeamSide.away;
+  const _AnswerText({this.icon, required this.text, required this.color});
 
-  factory _OwnTeamSide.from(MatchDetails match, String? ownTeamName) {
-    return match.isOwnTeamHome(ownTeamName)
-        ? _OwnTeamSide.home
-        : _OwnTeamSide.away;
-  }
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (icon case final icon?)
+            KopaIcon(icon, size: 16, strokeWidth: 2.6, color: color),
+          Text(
+            text,
+            style: sizedText(context, 14, FontWeight.w700, color: color),
+          ),
+        ],
+      );
 }
 
 String? _normalizeTeamName(String? value) {

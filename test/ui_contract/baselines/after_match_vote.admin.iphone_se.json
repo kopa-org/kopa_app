@@ -1,0 +1,61 @@
+{
+  "screen": "after_match_vote",
+  "role": "admin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        20.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fortryd",
+      "rect": [
+        247.0,
+        213.0,
+        96.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Sofie Holdleder, #",
+      "rect": [
+        16.0,
+        297.0,
+        86.0,
+        89.0
+      ]
+    },
+    {
+      "label": "Jonas Kasserer",
+      "rect": [
+        102.0,
+        297.0,
+        86.0,
+        89.0
+      ]
+    },
+    {
+      "label": "Spring over",
+      "rect": [
+        16.0,
+        587.0,
+        129.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Kår Sofie",
+      "rect": [
+        153.0,
+        587.0,
+        206.0,
+        56.0
+      ]
+    }
+  ]
+}

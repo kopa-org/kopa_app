@@ -1,0 +1,97 @@
+{
+  "screen": "statistics_points_system",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        32.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Målmand",
+      "rect": [
+        16.0,
+        130.0,
+        91.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Stopper",
+      "rect": [
+        113.0,
+        130.0,
+        83.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Back / wingback",
+      "rect": [
+        202.0,
+        130.0,
+        136.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Defensiv midtbane",
+      "rect": [
+        344.0,
+        130.0,
+        68.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        20.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        94.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        169.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        243.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        317.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    }
+  ]
+}

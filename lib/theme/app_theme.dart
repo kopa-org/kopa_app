@@ -5,9 +5,7 @@ import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 
 class AppTheme {
-  static final _buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(12),
-  );
+  static const _buttonShape = StadiumBorder();
 
   static ThemeData get lightTheme {
     const colors = AppColors.light;
@@ -168,7 +166,7 @@ class AppTheme {
         backgroundColor: colors.grass,
         foregroundColor: colors.white,
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: const StadiumBorder(),
       ),
       dividerTheme: DividerThemeData(color: colors.offWhite, thickness: 1),
       listTileTheme: ListTileThemeData(

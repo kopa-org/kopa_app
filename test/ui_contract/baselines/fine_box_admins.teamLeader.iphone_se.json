@@ -1,0 +1,52 @@
+{
+  "screen": "fine_box_admins",
+  "role": "teamLeader",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        25.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ahmed",
+      "rect": [
+        16.0,
+        278.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Jonas Bødeadmin",
+      "rect": [
+        16.0,
+        342.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Lise",
+      "rect": [
+        16.0,
+        406.0,
+        343.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Peter",
+      "rect": [
+        16.0,
+        470.0,
+        343.0,
+        64.0
+      ]
+    }
+  ]
+}

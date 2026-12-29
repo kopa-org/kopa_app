@@ -1,0 +1,61 @@
+{
+  "screen": "statistics_points_system",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        67.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Målmand",
+      "rect": [
+        16.0,
+        187.0,
+        91.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Stopper",
+      "rect": [
+        113.0,
+        187.0,
+        83.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Back / wingback",
+      "rect": [
+        202.0,
+        187.0,
+        136.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Defensiv midtbane",
+      "rect": [
+        344.0,
+        187.0,
+        49.0,
+        48.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        768.0,
+        361.0,
+        64.0
+      ]
+    }
+  ]
+}

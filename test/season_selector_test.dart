@@ -8,6 +8,8 @@ import 'package:kopa/cubits/match_programme_state.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/season_details.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/scaffold/tab_page_header.dart';
 import 'package:kopa/component/season/season_selector.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
@@ -138,10 +140,41 @@ void main() {
     ));
 
     expect(find.text('Efterår 2026'), findsOneWidget);
-    expect(find.text('· Aktiv'), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.chevron_down), findsNothing);
+    expect(_chevron, findsNothing);
+
+    await tester.pumpWidget(_app(
+      SeasonSelectorButton(season: active, onTap: () {}),
+    ));
+    expect(_chevron, findsOneWidget);
+  });
+
+  testWidgets('a long season name leaves room for the page title',
+      (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(TabPageHeader(
+      title: 'Kampprogram',
+      trailing: SeasonSelectorButton(
+        season: _season(
+          id: 9,
+          name: 'Københavnsserien efterår 2026',
+          start: DateTime(2026, 8),
+        ),
+        onTap: () {},
+      ),
+    )));
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(SeasonSelectorButton)).width,
+        lessThanOrEqualTo(144));
   });
 }
+
+final _chevron = find.byWidgetPredicate(
+  (widget) => widget is KopaIcon && widget.icon == KopaIcons.chevronDown,
+);
 
 Widget _app(Widget child) {
   return MaterialApp(

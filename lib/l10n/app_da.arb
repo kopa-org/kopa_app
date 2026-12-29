@@ -1,15 +1,11 @@
 {
-  "onboardingGetStartedTitle": "Kom i gang",
-  "onboardingGetStartedSubtitle": "Hvordan vil du bruge Kopa?",
-  "onboardingCreateTeamCardTitle": "Opret et hold",
-  "onboardingCreateTeamCardBody": "Du bliver holdleder og inviterer spillerne bagefter.",
-  "onboardingJoinTeamCardTitle": "Tilmeld et hold",
-  "onboardingJoinTeamCardBody": "Find dit hold, og send en anmodning til holdlederen.",
-  "onboardingFindTeam": "Find hold",
+  "onboardingCreateTeamCardTitle": "Nej, opret et nyt",
+  "onboardingCreateTeamCardBody": "Du bliver holdleder og inviterer spillerne.",
+  "onboardingJoinTeamCardTitle": "Ja, find mit hold",
+  "onboardingJoinTeamCardBody": "Holdlederen lukker dig ind.",
   "onboardingInviteLinkHint": "Har du fået et invitationslink? Åbn det, så kommer du direkte ind på holdet.",
   "onboardingPlayer": "Spiller",
   "onboardingTeamLeader": "Holdleder",
-  "matchLineupWaiting": "Venter på holdopstilling",
   "loginForgotPassword": "Glemt adgangskode?",
   "forgotPasswordTitle": "Glemt adgangskode",
   "forgotPasswordInstructions": "Skriv din e-mailadresse, så sender vi dig en kode til at nulstille din adgangskode.",
@@ -34,17 +30,11 @@
   "resetPasswordFailed": "Adgangskoden kunne ikke ændres. Koden kan være udløbet. Prøv igen.",
   "homeAttendanceGoing": "Du er tilmeldt",
   "homeAttendanceDeclined": "Afbud registreret",
-  "homeAttendanceQuestion": "Kommer du?",
   "homeAttendanceYes": "Ja, jeg kommer",
   "homeAttendanceNo": "Nej",
-  "homeAttendanceSaving": "Gemmer…",
   "homeAttendanceChange": "Ændr dit svar",
-  "homeMatchCountdownLabel": "Spilles om:",
-  "homeTrainingCountdownLabel": "Træning om:",
   "matchDetailsDecisionTitle": "Beslutning",
   "matchDetailsDecisionPending": "Du er tilmeldt, men din udtagelse afventer stadig.",
-  "matchDetailsRsvpDecline": "Nej, kan ikke",
-  "matchDetailsRsvpAccept": "Ja, jeg kommer",
   "matchDetailsRsvpRegistered": "Tilmeldt",
   "matchDetailsRsvpDeclineAction": "Meld afbud",
   "matchDetailsRsvpDeclined": "Ikke tilmeldt",
@@ -59,26 +49,20 @@
   "matchScoreHome": "Hjemme",
   "matchScoreAway": "Ude",
   "matchScoreHelp": "Indtast slutresultatet for hvert hold.",
-  "matchScoreSave": "Gem resultat",
   "matchScoreSaveFailed": "Resultatet kunne ikke gemmes. Prøv igen.",
-  "commonGoTo": "Gå til",
   "onboardingTitle": "Kom i gang med Kopa",
-  "onboardingCreateTeam": "Opret hold",
-  "onboardingJoinTeam": "Tilmeld hold",
   "onboardingTeamName": "Holdnavn",
   "onboardingManual": "Manuelt",
   "onboardingDbu": "DBU",
-  "onboardingDbuRecommendation": "Det anbefales at synkronisere med DBU for den bedste oplevelse i appen.",
   "onboardingContinue": "Fortsæt",
   "onboardingCreate": "Opret",
-  "onboardingSearchHint": "Søg efter et hold",
   "onboardingRequestJoin": "Anmod om adgang",
   "onboardingWaitingTitle": "Til Rådighed",
   "onboardingWaitingBody": "Din anmodning er sendt til holdets administratorer.",
   "onboardingCancel": "Annuller",
   "onboardingPlayers": "Spillere",
   "onboardingMatches": "Kampe",
-  "onboardingNoResults": "Ingen hold fundet",
+  "onboardingNoResults": "Vi fandt ikke holdet. Prøv et kortere navn, eller spørg holdlederen om et link.",
   "onboardingFailure": "Noget gik galt",
   "externalPlayerTitle": "Tilføj lånespiller",
   "externalPlayerNameHint": "Navn på spiller",
@@ -96,14 +80,9 @@
   "externalPlayerDeleteInUse": "Lånespilleren bruges i kampbegivenheder eller MOTM. Fjern dem først.",
   "matchPollLoadPlayersFailed": "Kunne ikke hente spillere til afstemningen. Prøv igen.",
   "matchPollUnknownPlayer": "Ukendt spiller",
-  "matchTimelineKickoff": "Kampstart",
   "matchTimelineHalftime": "Pause",
-  "matchTimelineFullTime": "Kamp slut",
   "matchTimelineGoal": "Mål",
   "matchTimelineSubstitution": "Udskiftning",
-  "matchRegisterResult": "Registrer kampens resultat",
-  "matchEnterResult": "Indtast",
-  "matchScoreDialogTitle": "Indtast resultat",
   "matchResultReminderTitle": "Indtast kampens resultat",
   "commonCancel": "Annuller",
   "maintenanceMessage": "Kopa er under vedligeholdelse og vil snart være klar igen.",
@@ -116,39 +95,16 @@
   "lineupUnsavedChangesMessage": "Vil du gemme dine ændringer, før du forlader siden?",
   "lineupUnsavedChangesSave": "Gem",
   "lineupUnsavedChangesDiscard": "Gem ikke",
-  "fineTypeDeleteIconLabel": "Slet bødetype",
-  "fineTypeDeleteTitle": "Slet bødetype?",
-  "fineTypeDeleteMessage": "Slet {title} fra bødekataloget?",
-  "@fineTypeDeleteMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "fineTypeDeleteFailureTitle": "Kunne ikke slette bødetype",
   "fineTypeDeleteInUseMessage": "Denne bødetype bruges allerede af eksisterende bøder.",
-  "fineTypeDeleteFailureMessage": "Noget gik galt. Prøv igen.",
   "teamLogoEditButton": "Ændre hold logo",
   "teamLogoEditTitle": "Ændre hold logo",
-  "teamLogoDesignTitle": "Design dit holdlogo",
-  "teamLogoDesignSubtitle": "Vælg en baggrundsfarve og form til jeres holdlogo",
   "teamLogoBackgroundColor": "Baggrundsfarve",
   "teamLogoShape": "Form",
   "teamLogoPattern": "Mønster",
   "teamLogoSave": "Gem logo",
-  "teamLogoSaving": "Gemmer logo...",
   "teamLogoSaveFailure": "Kunne ikke gemme holdlogoet.",
   "matchPollTitle": "Kampens spiller",
-  "matchPollInstruction": "Fordel stemmer med + og -",
-  "matchPollTotalVotes": "{count, plural, =1 {I alt: 1 stemme} other {I alt: {count} stemmer}}",
-  "@matchPollTotalVotes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "matchPollVoteCount": "{count, plural, =1 {1 stemme} other {{count} stemmer}}",
   "@matchPollVoteCount": {
     "placeholders": {
@@ -178,8 +134,6 @@
   "eventCreateChoose": "Hvad vil du oprette?",
   "eventOpenMatch": "Åbn kamp",
   "eventOpenTraining": "Åbn træning",
-  "eventDetailsMatch": "Kampdetaljer",
-  "eventDetailsTraining": "Træningsdetaljer",
   "eventTrainingTime": "Træningstid",
   "eventCreateTrainingLocationHint": "Fx træningsbanen",
   "eventCreateTrainingMissingFields": "Udfyld lokation og vælg dato og tid.",
@@ -224,15 +178,7 @@
   "matchEventEmptyTitle": "Ingen hændelser endnu",
   "matchEventEmptyDescription": "Tilføj mål, kort og udskiftninger. Minut er valgfrit.",
   "matchEventAddAction": "+ Tilføj hændelse",
-  "matchEventAssistedBy": "Assisteret af {playerName}",
   "matchEventPlayerOff": "Ud: {playerName}",
-  "@matchEventAssistedBy": {
-    "placeholders": {
-      "playerName": {
-        "type": "String"
-      }
-    }
-  },
   "@matchEventPlayerOff": {
     "placeholders": {
       "playerName": {
@@ -240,18 +186,12 @@
       }
     }
   },
-  "mobilePayBoxTitle": "MobilePay Box",
   "mobilePayBoxMissing": "MobilePay Box mangler",
-  "mobilePayBoxInstructions": "Indsæt betalingslinket fra Del i din MobilePay Box. Det korte Box-nummer kan ikke åbne et betalingslink.",
   "mobilePayBoxOwnerRequired": "Holdlederen skal først tilføje betalingslinket til holdets MobilePay Box.",
-  "mobilePayBoxEdit": "Rediger MobilePay Box-link",
   "mobilePayBoxAdd": "Tilføj Box-link",
   "mobilePayBoxInvalid": "Indsæt det fulde betalingslink til MobilePay Box. Et kort nummer som 5289PN er ikke nok.",
-  "mobilePayBoxSave": "Gem MobilePay Box",
-  "mobilePayBoxSaveFailed": "MobilePay Box kunne ikke gemmes. Prøv igen.",
   "mobilePayOpenFailed": "MobilePay kunne ikke åbnes. Kontrollér, at appen er installeret, og prøv igen.",
   "mobilePayBoxLinkRequired": "Denne Box har et kort nummer i stedet for et betalingslink. Bed holdlederen om at redigere Boxen og indsætte det delte betalingslink.",
-  "mobilePayDeposit": "Indbetal med MobilePay",
   "mobilePayGoToBox": "Gå til MobilePay Box",
   "mobilePayAmount": "Betal {amount} kr. med MobilePay",
   "@mobilePayAmount": {
@@ -262,27 +202,13 @@
     }
   },
   "matchRsvpQuestion": "Kommer du?",
-  "matchRsvpHint": "Giv holdet besked.",
-  "matchRsvpAwaitingResponse": "Afventer svar",
   "matchRsvpConfirmed": "Du er tilmeldt kampen",
   "matchRsvpTrainingConfirmed": "Du er tilmeldt træningen",
   "matchRsvpDeclinedMessage": "Du har meldt afbud",
   "matchRsvpCancel": "Meld afbud",
-  "matchRsvpAttendeeCount": "{count} tilmeldte",
-  "@matchRsvpAttendeeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "matchActionsMore": "Kampindstillinger",
   "matchActionsEditResult": "Rediger kampresultat",
   "matchFabEnterResult": "Indtast kampresultat",
-  "onboardingPositionTitle": "Vælg din position",
-  "onboardingPositionDescription": "Tryk på din position på banen",
-  "onboardingSearchDescription": "Find dit hold, før du vælger din position.",
-  "onboardingSelectTeam": "Vælg hold",
   "onboardingExit": "Forlad tilmelding og log ud",
   "teamRoleEdit": "Skift rolle på holdet",
   "teamRoleSaveFailed": "Kunne ikke ændre rollen. Prøv igen.",
@@ -339,32 +265,10 @@
     }
   },
   "fineBoxTitle": "Bødekassen",
-  "fineBoxMyFines": "Mine bøder",
-  "fineBoxSegmentOverview": "Overblik",
-  "fineBoxSegmentFineTypes": "Bødetyper",
-  "fineBoxSegmentFines": "Bøder",
-  "fineBoxHeroEyebrow": "Holdets kasse",
-  "fineBoxCollected": "Indsamlet",
-  "fineBoxOutstanding": "Mangler",
-  "fineBoxWithdrawn": "Hævet",
-  "fineBoxInBoxNow": "I kassen lige nu",
-  "fineBoxPaidPercent": "{percent}% af alle bøder er betalt",
-  "@fineBoxPaidPercent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
+  "fineBoxOutstanding": "Udestående",
   "fineBoxGiveFine": "Giv bøde",
   "fineBoxDeposit": "Indbetal",
-  "fineBoxAddEntry": "Ny registrering",
-  "fineBoxPodiumTitle": "Bødetoppen",
-  "fineBoxPodiumEmpty": "Ingen udestående bøder. Holdet holder buret rent!",
-  "fineBoxActivityTitle": "Aktivitet",
-  "fineBoxActivityEmpty": "Ingen aktivitet endnu.",
   "fineBoxRecentEmpty": "Ingen bøder tildelt endnu.",
-  "fineBoxCreateFineType": "Opret bødetype",
   "fineBoxCatalogTitle": "Bødekatalog",
   "fineBoxCatalogEmpty": "Ingen bødetyper endnu. Opret den første.",
   "fineBoxCatalogCount": "{count} typer",
@@ -375,46 +279,14 @@
       }
     }
   },
-  "fineBoxPersonalEyebrow": "Din saldo",
-  "fineBoxPersonalOwed": "Du skylder holdet",
   "fineBoxDebtFreeTitle": "Gældfri!",
   "fineBoxDebtFreeBody": "Du har ingen ubetalte bøder. Bliv ved sådan.",
-  "fineBoxUnpaidCount": "{count, plural, =1{1 ubetalt} other{{count} ubetalte}}",
-  "@fineBoxUnpaidCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fineBoxStatFines": "Bøder",
   "fineBoxStatPaid": "Betalt",
-  "fineBoxUnpaidTitle": "Ubetalte bøder",
-  "fineBoxSelectAll": "Vælg alle",
-  "fineBoxDeselectAll": "Fravælg alle",
-  "fineBoxHistoryTitle": "Tidligere bøder",
-  "fineBoxPaidBadge": "Betalt",
-  "fineBoxSelectedCount": "{count} valgt",
-  "@fineBoxSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fineBoxMarkCashPaid": "Eller markér som kontant betalt",
-  "fineBoxMobilePayConnected": "MobilePay Box tilknyttet",
   "matchTasksTitle": "Opgaver",
   "matchTasksNoAssignee": "Ingen valgt endnu",
   "matchTasksNextInLine": "Næste i køen",
-  "matchTasksUpNext": "Derefter: {names}",
-  "@matchTasksUpNext": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "matchTasksOneOffBadge": "Kun denne kamp",
   "matchTasksAddOneOff": "Tilføj opgave til kampen",
   "matchTasksNameLabel": "Opgavens navn",
@@ -471,7 +343,6 @@
   "teamRoleStopPlaying": "Spiller ikke kampe",
   "teamRoleStartPlaying": "Spiller også kampe",
   "teamRoleNotPlaying": "Spiller ikke",
-  "homeNotPlayingHint": "Du spiller ikke kampe",
   "fineBoxWithdraw": "Hæv",
   "fineBoxWithdrawTitle": "Hæv fra bødekassen",
   "fineBoxWithdrawIntro": "Registrér hvor meget du har taget fra kassen. Der er {amount} kr. i kassen nu.",
@@ -503,9 +374,7 @@
   "mobilePayPaidNo": "Nej",
   "mobilePayPaidSaveFailed": "Din betaling kunne ikke gemmes. Prøv igen.",
   "fineBoxSeeAll": "Se alle",
-  "fineBoxPlayersTitle": "Alle spillere",
   "fineBoxAllFinesTitle": "Alle bøder",
-  "fineBoxAllPaid": "Alt betalt",
   "fineBoxDeleteFine": "Slet bøde",
   "fineBoxDeleteCancel": "Annuller",
   "fineBoxDeleteFailed": "Bøden kunne ikke slettes. Prøv igen.",
@@ -553,35 +422,15 @@
   "uiDbuRetry": "Prøv igen",
   "uiCancel": "Annullér",
   "uiCouldNotFetchTheInviteLink": "Kunne ikke hente invitationslink.",
-  "uiLinkCopied": "Link kopieret",
   "uiJoinOnKopa": "Join {a} på Kopa: {b}",
   "uiCouldNotSaveThePositionTry": "Kunne ikke gemme positionen. Prøv igen.",
-  "uiInviteYourTeam": "Inviter dit hold",
-  "uiCreateYourFootballTeamAndKeep": "Opret dit fodboldhold og saml spillere, kampe og statistikker ét sted.",
-  "uiShareTheLinkWithThePlayers": "Del linket med spillerne, så de kan finde holdet.",
   "uiContinueToKopa": "Fortsæt til Kopa",
-  "uiAssociation": "Forbund",
-  "uiYourTeamName": "Dit holdnavn",
-  "uiYouChose": "Du valgte: {a} ({b})",
   "ui7ASide": "7-mand",
   "ui11ASide": "11-mand",
-  "uiSearchResults": "Søgeresultater",
-  "uiTeamLeader": "Holdleder: {a}",
-  "uiTeamLeaderPending": "Holdleder: Afventer",
-  "uiMembers": "{a} medlemmer",
-  "uiTheInviteLinkCouldNotBe": "Invitationslinket kunne ikke hentes.",
-  "uiCopyLink": "Kopier link",
   "uiShareLink": "Del link",
   "uiBack": "Tilbage",
-  "uiStepOf": "Trin {a} af {b}",
   "uiDbuConnected": "DBU forbundet",
   "uiTeamDataHasBeenImported": "Holddata er importeret",
-  "uiLogInThroughDbuToImport": "Log ind via DBU for at importere holddata",
-  "uiYourTeam": "dit hold",
-  "uiYourTeam2": "Dit hold",
-  "uiWaitingForApproval": "Venter på accept",
-  "uiYouHaveAskedToJoinYou": "Du har ansøgt om at blive en del af {a}. Du får besked, når holdlederen har accepteret din anmodning.",
-  "uiPending": "Afventer",
   "uiCouldNotValidateTheInvitation": "Kunne ikke validere invitation",
   "uiNetworkError": "Netværksfejl",
   "uiNotLoggedIn": "Ikke logget ind",
@@ -597,30 +446,17 @@
   "uiCouldNotCancelTheRequest": "Kunne ikke annullere anmodning",
   "uiInvalidInvitation": "Ugyldig invitation",
   "uiSomethingWentWrongPleaseTryAgain": "Der skete en fejl. Prøv venligst igen senere.",
-  "uiNoUserFound": "Ingen bruger fundet.",
-  "uiPracticalInformation": "Praktisk information",
-  "uiRegisteredPlayers": "Tilmeldte spillere",
-  "uiDate": "Dato",
   "uiTime": "Tidspunkt",
   "uiLocation": "Lokation",
-  "uiCountdown": "Countdown",
-  "uiRegistrations": "Tilmeldinger",
-  "uiMeetingTime": "Mødetid",
   "uiNotes": "Noter",
   "uiNoResponse": "Mangler svar",
   "uiDeclined": "Frameldt",
-  "uiCouldNotUpdateTheApprovalTry": "Kunne ikke opdatere godkendelsen. Prøv igen.",
-  "uiCouldNotApproveEveryoneTryAgain": "Kunne ikke godkende alle. Prøv igen.",
   "uiCouldNotChangeTheVisibilityTry": "Kunne ikke ændre synligheden. Prøv igen.",
-  "uiInProgressOrFinished": "I gang eller afsluttet",
-  "uiDaysHours": "{a} dage {b} timer",
   "uiReject": "Afvis {a}",
   "uiApprove": "Godkend {a}",
   "uiNoPlayersAreAwaitingApproval": "Ingen spillere afventer godkendelse.",
-  "uiNoPlayersHere": "Ingen spillere her.",
   "uiCouldNotSaveTheLineupTry": "Kunne ikke gemme holdopstillingen. Prøv igen.",
   "uiChoosePlayer": "Vælg spiller",
-  "uiEditLineup": "Rediger Holdopstilling",
   "uiEditFormation": "Rediger formation ({a})",
   "uiMovePlayerReleaseToPlace": "Flyt spiller: Slip for at placere {a}",
   "uiBenchPlayers": "Bænken ({a} spillere)",
@@ -630,8 +466,6 @@
   "uiChooseTheFormationThatSuitsYour": "Vælg formationen der passer bedst til jeres næste kamp",
   "uiFormation": "Formation {a}",
   "uiGk": "MM",
-  "uiAm": "OM",
-  "uiPl": "SP",
   "uiStandard7ASide": "Standard 7-mands",
   "uiDefensiveBalance": "Defensiv balance",
   "uiSymmetricControl": "Symmetrisk kontrol",
@@ -662,35 +496,13 @@
   "uiMinBeforeKickoff": "{a} min før kampstart",
   "uiStandingsAndPoolTeamsAreSynced": "Stilling og puljehold er synkroniseret ({a} hold).",
   "uiFines": "Bøder - {a}",
-  "relativeJustNow": "Lige nu",
-  "relativeMinutesAgo": "{count} min. siden",
-  "@relativeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ui1HourAgo": "1 time siden",
-  "uiHoursAgo": "{a} timer siden",
-  "uiYesterday": "I går",
-  "uiDaysAgo": "{a} dage siden",
   "uiUserNotLoggedIn": "Bruger ikke logget ind",
   "uiCouldNotFetchDashboardData": "Kunne ikke hente dashboard data",
   "uiCalendar": "Kalender",
   "uiProfile": "Profil",
-  "uiNoUpcomingMatch": "Ingen kommende kamp",
-  "uiTheScheduleIsBeingUpdated": "Planen opdateres",
   "uiTeam": "Hold",
-  "uiOpponent": "Modstander",
-  "uiNoMatch": "Ingen kamp",
-  "uiNoMatchPlanned": "Ingen kamp planlagt",
-  "uiNoLocation": "Ingen lokation",
-  "uiMap": "Kort ›",
   "uiLatestMatch": "Seneste kamp",
   "uiStandings": "Stilling",
-  "uiStatistics": "Statistikker",
-  "uiRegistered2": "tilmeldt",
   "uiANewSeasonHasStartedAnd": "Ny sæson er startet, og kampprogrammet er importeret.",
   "uiTheMatchScheduleHasBeenUpdated": "Kampprogrammet er opdateret.",
   "uiStartNewSeason": "Start ny sæson?",
@@ -705,12 +517,7 @@
   "uiWinter": "Vinter",
   "uiNoTeamSelected": "Ingen hold valgt.",
   "uiTeamKeyFigures": "Holdets nøgletal",
-  "uiTeamPointsAverage": "Holdets pointsnit",
   "uiTeamForm": "Holdets form",
-  "uiGoalsScored": "Mål scoret",
-  "uiGoalsConceded": "Mål lukket ind",
-  "uiSeeTheFormTableStreaksAnd": "Se formranglisten, streaks og point.",
-  "uiYourStats": "Dine stats",
   "uiForThisSeason": "For denne sæson.",
   "uiVotes": "Stemmer",
   "uiNoDataYet": "Ingen data endnu.",
@@ -739,32 +546,19 @@
   "uiNoPointsInTheSelectedPeriod": "Ingen point i den valgte periode.",
   "uiOnTheTeam": "#{a} på holdet",
   "uiLeading": "Fører",
-  "uiStable": "Stabil",
-  "uiLatestRound": "Seneste runde",
-  "uiToFirstPlace": "Til førsteplads",
   "uiMovement": "Bevægelse",
   "uiTable": "Rangliste",
-  "uiSomethingWentWrong": "Der skete en fejl.",
   "uiNoPointsYetRecordMatchData": "Ingen point endnu. Registrer kampdata for at starte holdkonkurrencen.",
   "uiRestOfTheTeam": "Resten af holdet",
   "uiTheTeamCompetition": "Holdkonkurrencen",
-  "uiWhoIsNinForm": "Hvem er\ni form?",
+  "uiWhoIsNinForm": "Hvem er i form?",
   "uiMatchDataStreaksAndBonusesIn": "Kampdata, streaks og bonusser samlet ét sted.",
-  "uiYouAreNoWith": "Du er nr. {a} med {b}.",
   "uiChoosePosition": "Vælg position",
   "uiAllPositions": "Alle positioner",
   "uiWhichPositionDoYouPlay": "Hvilken position spiller du?",
   "uiYourPositionGivesThePointRules": "Din position giver pointreglerne den rigtige vægt.",
   "uiPoints": "{a} point",
-  "uiPoints2": "point · {a}",
-  "uiCouldNotLogInAutomatically": "Kunne ikke logge ind automatisk.",
-  "uiRegistrationFailedTryAgain": "Registering mislykkedes. Prøv igen.",
-  "uiPleaseEnterYourName": "Indtast venligst dit navn",
   "uiPleaseEnterYourEmail": "Indtast venligst din email",
-  "uiPleaseEnterAValidEmail": "Indtast venligst en gyldig email",
-  "uiPleaseEnterAPassword": "Indtast venligst en adgangskode",
-  "uiThePasswordMustBeAtLeast": "Adgangskoden skal være mindst 6 tegn",
-  "uiCreateUser": "Opret bruger",
   "uiName": "Navn",
   "uiPassword": "Adgangskode",
   "uiCreateAccount": "Opret konto",
@@ -776,14 +570,6 @@
   "uiOptionalComments": "Evt. kommentarer",
   "uiFillInBothTeamsAndThe": "Udfyld begge hold, lokation og vælg dato.",
   "uiTheFirstAndSecondTeamCannot": "Første og andet hold må ikke være ens.",
-  "uiAddPlayer": "Tilføj spiller",
-  "uiEGLarsLarsen": "F.eks. Lars Larsen",
-  "uiEGLarsExampleCom": "F.eks. lars@example.com",
-  "uiEnterThePlayerSName": "Indtast navn på spiller",
-  "uiEnterEmail": "Indtast e-mail",
-  "uiEnterAValidEmail": "Indtast en gyldig e-mail",
-  "uiPleaseEnterNameAndEmail": "Indtast venligst navn og e-mail.",
-  "uiThePlayerIsAlreadyInThe": "Spilleren eksisterer allerede i truppen. Angiv et andet navn og/eller e-mail.",
   "uiNoStandingsAvailable": "Ingen stilling tilgængelig",
   "uiTeams": "{a} hold",
   "uiLeague": "Serie",
@@ -798,46 +584,18 @@
   "uiPoints3": "? point",
   "uiSeeTheCompetitions": "Se konkurrencerne",
   "uiOverallPlayerOfTheMatchGoals": "Overall, kampens spiller, mål, assists, kort og bøder i én intern sæsonkamp.",
-  "uiTitle": "Titel",
-  "uiEGArrivedLate": "F.eks. \"Kommet for sent\"",
   "uiEG100": "F.eks. 100",
-  "uiEnterATitleForTheFine": "Indtast titel på bødetype",
-  "uiEnterTheDefaultAmountForThe": "Indtast standardbeløb for bødetypen",
-  "uiTheFineTypeAlreadyExistsPlease": "Bødetype eksisterer allerede. Indtast venligst en anden titel.",
   "uiRegistrationFailed": "Registrering mislykkedes",
-  "uiYouHaveJoinedTheTeam": "Du er nu tilmeldt holdet!",
-  "uiBecomePartOf": "Bliv en del af",
   "uiPleaseEnterYourPassword": "Indtast venligst din adgangskode",
-  "uiPasswordMustBeAtLeast6": "Adgangskoden skal være mindst 6 tegn",
-  "uiCreateAccount2": "OPRET KONTO",
   "uiLoginFailed": "Login mislykkedes",
   "uiLogIn": "Log ind",
-  "uiLogIn2": "LOG IND",
-  "uiDonTHaveAnAccountSign": "Har du ikke en bruger? Tilmeld dig her",
-  "uiNo": "Nr. -",
-  "uiMatchHistory": "Kamphistorik",
   "uiNoMatchesFound": "Ingen kampe fundet.",
-  "uiSeason": "Sæson {a}",
-  "uiLineup": "Holdopstilling",
-  "uiHideLineupFromPlayers": "Skjul holdopstilling for spillere",
-  "uiShowLineupToPlayers": "Vis holdopstilling for spillere",
-  "uiNoBench": "Ingen bænk",
-  "uiOnTheBench": "På bænken:",
   "uiGoalkeeper": "Målmand",
   "uiDefence": "Forsvar",
   "uiMidfield": "Midtbane",
   "uiAttack": "Angreb",
   "squadNoPosition": "Ingen position",
-  "uiNoEventsRecorded": "Ingen hændelser registreret",
-  "uiYellowCards": "Gule kort",
-  "uiRedCards": "Røde kort",
-  "uiRegistered3": "Tilmeldte",
-  "uiNoRegisteredPlayersYet": "Ingen tilmeldte spillere endnu.",
-  "uiNoEventsRecorded2": "Ingen begivenheder registreret.",
-  "uiPoll": "Afstemning",
-  "uiMatchRating": "Kamprating",
   "uiMatchEvents": "Kampbegivenheder",
-  "uiNoMatchEventsRecordedYet": "Ingen kampbegivenheder registreret endnu.",
   "ui3Months": "3 måneder",
   "uiSeason2": "Sæson",
   "uiAll": "Alle",
@@ -848,35 +606,22 @@
   "uiWinger": "Wing",
   "uiStriker": "Angriber",
   "uiStillToBePaid": "Mangler at blive betalt",
-  "uiSelectedAmountToDeposit": "Valgt beløb til indbetaling",
-  "uiFineType": "Bødetype",
-  "uiPleaseChooseAFineToPay": "Vælg venligst en bøde at indbetale.",
   "uiAmountToDeposit": "Beløb til indbetaling",
   "uiPleaseEnterAnAmountGreaterThan": "Indtast venligst et beløb større end 0 kr.",
   "uiCouldNotFetchTheDbuImport": "Kunne ikke hente DBU-importlogik fra serveren.",
   "uiDbuLogin": "DBU Login",
   "uiSyncStandings": "Synkroniser stilling",
   "uiLoading": "Indlæser",
-  "uiNoStatisticsAvailable": "Ingen statistik tilgængelig",
   "uiCouldNotProcessTheRequest2": "Kunne ikke behandle anmodning.",
   "uiTeamRequests": "Holdanmodninger",
   "uiAwaitingApproval": "Afventer godkendelse ({a})",
   "uiNewRequest": "Ny anmodning",
   "uiRequested": "Anmodet {a}/{b}",
-  "uiAssignFines": "Tildel bøder",
-  "uiNoFineTypesFound": "Ingen bødetyper fundet.",
   "uiAddNoteOptional": "Tilføj note (valgfri)",
-  "uiNoFinesWereAssignedPleaseChoose": "Ingen bøder er tildelt. Vælg venligst mindst én spiller.",
-  "uiPolls": "Afstemninger",
   "uiCouldNotFetchPolls": "Kunne ikke hente afstemninger.",
-  "uiNoPollsFound": "Ingen afstemninger fundet.",
-  "uiVotes2": "{a} stemmer",
-  "uiUnknownMatch": "Ukendt kamp",
-  "uiTeamStats": "Holdets stats",
   "uiWon": "Vundne",
   "uiDrawn": "Uafgjorte",
   "uiLost": "Tabte",
-  "uiGoalDifference": "Målforskel",
   "uiCouldNotCreateThePoll": "Kunne ikke oprette afstemningen.",
   "uiCastAtLeastOneVoteTo": "Afgiv mindst én stemme for at gemme afstemningen.",
   "uiCouldNotSaveThePoll": "Kunne ikke gemme afstemningen.",
@@ -886,16 +631,13 @@
   "uiCastAtLeastOneVoteTo2": "Afgiv mindst én stemme for at oprette en afstemning.",
   "uiKopaCouldNotStart": "Kopa kunne ikke starte.",
   "uiOpenMatch": "Åbn kamp: {a}",
-  "uiFinished": "Færdig",
   "uiBringYourTeamNtogether": "Saml dit hold\nét sted",
   "uiMyStats": "Mine Stats",
   "uiCardsYR": "Kort (G/R)",
   "uiShowFullTable": "VIS FULD TABEL",
-  "uiTotalFines": "Samlet bøder",
   "uiNoRanking": "Ingen placering",
   "uiSomethingWentWrongDuringLoginTry": "Der skete en fejl under login. Prøv igen.",
   "uiSomethingWentWrongDuringRegistrationTry": "Der skete en fejl under registering. Prøv igen.",
-  "uiAddNewPlayer": "Tilføj ny spiller",
   "uiCouldNotFetchSeasons": "Kunne ikke hente sæsoner",
   "uiCouldNotStartANewSeason": "Kunne ikke starte ny sæson",
   "uiUpdateRequired": "Opdatering påkrævet",
@@ -906,7 +648,7 @@
   "uiWin": "Sejr",
   "uiDraw": "Uafgjort",
   "uiLoss": "Tabt",
-  "uiLoginFailedPleaseCheckYourCredentials": "Login mislykkedes. Tjek dine oplysninger.",
+  "uiLoginFailedPleaseCheckYourCredentials": "Forkert e-mail eller adgangskode",
   "uiRegistrationFailedPleaseTryAgain": "Registrering mislykkedes. Prøv igen.",
   "uiOutstandingFines": "Udestående Bøder",
   "uiTrainingAttendance": "Træningsfremmøde",
@@ -917,15 +659,12 @@
   "uiNotAssigned": "Ikke tildelt",
   "uiCouldNotFetchInForm": "Kunne ikke hente In-form.",
   "uiTeamBadge": "{a} holdmærke",
-  "uiShield7": "Skjold 7",
   "uiTeamLeaderNames": "Holdleder: {a}",
-  "uiLandingIntro": "Få fuldt overblik over dine kampe, holdopstillinger, bødekasse og kommunikation på holdet.",
+  "uiLandingIntro": "Kampe, holdopstilling og bødekasse. Din plads er klar.",
   "uiNewSeasonBody": "Der er allerede en aktiv sæson. Du kan opdatere det nuværende kampprogram, eller starte en ny sæson før den nye DBU-plan importeres. Hvis der mangler resultater fra den aktive sæson, advarer Kopa dig før sæsonen startes.",
   "uiMissingResultsBody": "Der mangler resultater på {a} {b} i den aktive sæson. Du kan stadig starte en ny sæson, men de gamle kampe vil være låst til den afsluttede sæson uden fulde resultater.",
   "uiOneEvent": "{a} hændelse",
   "uiManyEvents": "{a} hændelser",
-  "uiOneMatch": "{a} kamp",
-  "uiManyMatches": "{a} kampe",
   "uiMatchSingular": "kamp",
   "uiMatchPlural": "kampe",
   "uiWeekdayInitials": "M,T,O,T,F,L,S",
@@ -945,7 +684,6 @@
   "uiPositionShortLeftWing": "VW",
   "uiPositionShortRightWing": "HW",
   "uiPositionShortDefender": "F",
-  "uiPositionShortWing": "K",
   "uiPositionShortForward": "A",
   "uiPointsLabel": "point",
   "uiPlayerPlusIntro": "Hvem bliver holdets bedste spiller, hvem tager flest kampens spiller, og hvem ender øverst i de sjove lister? Brug siden som overblik over Player+ universet.",
@@ -972,10 +710,8 @@
   "resultLetterWin": "V",
   "resultLetterDraw": "U",
   "resultLetterLoss": "T",
-  "statisticsInFormTitle": "In-form",
   "statisticsAssists": "Assists",
   "statisticsFormTitle": "Form",
-  "statisticsFormHint": "Seneste {count} · nyeste til højre",
   "statisticsNoFormYet": "Ingen spillede kampe endnu.",
   "inFormCategoryOffensive": "Offensiv",
   "inFormCategoryDefensive": "Defensiv",
@@ -993,10 +729,9 @@
   "inFormLegendLatest": "seneste",
   "inFormLegendToFirst": "til nr. 1",
   "inFormPointsSystem": "Pointsystem",
-  "inFormPointsSystemIntro": "Dine point afhænger af den position, du spillede. Forsvarsspillere får mest for clean sheets, angribere for mål og assists.",
+  "inFormPointsSystemIntro": "Dine point afhænger af den position, du spillede.",
   "inFormPointsSystemExtras": "Oveni kommer streaks og formbonusser samt måneds- og sæsonpriser.",
   "inFormMatches": "Kampe",
-  "inFormBonuses": "Bonusser",
   "inFormHome": "Hjemme",
   "inFormAway": "Ude",
   "inFormUnknownOpponent": "Ukendt modstander",
@@ -1126,8 +861,6 @@
   "fineBoxMarkAllPaid": "Markér alle som betalt ({amount})",
   "fineBoxMarkAllPaidBody": "Markér alle {name}s ubetalte bøder ({amount}) som betalt? Beløbet lægges i bødekassen.",
   "fineBoxMarkPaidFailed": "Bøden kunne ikke markeres som betalt. Prøv igen.",
-  "fineBoxHeroSeePlayers": "Se alle spilleres bøder",
-  "fineBoxPodiumNoFines": "Ingen bøder endnu. Bødetoppen fyldes op, når de første bøder bliver givet.",
   "fineDetailPlayer": "Spiller",
   "fineDetailAmount": "Beløb",
   "fineDetailStatus": "Status",
@@ -1136,7 +869,6 @@
   "fineDetailMatch": "Kamp",
   "fineDetailNote": "Note",
   "fineDetailClose": "Luk",
-  "fineAssignMatchLabel": "Kamp",
   "fineAssignNoMatch": "Ingen kamp",
   "fineAssignPickMatch": "Hvilken kamp blev bøden givet i?",
   "fineMatchAgainst": "mod {opponent}",
@@ -1176,15 +908,9 @@
   "teamRsvpSquadOption": "Træneren udtager",
   "settingsRsvpSquadDescription": "Hele truppen er til rådighed. Træneren udtager holdet, og spillerne melder kun afbud, hvis de ikke kan.",
   "matchSquadAvailableTitle": "Du er til rådighed",
-  "matchSquadAvailableBody": "Træneren udtager holdet. Kan du ikke, så meld afbud.",
   "matchSquadSelectedStatus": "Udtaget",
   "matchSquadAvailableStatus": "Til rådighed",
   "matchSquadWithdraw": "Meld afbud",
-  "matchSquadUndoWithdraw": "Jeg kan alligevel",
-  "matchSquadPick": "Udtag",
-  "matchSquadUnpick": "Fjern fra holdet",
-  "matchSquadNoneSelected": "Ingen er udtaget endnu.",
-  "matchSquadSelectFailed": "Spilleren kunne ikke udtages. Prøv igen.",
   "settingsMeetingTimeSection": "Mødetid",
   "settingsMeetingTimeLabel": "Mød op før kampstart",
   "settingsMeetingNone": "Ingen",
@@ -1215,7 +941,6 @@
   "settingsSignupLimitDecrease": "Færre pladser",
   "settingsSignupLimitIncrease": "Flere pladser",
   "settingsSignupLimitSummary": "maks {count}",
-  "matchWaitlistPosition": "Venteliste #{position}",
   "settingsSeasonCurrentLabel": "Aktuel sæson",
   "settingsSeasonNone": "Ingen aktiv sæson",
   "settingsSeasonPoolTeams": "{count} hold",
@@ -1346,18 +1071,9 @@
     }
   },
   "externalPlayerSmsFailed": "Sms-appen kunne ikke åbnes.",
-  "matchTasksYours": "Din opgave",
   "matchTasksHandOverHint": "Tryk på en spiller for at give opgaven videre. Køen rykker af sig selv, når kampen er spillet. Tog en anden opgaven, så vælg dem her: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.",
   "matchRsvpYouAreSelected": "Du er udtaget",
-  "matchRsvpYouAreNotSelected": "Du er ikke udtaget",
   "matchRsvpAvailabilityQuestion": "Kan du spille?",
-  "matchRsvpAvailabilityHint": "Træneren udtager holdet blandt dem, der er til rådighed.",
-  "matchRsvpAvailableAccept": "Ja, til rådighed",
-  "matchRsvpAvailableOption": "Jeg er til rådighed",
-  "homeSignupsSelected": "udtaget",
-  "homeSignupsAvailable": "til rådighed",
-  "matchSquadTabLabel": "Trup",
-  "matchInfoYourStatus": "Din status",
   "matchSelectedCount": "{count} udtaget",
   "@matchSelectedCount": {
     "placeholders": {
@@ -1374,5 +1090,1247 @@
       }
     }
   },
-  "matchSelectAll": "Udtag alle"
+  "matchSelectAll": "Udtag alle",
+  "matchFactMeet": "Mød",
+  "matchFactKickOff": "Kampstart",
+  "matchFactTrainingStart": "Træning starter",
+  "matchFactPlace": "Sted",
+  "matchFactOpenMap": "{place}, åbn kort",
+  "@matchFactOpenMap": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerComing": "Jeg kommer",
+  "matchAnswerCanPlay": "Jeg kan spille",
+  "matchAnswerWaitlist": "Venteliste",
+  "matchAnswerIn": "Du er med",
+  "matchAnswerOut": "Afbud",
+  "matchAnswerNotSelected": "Ikke udtaget",
+  "matchAnswerLeaveTitle": "Vil du melde afbud?",
+  "matchAnswerLeaveBody": "Du mister din plads, og den kan gå til en anden.",
+  "matchAnswerSeeWho": "{count, plural, =0{Ingen er med endnu} =1{1 er med, se hvem} other{{count} er med, se hvem}}",
+  "@matchAnswerSeeWho": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amountKroner": "{amount} kr.",
+  "@amountKroner": {
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fineBoxInBox": "I kassen",
+  "fineBoxWhenAllPaid": "Når alt er betalt",
+  "seeMore": "Se mere",
+  "statisticsTabPersonal": "Personlig",
+  "statisticsTabTeam": "Holdet",
+  "statisticsTabPlayers": "Spillere",
+  "statisticsTabInForm": "I form",
+  "statisticsYourSeason": "Din sæson",
+  "statisticsCompare": "Sammenlign",
+  "statisticsCompareWith": "Sammenlign med {name}",
+  "@statisticsCompareWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsCompareRow": "{label}: du har {own}, {name} har {other}",
+  "@statisticsCompareRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "own": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYou": "Dig",
+  "statisticsRank": "Nr. {rank}",
+  "@statisticsRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsRankShared": "Delt nr. {rank}",
+  "@statisticsRankShared": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsOnTheTeam": "{rank} på holdet",
+  "@statisticsOnTheTeam": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsNobodyYet": "Ingen på holdet endnu",
+  "statisticsOutOf": "Ud af {count}",
+  "@statisticsOutOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYellowCount": "{count, plural, =1{1 gult} other{{count} gule}}",
+  "@statisticsYellowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsRedCount": "{count, plural, =1{1 rødt} other{{count} røde}}",
+  "@statisticsRedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYourMatches": "Dine kampe",
+  "statisticsLegendPlayed": "Deltog",
+  "statisticsLegendAssist": "Assist",
+  "statisticsLegendAbsent": "Ikke med",
+  "statisticsYouWereAbsent": "Du var ikke med",
+  "statisticsYouPlayed": "Du deltog",
+  "statisticsGoalCount": "{count} mål",
+  "@statisticsGoalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsAssistCount": "{count, plural, =1{1 assist} other{{count} assists}}",
+  "@statisticsAssistCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsWasPlayerOfTheMatch": "kampens spiller",
+  "statisticsFilterAll": "Alle kampe",
+  "statisticsFilterWithYou": "Med dig",
+  "statisticsFilterWithoutYou": "Uden dig",
+  "statisticsInMatches": "i {count, plural, =1{1 kamp} other{{count} kampe}}",
+  "@statisticsInMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsPoints": "point",
+  "statisticsWon": "vundet",
+  "statisticsDrawn": "uafgjort",
+  "statisticsLost": "tabt",
+  "statisticsGoalDifference": "Målforskel",
+  "statisticsCleanSheets": "Clean sheets",
+  "statisticsScoredAverage": "Scoret i snit",
+  "statisticsConcededAverage": "Lukket ind i snit",
+  "statisticsGoalsByMatch": "Mål, kamp for kamp",
+  "statisticsMatchesUnit": "{count, plural, =1{kamp} other{kampe}}",
+  "@statisticsMatchesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsScored": "scoret",
+  "statisticsConceded": "lukket ind",
+  "statisticsChartRange": "Kamp {from}–{to} af {total}",
+  "@statisticsChartRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsChartOlder": "Ældre kampe",
+  "statisticsChartNewer": "Nyere kampe",
+  "statisticsPlayedAll": "Du har været med i alle kampe.",
+  "statisticsPlayedNone": "Du har ikke været med i en kamp endnu.",
+  "statisticsEmptyHint": "Tallene kommer, når det første resultat er tastet ind.",
+  "statisticsNoneInSeason": "Ingen endnu",
+  "inFormUpTo": "{points} op til nr. {rank}",
+  "@inFormUpTo": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormDownTo": "{points} ned til nr. {rank}",
+  "@inFormDownTo": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormLevelWith": "Lige med nr. {rank}",
+  "@inFormLevelWith": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormYourLatestMatch": "Din seneste kamp",
+  "inFormFilter": "Filtrér ranglisten",
+  "inFormLatest": "Seneste",
+  "inFormUpToFirst": "Op til nr. 1",
+  "inFormFirstPlace": "Førsteplads",
+  "inFormRowLabel": "{name}, nr. {rank}, {points} point. Se kampene",
+  "@inFormRowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTwoMonths": "{first} og {second}",
+  "@homeTwoMonths": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekLabel": "{from} til {to}",
+  "@homeWeekLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEventStarted": "I gang nu",
+  "homeCountdownDaysUnit": "d",
+  "homeCountdownMinutesUnit": "m",
+  "homeCountdownLabel": "Om {days, plural, =1{1 dag} other{{days} dage}}, {hours, plural, =1{1 time} other{{hours} timer}} og {minutes, plural, =1{1 minut} other{{minutes} minutter}}",
+  "@homeCountdownLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOpenEvent": "{event}, {date}. Se mere",
+  "@homeOpenEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchVersus": "{home} mod {away}",
+  "@matchVersus": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "away": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTasksTitle": "Mangler fra dig",
+  "homeTaskResult": "Resultat mod {opponent}",
+  "@homeTaskResult": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaskDebt": "Du skylder {amount}",
+  "@homeTaskDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaskFines": "{count, plural, =1{1 bøde} other{{count} bøder}}",
+  "@homeTaskFines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTaskPay": "Betal",
+  "homeTaskJoin": "{count, plural, =1{1 spiller vil med på holdet} other{{count} spillere vil med på holdet}}",
+  "@homeTaskJoin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTaskJoinHint": "Venter på godkendelse",
+  "homeTaskReply": "Svar",
+  "homePersonalStats": "Personlig statistik",
+  "homeVotesOf": "{votes} af {total} stemmer",
+  "@homeVotesOf": {
+    "placeholders": {
+      "votes": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStatGoals": "Mål",
+  "homeStatAssists": "Assists",
+  "homeStatForm": "I form",
+  "homeStatRank": "Placering",
+  "homeStatMatches": "Kampe",
+  "homeStatVotes": "Stemmer",
+  "homeStatVoteCount": "{count, plural, =1{Stemme} other{Stemmer}}",
+  "@homeStatVoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStatCards": "Kort",
+  "homeRank": "Nr. {rank} på holdet",
+  "@homeRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRankShared": "Delt nr. {rank} på holdet",
+  "@homeRankShared": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeYourStatistics": "Din statistik",
+  "homeUnitGoals": "mål",
+  "@homeUnitGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitAssists": "{count, plural, =1{assist} other{assists}}",
+  "@homeUnitAssists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitMatches": "{count, plural, =1{kamp} other{kampe}}",
+  "@homeUnitMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitVotes": "{count, plural, =1{stemme} other{stemmer}}",
+  "@homeUnitVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitCards": "kort",
+  "@homeUnitCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitYellowCards": "{count, plural, =1{gult kort} other{gule kort}}",
+  "@homeUnitYellowCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitRedCards": "{count, plural, =1{rødt kort} other{røde kort}}",
+  "@homeUnitRedCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoRedCards": "Ingen røde",
+  "homeNoYellowCards": "Ingen gule",
+  "homeNoCards": "Hverken gule eller røde",
+  "homeCardsSplit": "{yellow, plural, =1{1 gult} other{{yellow} gule}} og {red, plural, =1{1 rødt} other{{red} røde}}",
+  "@homeCardsSplit": {
+    "placeholders": {
+      "yellow": {
+        "type": "int"
+      },
+      "red": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFormSeason": "I form i sæsonen",
+  "homeRankNumber": "{rank}.",
+  "@homeRankNumber": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRankUnit": "plads",
+  "homeMatchesOfTeam": "Ud af holdets {total}",
+  "@homeMatchesOfTeam": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlayerOfTheMatchTimes": "{count, plural, =1{1 gang kampens spiller} other{{count} gange kampens spiller}}",
+  "@homePlayerOfTheMatchTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFineBox": "Bødekassen",
+  "matchListToday": "I dag, {date}",
+  "@matchListToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchListTomorrow": "I morgen, {date}",
+  "@matchListTomorrow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchListResult": "Resultat",
+  "matchListMeet": "mød {time}",
+  "@matchListMeet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneMeet": "Mød kl. {time}, {place}",
+  "@matchAnswerDoneMeet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneStart": "Vi starter kl. {time}, {place}",
+  "@matchAnswerDoneStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneAvailable": "Du får besked, når holdet er udtaget",
+  "matchAnswerDoneOut": "Holdlederen kan se det nu",
+  "matchAnswerDoneWaitlist": "Du er på ventelisten",
+  "matchAnswerDoneWaitlistPlace": "Du er nr. {position} og rykker op, hvis nogen melder afbud",
+  "@matchAnswerDoneWaitlistPlace": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "matchAnswerSaveFailed": "Dit svar kunne ikke gemmes. Prøv igen.",
+  "matchAnswerYesCanPlay": "Ja, jeg kan spille",
+  "afterMatchScoreTitle": "Hvordan gik det?",
+  "afterMatchScoreMatch": "{home} mod {away}, {date}",
+  "@afterMatchScoreMatch": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "away": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchMoreGoals": "Flere mål til {team}",
+  "@afterMatchMoreGoals": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchFewerGoals": "Færre mål til {team}",
+  "@afterMatchFewerGoals": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchSaveScore": "Gem {score}",
+  "@afterMatchSaveScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchProgress": "Trin {step} af 3",
+  "@afterMatchProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchScorerTitle": "Hvem scorede?",
+  "afterMatchScorerHint": "Vælg målscoreren, ét mål ad gangen.",
+  "afterMatchAssistTitle": "Hvem lagde op?",
+  "afterMatchAssistHint": "{name} scorede. Tryk på den, der lagde op.",
+  "@afterMatchAssistHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchGoalOf": "Mål {number} af {total}",
+  "@afterMatchGoalOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoalsGiven": "{given} af {total} mål",
+  "@afterMatchGoalsGiven": {
+    "placeholders": {
+      "given": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoalWithAssist": "{scorer}, assist {assist}",
+  "@afterMatchGoalWithAssist": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      },
+      "assist": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchGoalNoAssist": "{scorer}, ingen assist",
+  "@afterMatchGoalNoAssist": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchBallGiven": "Mål {number}: {goal}. Ret målet",
+  "@afterMatchBallGiven": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchBallEmpty": "Mål {number} mangler målscorer",
+  "@afterMatchBallEmpty": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchTooManyGoals": "{given} mål har en målscorer, men I scorede {total}. Tag {extra, plural, =1{ét} other{{extra}}} væk.",
+  "@afterMatchTooManyGoals": {
+    "placeholders": {
+      "given": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchUndo": "Fortryd",
+  "afterMatchLaterHint": "Minut og kort kan tilføjes bagefter.",
+  "afterMatchContinue": "Fortsæt",
+  "afterMatchContinueUnnamed": "Fortsæt, {count} mål uden navn",
+  "@afterMatchContinueUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchNoAssist": "Ingen assist",
+  "afterMatchSkipAssists": "Spring over for resten af målene",
+  "afterMatchAskAssists": "Spørg om assists igen",
+  "afterMatchRemoveGoal": "Fjern målet",
+  "afterMatchVoteTitle": "Kampens spiller?",
+  "afterMatchVoteHint": "Tag runden i omklædningsrummet. Ét tryk er én stemme.",
+  "afterMatchSkip": "Spring over",
+  "afterMatchCrown": "Kår {name}",
+  "@afterMatchCrown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchCrownMany": "Kår {count} spillere",
+  "@afterMatchCrownMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchPickPlayer": "Vælg en spiller",
+  "afterMatchAnd": "{first} og {second}",
+  "@afterMatchAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchWin": "Sejr mod {opponent}",
+  "@afterMatchWin": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchLoss": "Nederlag mod {opponent}",
+  "@afterMatchLoss": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchDraw": "Uafgjort mod {opponent}",
+  "@afterMatchDraw": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchWinners": "{count, plural, =1{Kampens spiller} other{Kampens spillere}}",
+  "@afterMatchWinners": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoals": "Mål",
+  "afterMatchAssists": "Assist",
+  "afterMatchGiveFines": "Giv bøder",
+  "afterMatchDone": "Færdig",
+  "afterMatchPlayersFailed": "Resultatet er gemt, men spillerne kunne ikke hentes. Prøv igen.",
+  "afterMatchGoalsFailed": "Målene kunne ikke gemmes. Prøv igen.",
+  "afterMatchGoalsFromOthers": "En anden har også tilføjet mål til kampen. Se dem igennem.",
+  "afterMatchVoteFailed": "Stemmerne kunne ikke gemmes. Prøv igen.",
+  "afterMatchVoteFromOthers": "En anden har allerede gemt stemmer. Du ser dem her og kan rette dem.",
+  "afterMatchLeaveTitle": "Luk uden at gemme?",
+  "afterMatchLeaveBody": "Det, du ikke har gemt endnu, går tabt.",
+  "afterMatchStay": "Bliv her",
+  "afterMatchLeave": "Luk",
+  "matchVotesOf": "{votes} af {total} stemmer",
+  "@matchVotesOf": {
+    "placeholders": {
+      "votes": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamTitle": "Holdet",
+  "matchTimelineEdit": "Rediger",
+  "matchTimelineEditDone": "Færdig",
+  "matchTimelineAssist": "Assist: {name}",
+  "@matchTimelineAssist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchTeamEmpty": "Ingen er registreret på kampen.",
+  "fineYou": "Dig",
+  "fineToday": "i dag",
+  "fineYesterday": "i går",
+  "fineOwe": "Du skylder {amount}",
+  "@fineOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineUnpaidCount": "{count, plural, =1{1 ubetalt bøde} other{{count} ubetalte bøder}}",
+  "@fineUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finePayWithMobilePay": "Betal med MobilePay",
+  "finePayTitle": "Betal bøder",
+  "fineUnpaid": "Mangler",
+  "fineTeamBox": "Holdets kasse",
+  "fineYours": "Dine bøder",
+  "fineOthers": "Andres bøder",
+  "fineOthersOwing": "Andre der mangler at betale",
+  "fineOthersPaid": "Alle andre har betalt",
+  "fineRecent": "Seneste bøder",
+  "fineRemind": "Påmind",
+  "fineReminded": "Sendt",
+  "fineRemindPlayer": "Påmind {name}",
+  "@fineRemindPlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fineRemindFailed": "Påmindelsen kunne ikke sendes. Prøv igen.",
+  "fineMarkPaidShort": "Marker betalt",
+  "fineShowFewer": "Vis færre",
+  "fineAdministration": "Administration",
+  "fineLinkTitle": "MobilePay-link",
+  "fineLinkSubtitle": "Hvor bøderne betales",
+  "fineLinkIntro": "Spillerne kommer hertil, når de trykker på Betal.",
+  "fineLinkLabel": "Holdets link",
+  "fineLinkHint": "Indsæt linket fra MobilePay",
+  "fineLinkHelp": "Find det i MobilePay under holdets Box",
+  "fineLinkWrongHost": "Linket skal være fra mobilepay.dk",
+  "fineLinkSave": "Gem link",
+  "fineLinkSaveFailed": "Linket kunne ikke gemmes. Prøv igen.",
+  "fineLinkSaved": "Linket er gemt",
+  "fineLinkSavedBody": "Nye betalinger går hertil",
+  "fineLinkBack": "Tilbage til Bødekassen",
+  "fineTypesTitle": "Bødetyper",
+  "fineTypesIntro": "Tryk på en bøde for at ændre prisen. Det gælder kun nye bøder.",
+  "fineTypesCount": "{count, plural, =1{1 type} other{{count} typer}}, {price}",
+  "@fineTypesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "fineTypesPriceRange": "{min} til {max} kr.",
+  "@fineTypesPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fineTypesNone": "Ingen endnu",
+  "fineTypeNew": "Ny bødetype",
+  "fineTypeNameLabel": "Hvad er bøden for?",
+  "fineTypeNameHint": "F.eks. glemt bold",
+  "fineTypeAdd": "Tilføj",
+  "fineTypePrice": "Pris i kroner",
+  "finePriceLess": "5 kroner mindre",
+  "finePriceMore": "5 kroner mere",
+  "fineTypeDeleted": "{title} er slettet",
+  "@fineTypeDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fineTypePriceFailed": "Prisen kunne ikke gemmes. Prøv igen.",
+  "fineTypeCreateFailed": "Bødetypen kunne ikke oprettes. Prøv igen.",
+  "fineTypeExists": "Den bødetype findes allerede.",
+  "fineUndo": "Fortryd",
+  "fineAdminsTitle": "Bødeadmins",
+  "fineAdminsIntro": "De kan give bøder, markere dem som betalt og ændre MobilePay-linket.",
+  "fineAdminBadge": "Bødeadmin",
+  "fineAdminsSaveFailed": "Ændringen kunne ikke gemmes. Prøv igen.",
+  "fineNamesTwo": "{first} og {last}",
+  "@fineNamesTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "fineNamesMore": "{names} og {count} andre",
+  "@fineNamesMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fineDepositSubtitle": "Læg penge i kassen",
+  "fineWithdrawSubtitle": "Når I bruger af kassen",
+  "fineSpendingTitle": "Udgifter",
+  "fineSpendingSubtitle": "Hvad pengene er gået til",
+  "fineSpendingEmpty": "I har ikke brugt af kassen endnu.",
+  "fineGiveTitle": "Giv bøder",
+  "fineGivePickFine": "Vælg en bøde",
+  "fineGivePickPlayers": "Vælg spillere",
+  "fineGiveWho": "Hvem får den?",
+  "fineGiveButton": "Giv {count, plural, =1{1 bøde} other{{count} bøder}}, {amount}",
+  "@fineGiveButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGiveAddNote": "Tilføj note",
+  "fineGiveFailed": "Bøderne kunne ikke gives. Prøv igen.",
+  "fineGivePartlyFailed": "{fines} blev ikke givet. Resten er givet. Prøv igen.",
+  "@fineGivePartlyFailed": {
+    "placeholders": {
+      "fines": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGivenTitle": "{count, plural, =1{1 bøde er givet} other{{count} bøder er givet}}",
+  "@fineGivenTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fineGivenBody": "{amount} i alt. Spillerne får besked om lidt.",
+  "@fineGivenBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGiveUndoFailed": "Nogle af bøderne kunne ikke fortrydes. Prøv igen.",
+  "fineDone": "Færdig",
+  "fineAdminsSubtitle": "Hvem der må give bøder",
+  "squadEditPlayer": "Rediger",
+  "startProgress": "Fremgang",
+  "startShowPassword": "Vis adgangskode",
+  "startHidePassword": "Skjul adgangskode",
+  "startInvitedTitle": "{team} har en plads til dig",
+  "@startInvitedTitle": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startInvitedText": "Opret en konto, så er du på holdet med det samme.",
+  "startTakePlace": "Tag pladsen",
+  "startHaveAccount": "Jeg har allerede en konto",
+  "startLoginTitle": "Velkommen tilbage",
+  "startNewHere": "Ny i Kopa? Opret konto",
+  "startEmailHint": "navn@eksempel.dk",
+  "startNameTitle": "Hvad hedder du?",
+  "startNameHint": "Fornavn og efternavn",
+  "startAccountTitle": "Hej {name}. Lav dit login",
+  "@startAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startPasswordRule": "Mindst 6 tegn",
+  "startChooseTitle": "Har du allerede et hold?",
+  "startSearchTitle": "Find dit hold",
+  "startSearchHint": "Holdets navn",
+  "startTeamPlayers": "{count, plural, =1{1 spiller} other{{count} spillere}}",
+  "@startTeamPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startTeamLeaderName": "Holdleder {name}",
+  "@startTeamLeaderName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startPositionTitle": "Hvor spiller du?",
+  "startPositionHint": "Tryk på din plads",
+  "startSendRequest": "Send anmodning",
+  "startCreateTeam": "Opret holdet",
+  "startEnterTeam": "Gå ind på holdet",
+  "startTeamTitle": "Hvad hedder holdet?",
+  "startTeamHint": "Skriv holdets navn",
+  "startTeamFormat": "Spillere på banen",
+  "startDbuTitle": "Hent holdet fra DBU",
+  "startDbuText": "Log ind hos DBU, så henter vi holdets data.",
+  "startLogoTitle": "Giv holdet et mærke",
+  "teamColorGreen": "Grøn",
+  "teamColorBlue": "Blå",
+  "teamColorRed": "Rød",
+  "teamColorOrange": "Orange",
+  "teamColorYellow": "Gul",
+  "teamColorBlack": "Sort",
+  "teamColorCurrent": "Nuværende farve",
+  "teamShapeCircle": "Cirkel",
+  "teamShapeSquare": "Firkant",
+  "teamShapeShield": "Skjold",
+  "teamShapeRounded": "Rundet",
+  "teamPatternSolid": "Ensfarvet",
+  "teamPatternVertical": "Lodret",
+  "teamPatternHorizontal": "Vandret",
+  "teamPatternGradient": "Toning",
+  "startWaitTitle": "Du er næsten på holdet",
+  "startWaitText": "{leader} fra {team} skal lige sige ja. Du får besked, så snart det sker.",
+  "@startWaitText": {
+    "placeholders": {
+      "leader": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startWaitTextTeam": "Holdlederen for {team} skal lige sige ja. Du får besked, så snart det sker.",
+  "@startWaitTextTeam": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startUndoRequest": "Fortryd anmodning",
+  "startRequestGone": "Din anmodning blev ikke godkendt. Find dit hold igen, eller spørg holdlederen om et link.",
+  "startJoinedTitle": "Velkommen på holdet, {name}",
+  "@startJoinedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startFirstMatch": "Din første kamp er {day} mod {opponent}. Mød kl. {time}.",
+  "@startFirstMatch": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startFirstMatchKickOff": "Din første kamp er {day} mod {opponent}. Kampstart kl. {time}.",
+  "@startFirstMatchKickOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startNoMatchYet": "Holdets kampe dukker op i Kopa, så snart de er lagt ind.",
+  "startGoToTeam": "Gå til holdet",
+  "startShareTitle": "Din trøje hænger klar",
+  "startShareText": "Del linket, så fylder {team} resten af knagerne.",
+  "@startShareText": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchTeamYou": "Dig",
+  "matchTeamFull": "Fyldt",
+  "matchTeamLeadersOnly": "Kun ledere ser det",
+  "matchTeamSignedUpCount": "{count} tilmeldt",
+  "@matchTeamSignedUpCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamPlaces": "{count} af {max} pladser",
+  "@matchTeamPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamPick": "Udtag hold",
+  "matchTeamEdit": "Ret hold",
+  "matchTeamShow": "Vis for alle",
+  "matchTeamNobodyYet": "Ingen er med endnu.",
+  "matchTeamNudge": "Skub",
+  "matchTeamNudgeLabel": "Skub til dem, der mangler svar",
+  "matchTeamNudged": "Sendt",
+  "matchTeamNudgeFailed": "Skubbet kunne ikke sendes. Prøv igen.",
+  "matchTeamRowNames": "{label}: {names}",
+  "@matchTeamRowNames": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamSelected": "udtaget",
+  "pickTeamOf": "af {count} til rådighed",
+  "@pickTeamOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickTeamClear": "Fjern alle",
+  "pickTeamCannot": "Kan ikke vælges: {names}",
+  "@pickTeamCannot": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamNoAnswer": "{name} (mangler svar)",
+  "@pickTeamNoAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamDeclined": "{name} (afbud)",
+  "@pickTeamDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamOtherLine": "Uden position",
+  "pickTeamAdd": "Udtag {name}",
+  "@pickTeamAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamRemove": "Fjern {name}",
+  "@pickTeamRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamShow": "Vis holdet for alle",
+  "pickTeamShowOn": "Alle får besked, når du gemmer",
+  "pickTeamShowAlready": "Alle kan se holdet",
+  "pickTeamShowOff": "Kun ledere kan se hele holdet",
+  "pickTeamSave": "{count, plural, =1{Gem 1 spiller} other{Gem {count} spillere}}",
+  "@pickTeamSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickTeamSaveNone": "Vælg mindst én",
+  "pickTeamNobody": "Ingen er til rådighed endnu.",
+  "pickTeamFailed": "Holdet kunne ikke gemmes. Prøv igen.",
+  "pickTeamUnsaved": "Du har ikke gemt holdet",
+  "matchTasksWhenPicked": "Når holdet er udtaget",
+  "matchLineupTitle": "Opstilling",
+  "matchLineupPickFirst": "Udtag holdet først",
+  "matchLineupWaitingTeam": "Venter på holdet",
+  "matchLineupNone": "Ingen opstilling endnu",
+  "matchLineupBench": "På bænken: {names}",
+  "@matchLineupBench": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "matchMenuEditLineup": "Ret opstilling",
+  "matchMenuShowLineup": "Vis opstilling for alle",
+  "matchMenuHideLineup": "Skjul opstilling",
+  "matchMenuHideTeam": "Skjul hold",
+  "matchMenuClose": "Luk menuen",
+  "uiYellowCards": "Gule kort",
+  "uiRedCards": "Røde kort",
+  "matchEnterResult": "Indtast",
+  "matchRegisterResult": "Registrer kampens resultat",
+  "pickTeamWithdrew": "{names} har meldt afbud og er ikke på holdet.",
+  "@pickTeamWithdrew": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "fineBoxDepositFailed": "Beløbet blev ikke indbetalt. Prøv igen."
 }

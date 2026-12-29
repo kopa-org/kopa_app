@@ -4,102 +4,84 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "Bøder",
+      "label": "Betal med MobilePay, # kr.",
       "rect": [
-        16.0,
-        101.0,
-        190.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Overblik",
-      "rect": [
-        206.0,
-        101.0,
-        190.0,
-        44.0
-      ]
-    },
-    {
-      "label": "Vælg alle",
-      "rect": [
-        308.0,
-        439.0,
-        88.0,
+        36.0,
+        242.0,
+        195.0,
         48.0
       ]
     },
     {
-      "label": "For sent til træning ##. <month> ## kr",
+      "label": "# <month> For sent til træning # kr. Mangler",
       "rect": [
         16.0,
-        495.0,
+        707.0,
         380.0,
-        58.0
+        76.0
       ]
     },
     {
-      "label": "# valgt # kr MobilePay Box mangler Holdlederen skal først tilføje betalingslinket til holdets MobilePay Box. Eller markér som kontant betalt",
+      "label": "# <month> Glemt udstyr # kr. Betalt",
       "rect": [
         16.0,
-        565.0,
+        791.0,
         380.0,
-        172.0
+        76.0
       ]
     },
     {
-      "label": "## <month> Glemt udstyr ## kr Betalt",
+      "label": "Se alle",
       "rect": [
-        16.0,
-        790.0,
-        380.0,
-        67.0
+        344.0,
+        889.0,
+        48.0,
+        26.0
       ]
     },
     {
       "label": "Hjem",
       "rect": [
-        8.0,
-        835.0,
-        48.0,
-        48.0
+        20.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Kampe",
       "rect": [
-        73.5,
-        835.0,
-        48.0,
-        48.0
+        94.5,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Statistik",
       "rect": [
-        139.0,
-        835.0,
-        48.0,
-        48.0
+        169.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
-      "label": "Bødekasse Bødekasse",
+      "label": "Bødekasse",
       "rect": [
-        204.0,
-        835.0,
-        134.5,
-        48.0
+        243.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Truppen",
       "rect": [
-        356.0,
-        835.0,
-        48.0,
-        48.0
+        317.5,
+        823.0,
+        74.5,
+        56.0
       ]
     }
   ]

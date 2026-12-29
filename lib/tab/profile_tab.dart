@@ -1,10 +1,14 @@
 import 'package:flutter/cupertino.dart';
+import 'package:kopa/model/player_line.dart';
 import 'package:kopa/model/in_form.dart';
-import 'package:kopa/component/adaptive/app_spinner.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/avatar/player_shirt.dart';
+import 'package:kopa/component/loading_indicator.dart';
+import 'package:kopa/component/motion/rise.dart';
+import 'package:kopa/component/player/player_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kopa/component/avatar/app_avatar.dart';
 import 'package:kopa/cubits/team_members_cubit.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
@@ -64,7 +68,7 @@ class _SquadTabViewState extends State<_SquadTabView> {
     return TabBarAddActions(
       buttonKey: _inviteKey,
       label: l10n.settingsInvitePlayers,
-      icon: CupertinoIcons.person_add,
+      icon: KopaIcons.addPlayer,
       actions: [
         if (inTabBar)
           AddAction(
@@ -80,10 +84,9 @@ class _SquadTabViewState extends State<_SquadTabView> {
             : FloatingActionButton.extended(
                 key: _inviteKey,
                 heroTag: 'invite-players-fab',
-                backgroundColor: AppColors.matchDetailsHeader,
-                foregroundColor: colors.white,
                 onPressed: _isInviting ? null : _invite,
-                icon: const Icon(Icons.person_add_alt_1_rounded),
+                icon: KopaIcon(KopaIcons.addPlayer,
+                    size: 24, color: colors.white),
                 label: Text(_isInviting
                     ? l10n.uiFetchingLink
                     : l10n.settingsInvitePlayers),
@@ -137,12 +140,9 @@ class _SquadTabViewState extends State<_SquadTabView> {
                       ? l10n.teamSquadCount(state.members.length)
                       : null,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: Spacing.lg),
                 if (state.loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: Spacing.xxl),
-                    child: AppSpinner(),
-                  )
+                  const LoadingIndicator()
                 else if (state.loadFailed)
                   TextButton(
                     onPressed: cubit.load,
@@ -154,13 +154,14 @@ class _SquadTabViewState extends State<_SquadTabView> {
                     child: Text(l10n.teamSquadEmpty),
                   )
                 else
-                  ..._positionGroups(l10n, state.members).expand((group) => [
-                        _RosterGroupTitle(
-                            title: group.title, count: group.players.length),
-                        const SizedBox(height: Spacing.sm),
-                        _RosterCard(squad: group.players),
-                        const SizedBox(height: Spacing.lg),
-                      ]),
+                  for (final group in _positionGroups(l10n, state.members)) ...[
+                    _RosterGroup(
+                      title: group.title,
+                      players: group.players,
+                      startIndex: group.startIndex,
+                    ),
+                    const SizedBox(height: Spacing.lg),
+                  ],
               ],
             ),
           );
@@ -184,9 +185,10 @@ List<UserDetails> sortSquadByPlayerRole(List<UserDetails> squad) {
   return indexedSquad.map((entry) => entry.$2).toList();
 }
 
-/// The squad split into one box per line of the pitch, keeper first.
-List<({String title, List<UserDetails> players})> _positionGroups(
-    AppLocalizations l10n, List<UserDetails> squad) {
+/// The squad split by line of the pitch, keeper first. [startIndex] is the
+/// number of players in the groups before.
+List<({String title, List<UserDetails> players, int startIndex})>
+    _positionGroups(AppLocalizations l10n, List<UserDetails> squad) {
   final titles = [
     l10n.uiGoalkeeper,
     l10n.uiDefence,
@@ -198,228 +200,189 @@ List<({String title, List<UserDetails> players})> _positionGroups(
   for (final player in sortSquadByPlayerRole(squad)) {
     groups[_squadRoleSortIndex(player.position)].add(player);
   }
+  var count = 0;
   return [
     for (var index = 0; index < titles.length; index++)
       if (groups[index].isNotEmpty)
-        (title: titles[index], players: groups[index]),
+        (
+          title: titles[index],
+          players: groups[index],
+          startIndex: (count += groups[index].length) - groups[index].length,
+        ),
   ];
 }
 
-class _RosterGroupTitle extends StatelessWidget {
+int _squadRoleSortIndex(String? position) => PlayerLine.of(position).index;
+
+/// One line of the pitch: its name, how many play there, and their shirts.
+class _RosterGroup extends StatelessWidget {
   final String title;
-  final int count;
+  final List<UserDetails> players;
 
-  const _RosterGroupTitle({required this.title, required this.count});
+  /// How many players come before this group, so shirts rise one by one.
+  final int startIndex;
 
-  @override
-  Widget build(BuildContext context) {
-    final appColors = AppColors.of(context);
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-      child: Row(
-        children: [
-          Text(
-            title.toUpperCase(),
-            style: styles.caption.copyWith(
-              color: appColors.textSecondary,
-              fontWeight: FontWeight.w800,
-              letterSpacing: .6,
-            ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          Text(
-            '$count',
-            style: styles.caption.copyWith(color: appColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-int _squadRoleSortIndex(String? position) {
-  final value = position?.toLowerCase().trim() ?? '';
-  if (value.isEmpty) return 4;
-
-  if (value.contains('goalkeeper') ||
-      value.contains('keeper') ||
-      value.contains('målmand') ||
-      value.contains('maalmand') ||
-      value.contains('malmand')) {
-    return 0;
-  }
-
-  if (value.contains('centre_back') ||
-      value.contains('center_back') ||
-      value.contains('back_wingback') ||
-      value.contains('midterforsvar') ||
-      value.contains('stopper') ||
-      value.contains('forsvar') ||
-      value.contains('defender') ||
-      value.contains('defence') ||
-      value.contains('defense') ||
-      value.contains('back')) {
-    return 1;
-  }
-
-  if (value.contains('defensive_midfield') ||
-      value.contains('midfield') ||
-      value.contains('midtbane') ||
-      value.contains('midt') ||
-      value.contains('cm') ||
-      value.contains('dm') ||
-      value.contains('om')) {
-    return 2;
-  }
-
-  if (value.contains('wing') ||
-      value.contains('striker') ||
-      value.contains('angreb') ||
-      value.contains('angriber') ||
-      value.contains('attack') ||
-      value.contains('forward')) {
-    return 3;
-  }
-
-  return 4;
-}
-
-class _RosterCard extends StatelessWidget {
-  final List<UserDetails> squad;
-
-  const _RosterCard({required this.squad});
-
-  @override
-  Widget build(BuildContext context) {
-    final appColors =
-        Theme.of(context).extension<AppColors>() ?? AppColors.light;
-
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: appColors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          for (var index = 0; index < squad.length; index++)
-            _RosterRow(
-              player: squad[index],
-              showDivider: index < squad.length - 1,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RosterRow extends StatelessWidget {
-  final UserDetails player;
-  final bool showDivider;
-
-  const _RosterRow({
-    required this.player,
-    required this.showDivider,
+  const _RosterGroup({
+    required this.title,
+    required this.players,
+    required this.startIndex,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final styles = theme.extension<AppTextStyles>() ?? AppTextStyles.light;
-    final l10n = AppLocalizations.of(context)!;
-    final teamRole = !player.isTeamOwner
-        ? l10n.onboardingPlayer
-        : player.playsMatches
-            ? l10n.onboardingTeamLeader
-            : '${l10n.onboardingTeamLeader} · ${l10n.teamRoleNotPlaying}';
-    final role =
-        player.isFineAdmin ? '$teamRole · ${l10n.teamRoleFineAdmin}' : teamRole;
-    final position = playerPositionLabel(player.position);
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    // Two wider cards per row leave room for large text.
+    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 3;
 
-    return Material(
-      color: appColors.surface,
-      child: InkWell(
-        key: ValueKey('team-member-${player.id}'),
-        onTap: () {
-          // The pushed route sits above this tab's provider, so hand the
-          // cubit over for the profile's role editor.
-          final members = context.read<TeamMembersCubit>();
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => BlocProvider.value(
-                value: members,
-                child: PlayerProfilePage(player: player),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+          child: Semantics(
+            container: true,
+            header: true,
+            child: Text.rich(
+              TextSpan(
+                text: title,
+                children: [
+                  TextSpan(
+                    text: '  ${players.length}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              style: styles.sectionHeader.copyWith(height: 1.1),
+            ),
+          ),
+        ),
+        for (var row = 0; row < players.length; row += columns)
+          Padding(
+            padding: EdgeInsets.only(top: row == 0 ? 10 : Spacing.sm),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Spacing.sm,
+                children: [
+                  for (var i = row; i < row + columns; i++)
+                    Expanded(
+                      child: i < players.length
+                          ? Rise(
+                              key: ValueKey('rise-${players[i].id}'),
+                              delay:
+                                  Duration(milliseconds: 35 * (startIndex + i)),
+                              child: _PlayerCard(player: players[i]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                ],
               ),
             ),
-          );
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 76),
-          decoration: BoxDecoration(
-            border: showDivider
-                ? Border(
-                    bottom: BorderSide(color: appColors.offWhite),
-                  )
-                : null,
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: Spacing.md,
-          ),
-          child: Row(
-            children: [
-              _RosterAvatar(player: player),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      player.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.subtitle2.copyWith(
-                        color: appColors.dirt,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      position == null || position.isEmpty
-                          ? role
-                          : '$position · $role',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.body3.copyWith(
-                        color: appColors.textSecondary,
-                      ),
-                    ),
-                  ],
+      ],
+    );
+  }
+}
+
+class _PlayerCard extends StatelessWidget {
+  final UserDetails player;
+
+  const _PlayerCard({required this.player});
+
+  void _open(BuildContext context) {
+    // The pushed route sits above this tab's provider, so hand the cubit over
+    // for the profile's role editor.
+    final members = context.read<TeamMembersCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: members,
+          child: PlayerProfilePage(player: player),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final l10n = AppLocalizations.of(context)!;
+    final role = player.isTeamOwner
+        ? l10n.onboardingTeamLeader
+        : player.isFineAdmin
+            ? l10n.teamRoleFineAdmin
+            : null;
+    final position = playerPositionLabel(player.position)?.split(' / ').first;
+    final line = role ?? position ?? l10n.onboardingPlayer;
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${player.name}, $line',
+      onTap: () => _open(context),
+      excludeSemantics: true,
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(Spacing.borderRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('team-member-${player.id}'),
+          onTap: () => _open(context),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
+            child: Column(
+              children: [
+                Hero(
+                  tag: playerShirtHeroTag(player.id),
+                  createRectTween: straightShirtFlight,
+                  child: PlayerShirt(
+                    name: player.name,
+                    position: player.position,
+                  ),
                 ),
-              ),
-              Icon(
-                CupertinoIcons.chevron_right,
-                size: 18,
-                color: appColors.textSecondary,
-              ),
-            ],
+                const SizedBox(height: Spacing.sm),
+                Text(
+                  firstNameOf(player.name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: styles.bodyBold.copyWith(
+                    fontSize: 16,
+                    height: 1.1,
+                    letterSpacing: 0,
+                    fontWeight: FontWeight.w700,
+                    color: colors.dirt,
+                  ),
+                ),
+                const SizedBox(height: Spacing.sm),
+                Text(
+                  line,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style:
+                      (role == null ? styles.body : styles.bodyBold).copyWith(
+                    fontSize: 12,
+                    height: 1.1,
+                    letterSpacing: 0,
+                    fontWeight:
+                        role == null ? FontWeight.w400 : FontWeight.w700,
+                    color: role == null
+                        ? colors.textSecondary
+                        : colors.successForeground,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-class _RosterAvatar extends StatelessWidget {
-  final UserDetails player;
-
-  const _RosterAvatar({required this.player});
-
-  @override
-  Widget build(BuildContext context) =>
-      AppAvatar.forName(player.name, radius: 22);
 }

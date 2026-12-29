@@ -58,16 +58,17 @@ void main() {
       ),
     )));
 
-    // Under each total: green points in the latest round, red gap to first.
+    // Under each total: points in the latest round, and the gap to first.
     String detail(int userId) => tester
         .widget<Text>(find.byKey(ValueKey('in-form-detail-$userId')))
         .textSpan!
         .toPlainText();
-    expect(detail(1), '+22.5'); // The leader has no gap.
-    expect(detail(2), '-3.5  -1100.5');
-    expect(find.text('1234.5'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget); // ▼4
-    await tester.tap(find.text('Tobias'));
+    expect(detail(1), '+22,5'); // The leader has no gap.
+    expect(detail(2), '−3,5  −1100,5');
+    expect(find.text('1234,5'), findsOneWidget);
+    // The user's own row says "you".
+    expect(find.text('Tobias'), findsNothing);
+    await tester.tap(find.text('Dig'));
     expect(tapped?.userId, 2);
   });
 
@@ -106,8 +107,8 @@ void main() {
       findsOneWidget,
     );
     // The latest match is expanded and grouped by category.
-    expect(find.text('OFFENSIV'), findsOneWidget);
-    expect(find.text('DEFENSIV'), findsOneWidget);
+    expect(find.text('Offensiv'), findsOneWidget);
+    expect(find.text('Defensiv'), findsOneWidget);
     expect(find.text('Modstander scorede x1'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Skift position'));

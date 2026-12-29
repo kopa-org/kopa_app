@@ -32,12 +32,23 @@ void main() {
       ),
       UiControl(
         'RSVP: not coming',
-        () => find.byKey(const ValueKey('match_response_decline')),
+        () => find.byKey(const ValueKey('match-rsvp-decline')),
         roles: allRoles,
       ),
       UiControl(
         'RSVP: coming',
-        () => find.byKey(const ValueKey('match_response_accept')),
+        () => find.byKey(const ValueKey('match-rsvp-accept')),
+        roles: allRoles,
+      ),
+      UiControl(
+        'week strip',
+        () => find.byKey(const ValueKey('home-week-strip')),
+        roles: allRoles,
+        tappable: false,
+      ),
+      UiControl(
+        'open the event',
+        () => find.byKey(const ValueKey('home-open-event')),
         roles: allRoles,
       ),
     ],

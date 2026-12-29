@@ -41,6 +41,19 @@ class DateHelper {
     return DateFormat(pattern, _locale).format(date);
   }
 
+  /// A coming day in a sentence: "lørdag", or "lørdag 10. januar" when it is
+  /// a week or more away.
+  static String getUpcomingDay(DateTime date, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final days = DateTime.utc(date.year, date.month, date.day)
+        .difference(DateTime.utc(today.year, today.month, today.day))
+        .inDays;
+    final weekday = DateFormat('EEEE', _locale).format(date);
+    if (days < 7) return weekday;
+    final dayPattern = _locale == 'da' ? 'd. MMMM' : 'd MMMM';
+    return '$weekday ${DateFormat(dayPattern, _locale).format(date)}';
+  }
+
   /// Month name with the first letter capitalized, such as "Marts".
   static String getMonthName(DateTime date) {
     return _capitalized(DateFormat('MMMM', _locale).format(date));

@@ -3,9 +3,15 @@ import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/avatar/player_circle.dart';
+import 'package:kopa/component/button/add_button.dart';
+import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/component/match/task_name_dialog.dart';
+import 'package:kopa/component/player/player_grid.dart';
+import 'package:kopa/component/section_header/section_header.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_task.dart';
+import 'package:kopa/model/user_details.dart';
 import 'package:kopa/page/team/team_tasks_page.dart';
 import 'package:kopa/repository/match_tasks_repository.dart';
 import 'package:kopa/theme/app_colors.dart';
@@ -27,11 +33,25 @@ class MatchTasksSection extends StatefulWidget {
   /// Whether the user can add, remove and set up the team's tasks.
   final bool canManage;
 
+  /// The team is not picked, or not shown to this user, so who gets the
+  /// automatic tasks is still open.
+  final bool isTeamOpen;
+
+  /// The team's players, for the colours of their lines.
+  final List<UserDetails> squad;
+
+  /// Around the section when there is one; a player sees nothing at all at
+  /// a match without tasks.
+  final EdgeInsets padding;
+
   const MatchTasksSection({
     super.key,
     required this.matchId,
     required this.currentUserId,
     required this.canManage,
+    this.isTeamOpen = false,
+    this.squad = const [],
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -127,118 +147,95 @@ class _MatchTasksSectionState extends State<MatchTasksSection> {
     final colors = AppColors.of(context);
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final positions = {
+      for (final member in widget.squad) member.id: member.position,
+    };
 
     return Padding(
       key: const ValueKey('match-tasks-section'),
-      // The same gap as between the other sections of the overview. It sits
-      // here because the section is empty for players without tasks.
-      padding: const EdgeInsets.only(top: 28),
+      padding: widget.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.matchTasksTitle,
-                  style: styles.h5.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-              if (widget.canManage)
-                TextButton.icon(
-                  key: const ValueKey('match-tasks-manage'),
-                  onPressed: _openTeamTasks,
-                  icon:
-                      const Icon(CupertinoIcons.slider_horizontal_3, size: 16),
-                  label: Text(l10n.matchTasksManage),
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textSecondary,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-            ],
+          SectionHeader(
+            title: l10n.matchTasksTitle,
+            actionText: widget.canManage ? l10n.matchTasksManage : null,
+            onActionPressed: widget.canManage ? _openTeamTasks : null,
+            showChevron: true,
           ),
-          const SizedBox(height: Spacing.sm),
-          Material(
-            color: colors.surface,
-            borderRadius:
-                BorderRadius.circular(Spacing.borderRadiusLargeIncreased),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                if (tasks.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(Spacing.md),
-                    child: Text(
-                      l10n.matchTasksEmptyLeader,
-                      style: styles.body3.copyWith(color: colors.grey5),
+          KopaCard(
+            borderRadius: 20,
+            padding: EdgeInsets.zero,
+            clip: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (tasks.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                      child: Text(
+                        l10n.matchTasksEmptyLeader,
+                        style: styles.body.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
                     ),
-                  ),
-                for (var i = 0; i < tasks.length; i++) ...[
-                  if (i > 0) _divider(colors),
-                  _TaskRow(
-                    task: tasks[i],
-                    onOpen: () => _openTask(tasks[i]),
-                    isMine: tasks[i].assigneeId == widget.currentUserId,
-                  ),
+                  for (final task in tasks)
+                    _TaskRow(
+                      task: task,
+                      position: positions[task.assigneeId],
+                      isMine: task.assigneeId == widget.currentUserId,
+                      isOpen: widget.isTeamOpen &&
+                          task.isRecurring &&
+                          (task.isAutomatic || task.assigneeId == null),
+                      // The list behind it says who is picked, which players
+                      // may not know yet.
+                      onOpen: widget.isTeamOpen && !widget.canManage
+                          ? null
+                          : () => _openTask(task),
+                    ),
+                  if (widget.canManage)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                      child: AddButton(
+                        key: const ValueKey('match-tasks-add-one-off'),
+                        label: l10n.matchTasksAddOneOff,
+                        onPressed: _isBusy ? null : _addOneOff,
+                      ),
+                    ),
                 ],
-                if (tasks.isNotEmpty && widget.canManage) _divider(colors),
-                if (widget.canManage)
-                  InkWell(
-                    key: const ValueKey('match-tasks-add-one-off'),
-                    onTap: _isBusy ? null : _addOneOff,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: Spacing.itemGap + 2,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(CupertinoIcons.plus,
-                              size: 18, color: colors.successForeground),
-                          const SizedBox(width: Spacing.itemGap),
-                          Text(
-                            l10n.matchTasksAddOneOff,
-                            style: styles.bodyBold.copyWith(
-                              color: colors.successForeground,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _divider(AppColors colors) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: Spacing.md,
-        endIndent: Spacing.md,
-        color: colors.grey4.withValues(alpha: 0.2),
-      );
 }
 
 void _showError(BuildContext context) {
   AppMessenger.of(context).show(AppLocalizations.of(context)!.matchTasksError);
 }
 
-/// One task, laid out like the rows of the practical information card: what
-/// it is on the left, who has it on the right. Tapping opens the queue.
+/// One task: who has it, what it is, and the name. Tapping opens the queue.
 class _TaskRow extends StatelessWidget {
   final MatchTask task;
-  final VoidCallback onOpen;
+  final String? position;
   final bool isMine;
+
+  /// Nobody has it until the team is picked.
+  final bool isOpen;
+  final VoidCallback? onOpen;
 
   const _TaskRow({
     required this.task,
-    required this.onOpen,
+    required this.position,
     required this.isMine,
+    required this.isOpen,
+    required this.onOpen,
   });
 
   @override
@@ -247,84 +244,71 @@ class _TaskRow extends StatelessWidget {
     final colors = AppColors.of(context);
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    final assignee = task.assigneeName;
-    final detail = !task.isRecurring
-        ? l10n.matchTasksOneOffBadge
-        : task.upNext.isEmpty
-            ? null
-            : l10n.matchTasksUpNext(
-                task.upNext.map((player) => _firstName(player.name)).join(', '),
-              );
+    final name = isOpen ? null : task.assigneeName;
 
     return Semantics(
-      button: true,
+      button: onOpen != null,
       child: InkWell(
         key: ValueKey('match-task-${task.id}'),
         onTap: onOpen,
-        child: ColoredBox(
-          color: isMine
-              ? colors.successSurface.withValues(alpha: 0.45)
-              : AppColors.transparent,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-                Spacing.md, Spacing.itemGap, Spacing.sm, Spacing.itemGap),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
+              spacing: 12,
               children: [
-                _TaskIcon(task: task),
-                const SizedBox(width: Spacing.itemGap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: styles.bodyBold,
-                      ),
-                      if (detail != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: styles.caption1
-                              .copyWith(color: colors.textSecondary),
+                ExcludeSemantics(
+                  child: name == null
+                      ? PlayerCircle.missing(initials: '', size: 40)
+                      : PlayerCircle.forName(
+                          name,
+                          position: position,
+                          size: 40,
                         ),
-                      ],
-                    ],
+                ),
+                Expanded(
+                  flex: isOpen ? 1 : 3,
+                  child: Text(
+                    task.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: styles.bodyBold.copyWith(
+                      fontSize: 16,
+                      height: 1.2,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const SizedBox(width: Spacing.sm),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 150),
-                  child: isMine
-                      ? _Tag(
-                          key: ValueKey('match-task-mine-${task.id}'),
-                          label: l10n.matchTasksYours,
-                          color: colors.successForeground,
-                          background: colors.successSurface,
-                          large: true,
-                        )
-                      : Text(
-                          assignee ?? l10n.matchTasksNoAssignee,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
-                          style: styles.body3.copyWith(
-                            fontWeight: assignee == null
-                                ? FontWeight.w500
-                                : FontWeight.w700,
-                            color: assignee == null
-                                ? colors.textSecondary
-                                : colors.textPrimary,
-                          ),
-                        ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    key: name != null && isMine
+                        ? ValueKey('match-task-mine-${task.id}')
+                        : null,
+                    isOpen
+                        ? l10n.matchTasksWhenPicked
+                        : name == null
+                            ? l10n.matchTasksNoAssignee
+                            : isMine
+                                ? l10n.matchTeamYou
+                                : firstNameOf(name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: styles.body3.copyWith(
+                      fontSize: 14,
+                      height: 1.2,
+                      fontWeight: name != null && isMine
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: name != null && isMine
+                          ? colors.dirt
+                          : colors.textSecondary,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 2),
-                Icon(CupertinoIcons.chevron_right,
-                    size: 16, color: colors.grey4),
               ],
             ),
           ),
@@ -368,16 +352,10 @@ class _Tag extends StatelessWidget {
   final Color? color;
   final Color? background;
 
-  /// Body-sized, for a tag that stands in for a value rather than
-  /// annotating one.
-  final bool large;
-
   const _Tag({
-    super.key,
     required this.label,
     this.color,
     this.background,
-    this.large = false,
   });
 
   @override
@@ -387,9 +365,7 @@ class _Tag extends StatelessWidget {
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
     return Container(
-      padding: large
-          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
-          : const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: background ?? colors.grey4.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(Spacing.borderRadiusFull),
@@ -399,19 +375,14 @@ class _Tag extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: styles.body3.copyWith(
-          fontSize: large ? 12 : 10,
-          height: large ? 16 / 12 : 14 / 10,
+          fontSize: 10,
+          height: 14 / 10,
           fontWeight: FontWeight.w700,
           color: color ?? colors.textSecondary,
         ),
       ),
     );
   }
-}
-
-String _firstName(String name) {
-  final parts = name.trim().split(RegExp(r'\s+'));
-  return parts.isEmpty || parts.first.isEmpty ? name : parts.first;
 }
 
 /// Details of one task at this match: who is responsible and, for recurring

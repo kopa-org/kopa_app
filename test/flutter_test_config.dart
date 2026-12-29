@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 
 /// Runs tests in Danish, the app's primary language, unless a test sets
@@ -21,18 +21,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await testMain();
 }
 
-/// Loads the bundled Rethink Sans weights before any test runs.
-///
-/// GoogleFonts loads a weight the first time a text style asks for it. When
-/// the load finishes the engine broadcasts a fonts change, which schedules a
-/// relayout frame. If that lands after the first test in a file has torn its
-/// widget tree down, the test fails with "An animation is still running even
-/// after the widget tree was disposed". Loading every weight up front, while
-/// nothing is on screen, means no test ever triggers a font load.
+/// Loads the bundled Rethink Sans before any test runs; tests draw with a
+/// placeholder font otherwise, and measure the wrong sizes.
 Future<void> _preloadAppFonts() async {
-  GoogleFonts.config.allowRuntimeFetching = false;
-  for (final weight in FontWeight.values) {
-    GoogleFonts.rethinkSans(fontWeight: weight);
+  final loader = FontLoader('Rethink Sans');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    loader.addFont(rootBundle.load('assets/fonts/RethinkSans-$weight.ttf'));
   }
-  await GoogleFonts.pendingFonts();
+  await loader.load();
 }

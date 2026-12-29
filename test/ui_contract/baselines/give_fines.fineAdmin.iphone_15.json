@@ -1,0 +1,133 @@
+{
+  "screen": "give_fines",
+  "role": "fineAdmin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        64.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ny bødetype",
+      "rect": [
+        275.5,
+        64.0,
+        101.5,
+        48.0
+      ]
+    },
+    {
+      "label": "For sent til træning, # kr., Ahmed",
+      "rect": [
+        16.0,
+        187.0,
+        361.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Jonas Kasserer",
+      "rect": [
+        24.0,
+        257.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Sofie Holdleder",
+      "rect": [
+        93.0,
+        257.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Lise Libero",
+      "rect": [
+        162.0,
+        257.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Mads Testesen",
+      "rect": [
+        231.0,
+        257.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Peter Playmaker",
+      "rect": [
+        300.0,
+        257.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Ahmed Angriber",
+      "rect": [
+        24.0,
+        344.0,
+        69.0,
+        75.0
+      ]
+    },
+    {
+      "label": "Vanløse IF · <day> #. <month>",
+      "rect": [
+        24.0,
+        433.0,
+        193.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj note",
+      "rect": [
+        266.5,
+        433.0,
+        102.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Glemt udstyr, # kr.",
+      "rect": [
+        16.0,
+        505.0,
+        361.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Rødt kort, # kr.",
+      "rect": [
+        16.0,
+        577.0,
+        361.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Giv # bøde, # kr.",
+      "rect": [
+        16.0,
+        762.0,
+        361.0,
+        56.0
+      ]
+    }
+  ]
+}

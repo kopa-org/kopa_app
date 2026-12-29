@@ -1,13 +1,19 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kopa/component/button/mobile_pay_button.dart';
+import 'package:kopa/cubits/pending_mobile_payment_cubit.dart';
 import 'package:kopa/helpers/mobile_pay_box_link.dart';
 import 'package:kopa/helpers/url_opener.dart';
 import 'package:kopa/l10n/app_localizations.dart';
+import 'package:kopa/l10n/app_localizations_en.dart';
 import 'package:kopa/page/team_fines/mobile_pay_paid_dialog.dart';
-import 'package:kopa/page/team_fines/mobile_pay_setup_modal.dart';
+import 'package:kopa/model/fine_details.dart';
+import 'package:kopa/model/fine_type_details.dart';
+import 'package:kopa/page/team_fines/fine_pay_sheet.dart';
+import 'package:kopa/page/team_fines/mobile_pay_link_page.dart';
+
+final _en = AppLocalizationsEn();
 
 const _id = '518aff76-4902-4482-ae1d-967fde993155';
 const _url = 'https://qr.mobilepay.dk/box/$_id/pay-in';
@@ -134,50 +140,123 @@ void main() {
     expect(find.textContaining('Ask the team owner to edit'), findsOneWidget);
   });
 
+  testWidgets('paying remembers the chosen fines and opens MobilePay',
+      (tester) async {
+    final now = DateTime(2026, 11, 29);
+    FineDetails fine(int id, int amount) => FineDetails(
+          id: id,
+          fineTypeDetails: FineTypeDetails(
+            id: id,
+            title: 'Fine $id',
+            defaultAmount: amount,
+            createdAt: now,
+            updatedAt: now,
+          ),
+          owedAmount: amount,
+          hasBeenPaid: false,
+          createdAt: now,
+          updatedAt: now,
+        );
+    final pending = PendingMobilePaymentCubit(
+      load: () async => null,
+      save: (_) async {},
+      clear: () async {},
+    );
+    addTearDown(pending.close);
+    await tester.pumpWidget(_app(Builder(
+      builder: (context) => TextButton(
+        onPressed: () => showFinePaySheet(
+          context,
+          fineBoxId: 1,
+          fines: [fine(1, 25), fine(2, 50), fine(3, 100)],
+          userName: 'Mads',
+          mobilePayBoxId: _id,
+          canSetLink: false,
+          pendingPayment: pending,
+        ),
+        child: const Text('Open'),
+      ),
+    )));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pay-fine-2')));
+    await tester.pump();
+
+    // An app that does not open leaves nothing to ask about later.
+    appInstalled = webAvailable = false;
+    final pay = find.byType(MobilePayButton);
+    await tester.tap(pay);
+    await tester.pumpAndSettle();
+    expect(pending.state.payment, isNull);
+    expect(pay, findsOneWidget);
+
+    launches.clear();
+    appInstalled = true;
+    await tester.tap(pay);
+    await tester.pumpAndSettle();
+    expect(launches.single, contains('amount=12500'));
+    expect(pending.state.payment?.userFineIds, [1, 3]);
+    expect(pending.state.payment?.amount, 125);
+    expect(pay, findsNothing);
+  });
+
   testWidgets('editing prefills existing link and saves replacement UUID',
       (tester) async {
     String? saved;
-    await tester.pumpWidget(_app(MobilePaySetupModal(
+    await tester.pumpWidget(_app(MobilePayLinkPage(
       initialValue: _id,
       saveBox: (value) async {
         saved = value;
         return true;
       },
     )));
-    final field = find.byType(CupertinoTextField);
-    expect(tester.widget<CupertinoTextField>(field).controller!.text, _url);
+    final field = find.byType(TextField);
+    expect(tester.widget<TextField>(field).controller!.text, _url);
+    // Nothing has changed yet, so there is nothing to save.
+    await tester.tap(find.text('Save link'));
+    await tester.pumpAndSettle();
+    expect(saved, isNull);
+
     const replacement = '11111111-2222-3333-4444-555555555555';
     await tester.enterText(
         field, 'https://qr.mobilepay.dk/box/$replacement/pay-in');
-    await tester.tap(find.text('Save MobilePay Box'));
+    await tester.pump();
+    await tester.tap(find.text('Save link'));
     await tester.pumpAndSettle();
     expect(saved, replacement);
+    expect(find.text('The link is saved'), findsOneWidget);
+    expect(find.text('Save link'), findsNothing);
   });
 
   testWidgets('invalid setup never saves and failed saves remain editable',
       (tester) async {
     var calls = 0;
-    await tester.pumpWidget(_app(MobilePaySetupModal(
+    await tester.pumpWidget(_app(MobilePayLinkPage(
       initialValue: '5289PN',
       saveBox: (_) async {
         calls++;
         throw Exception('network');
       },
     )));
-    await tester.tap(find.text('Save MobilePay Box'));
+    await tester.tap(find.text('Save link'));
     await tester.pumpAndSettle();
     expect(calls, 0);
     expect(find.textContaining('A short code such as'), findsOneWidget);
-    await tester.enterText(find.byType(CupertinoTextField), _url);
-    await tester.tap(find.text('Save MobilePay Box'));
+
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'https://example.com/pay');
+    await tester.pump();
+    expect(find.text(_en.fineLinkWrongHost), findsOneWidget);
+    await tester.tap(find.text('Save link'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+
+    await tester.enterText(field, _url);
+    await tester.pump();
+    await tester.tap(find.text('Save link'));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(
-        find.text('Could not save MobilePay Box. Try again.'), findsOneWidget);
-    expect(
-        tester
-            .widget<CupertinoTextField>(find.byType(CupertinoTextField))
-            .enabled,
-        isTrue);
+    expect(find.text(_en.fineLinkSaveFailed), findsOneWidget);
+    expect(tester.widget<TextField>(field).enabled, isTrue);
   });
 }

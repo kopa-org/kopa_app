@@ -1,0 +1,25 @@
+{
+  "screen": "fine_box_link",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Luk",
+      "rect": [
+        16.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Holdets link Indsæt linket fra MobilePay",
+      "rect": [
+        16.0,
+        224.0,
+        380.0,
+        56.0
+      ]
+    }
+  ]
+}

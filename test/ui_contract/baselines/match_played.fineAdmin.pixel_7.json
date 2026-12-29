@@ -1,0 +1,106 @@
+{
+  "screen": "match_played",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        348.0,
+        29.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Opret afstemning",
+      "rect": [
+        32.0,
+        273.0,
+        127.0,
+        48.0
+      ]
+    },
+    {
+      "label": "+ Tilføj hændelse",
+      "rect": [
+        32.0,
+        502.0,
+        348.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilføj lånespiller",
+      "rect": [
+        280.5,
+        606.0,
+        111.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Vask trøjer Ahmed",
+      "rect": [
+        16.0,
+        853.0,
+        380.0,
+        62.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        20.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        94.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        169.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        243.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        317.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    }
+  ]
+}

@@ -6,90 +6,108 @@
     {
       "label": "Kalender",
       "rect": [
-        279.0,
-        28.0,
-        40.0,
-        40.0
+        269.0,
+        24.0,
+        48.0,
+        48.0
       ]
     },
     {
       "label": "Profil",
       "rect": [
-        319.0,
-        28.0,
-        40.0,
-        40.0
+        317.0,
+        24.0,
+        48.0,
+        48.0
       ]
     },
     {
-      "label": "<day> ##. <month> Træning Træningstid ##:## Fælledparken, bane # Kommer du?",
+      "label": "<day> #. <month>, Træning",
+      "rect": [
+        65.0,
+        112.0,
+        49.0,
+        62.0
+      ]
+    },
+    {
+      "label": "<day> #. <month>, Kopa FC vs B.#",
+      "rect": [
+        212.0,
+        112.0,
+        49.0,
+        62.0
+      ]
+    },
+    {
+      "label": "Træning, <day> #. <month> Se mere",
       "rect": [
         16.0,
-        161.0,
+        204.0,
         343.0,
-        351.0
+        252.0
       ]
     },
     {
-      "label": "Kort ›",
+      "label": "Fælledparken, bane #, åbn kort",
       "rect": [
-        309.0,
-        342.0,
-        34.0,
-        20.0
+        214.5,
+        374.0,
+        132.5,
+        68.0
       ]
     },
     {
-      "label": "# tilmeldt",
+      "label": "# er med, se hvem",
       "rect": [
-        241.0,
-        396.0,
-        102.0,
-        27.0
+        16.0,
+        468.0,
+        57.0,
+        48.0
       ]
     },
     {
       "label": "Nej",
       "rect": [
-        32.0,
-        431.0,
-        151.5,
-        42.0
+        163.0,
+        470.0,
+        54.0,
+        44.0
       ]
     },
     {
-      "label": "Ja, jeg kommer",
+      "label": "Jeg kommer",
       "rect": [
-        191.5,
-        431.0,
-        151.5,
-        42.0
+        223.5,
+        470.0,
+        135.5,
+        44.0
       ]
     },
     {
-      "label": "<day> ##. <month> Kopa FC B.## VS Kampstart ##:## Mødetid ##:## Fælledparken, bane #",
+      "label": "Se mere",
       "rect": [
-        359.0,
-        161.0,
+        277.5,
+        542.0,
+        77.5,
+        48.0
+      ]
+    },
+    {
+      "label": "<day> #. <month> Sejr Kopa FC # Frederiksberg BK #",
+      "rect": [
         16.0,
-        351.0
-      ]
-    },
-    {
-      "label": "Sejr Kopa FC # - # Frederiksberg BK Kampens spiller Ikke valgt endnu Kamphistorik Ingen hændelser registreret",
-      "rect": [
-        16.0,
-        576.0,
+        590.0,
         343.0,
-        91.0
+        77.0
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         583.0,
-        355.0,
+        343.0,
         64.0
       ]
     }

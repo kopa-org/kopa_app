@@ -1,15 +1,11 @@
 {
-  "onboardingGetStartedTitle": "Get started",
-  "onboardingGetStartedSubtitle": "How do you want to use Kopa?",
-  "onboardingCreateTeamCardTitle": "Create a team",
-  "onboardingCreateTeamCardBody": "You become the team leader and invite the players afterwards.",
-  "onboardingJoinTeamCardTitle": "Join a team",
-  "onboardingJoinTeamCardBody": "Find your team and send a request to the team leader.",
-  "onboardingFindTeam": "Find team",
+  "onboardingCreateTeamCardTitle": "No, create a new one",
+  "onboardingCreateTeamCardBody": "You become team leader and invite the players.",
+  "onboardingJoinTeamCardTitle": "Yes, find my team",
+  "onboardingJoinTeamCardBody": "The team leader lets you in.",
   "onboardingInviteLinkHint": "Got an invite link? Open it to go straight to the team.",
   "onboardingPlayer": "Player",
   "onboardingTeamLeader": "Team leader",
-  "matchLineupWaiting": "Waiting for lineup",
   "loginForgotPassword": "Forgot password?",
   "forgotPasswordTitle": "Forgot password",
   "forgotPasswordInstructions": "Enter your email address and we’ll send you a code to reset your password.",
@@ -34,17 +30,11 @@
   "resetPasswordFailed": "We couldn’t change the password. The code may have expired. Please try again.",
   "homeAttendanceGoing": "You're going",
   "homeAttendanceDeclined": "Not going",
-  "homeAttendanceQuestion": "Are you coming?",
   "homeAttendanceYes": "Yes, I'm coming",
   "homeAttendanceNo": "No",
-  "homeAttendanceSaving": "Saving…",
   "homeAttendanceChange": "Change your response",
-  "homeMatchCountdownLabel": "Match in:",
-  "homeTrainingCountdownLabel": "Training in:",
   "matchDetailsDecisionTitle": "Decision",
   "matchDetailsDecisionPending": "You are signed up, but your selection is still pending.",
-  "matchDetailsRsvpDecline": "No, I can't",
-  "matchDetailsRsvpAccept": "Yes, I'm coming",
   "matchDetailsRsvpRegistered": "Registered",
   "matchDetailsRsvpDeclineAction": "Cancel attendance",
   "matchDetailsRsvpDeclined": "Not registered",
@@ -59,26 +49,20 @@
   "matchScoreHome": "Home",
   "matchScoreAway": "Away",
   "matchScoreHelp": "Enter the final score for each team.",
-  "matchScoreSave": "Save result",
   "matchScoreSaveFailed": "Could not save the result. Please try again.",
-  "commonGoTo": "Go to",
   "onboardingTitle": "Join Kopa",
-  "onboardingCreateTeam": "Create Team",
-  "onboardingJoinTeam": "Join team",
   "onboardingTeamName": "Team name",
   "onboardingManual": "Manual",
   "onboardingDbu": "DBU",
-  "onboardingDbuRecommendation": "It is recommended to sync with DBU for the best app experience",
   "onboardingContinue": "Continue",
   "onboardingCreate": "Create",
-  "onboardingSearchHint": "Search for a team",
   "onboardingRequestJoin": "Request to join",
   "onboardingWaitingTitle": "Waiting for approval",
   "onboardingWaitingBody": "Your request has been sent to the team admins.",
   "onboardingCancel": "Cancel",
   "onboardingPlayers": "Players",
   "onboardingMatches": "Matches",
-  "onboardingNoResults": "No teams found",
+  "onboardingNoResults": "We did not find the team. Try a shorter name, or ask the team leader for a link.",
   "onboardingFailure": "Something went wrong",
   "externalPlayerTitle": "Add external player",
   "externalPlayerNameHint": "Player name",
@@ -96,14 +80,9 @@
   "externalPlayerDeleteInUse": "This player is used in match events or MOTM. Remove those first.",
   "matchPollLoadPlayersFailed": "Could not load players for the poll. Please try again.",
   "matchPollUnknownPlayer": "Unknown player",
-  "matchTimelineKickoff": "Kick-off",
   "matchTimelineHalftime": "Half-time",
-  "matchTimelineFullTime": "Full time",
   "matchTimelineGoal": "Goal",
   "matchTimelineSubstitution": "Substitution",
-  "matchRegisterResult": "Register match result",
-  "matchEnterResult": "Enter",
-  "matchScoreDialogTitle": "Enter result",
   "matchResultReminderTitle": "Type match result",
   "commonCancel": "Cancel",
   "maintenanceMessage": "Kopa is under maintenance and will be back soon.",
@@ -116,39 +95,16 @@
   "lineupUnsavedChangesMessage": "Would you like to save your changes before leaving?",
   "lineupUnsavedChangesSave": "Save",
   "lineupUnsavedChangesDiscard": "Don't save",
-  "fineTypeDeleteIconLabel": "Delete fine type",
-  "fineTypeDeleteTitle": "Delete fine type?",
-  "fineTypeDeleteMessage": "Delete {title} from the fine catalog?",
-  "@fineTypeDeleteMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "fineTypeDeleteFailureTitle": "Could not delete fine type",
   "fineTypeDeleteInUseMessage": "This fine type is already used by existing fines.",
-  "fineTypeDeleteFailureMessage": "Something went wrong. Try again.",
   "teamLogoEditButton": "Change team logo",
   "teamLogoEditTitle": "Change team logo",
-  "teamLogoDesignTitle": "Design your team logo",
-  "teamLogoDesignSubtitle": "Choose a background color and shape for your team logo",
   "teamLogoBackgroundColor": "Background color",
   "teamLogoShape": "Shape",
   "teamLogoPattern": "Pattern",
   "teamLogoSave": "Save logo",
-  "teamLogoSaving": "Saving logo...",
   "teamLogoSaveFailure": "Could not save the team logo.",
   "matchPollTitle": "Player of the match",
-  "matchPollInstruction": "Distribute votes with + and -",
-  "matchPollTotalVotes": "{count, plural, =1 {Total: 1 vote} other {Total: {count} votes}}",
-  "@matchPollTotalVotes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "matchPollVoteCount": "{count, plural, =1 {1 vote} other {{count} votes}}",
   "@matchPollVoteCount": {
     "placeholders": {
@@ -178,8 +134,6 @@
   "eventCreateChoose": "What do you want to create?",
   "eventOpenMatch": "Open match",
   "eventOpenTraining": "Open training",
-  "eventDetailsMatch": "Match details",
-  "eventDetailsTraining": "Training details",
   "eventTrainingTime": "Training time",
   "eventCreateTrainingLocationHint": "E.g. training pitch",
   "eventCreateTrainingMissingFields": "Enter a location and choose a date and time.",
@@ -224,15 +178,7 @@
   "matchEventEmptyTitle": "No events yet",
   "matchEventEmptyDescription": "Add goals, cards and substitutions. The minute is optional.",
   "matchEventAddAction": "+ Add event",
-  "matchEventAssistedBy": "Assisted by {playerName}",
   "matchEventPlayerOff": "Off: {playerName}",
-  "@matchEventAssistedBy": {
-    "placeholders": {
-      "playerName": {
-        "type": "String"
-      }
-    }
-  },
   "@matchEventPlayerOff": {
     "placeholders": {
       "playerName": {
@@ -240,18 +186,12 @@
       }
     }
   },
-  "mobilePayBoxTitle": "MobilePay Box",
   "mobilePayBoxMissing": "MobilePay Box missing",
-  "mobilePayBoxInstructions": "Paste the payment link from Share in your MobilePay Box. The short Box code cannot open a payment link.",
   "mobilePayBoxOwnerRequired": "The team owner must add the MobilePay Box payment link first.",
-  "mobilePayBoxEdit": "Edit MobilePay Box link",
   "mobilePayBoxAdd": "Add Box link",
   "mobilePayBoxInvalid": "Paste the full MobilePay Box payment link. A short code such as 5289PN is not enough.",
-  "mobilePayBoxSave": "Save MobilePay Box",
-  "mobilePayBoxSaveFailed": "Could not save MobilePay Box. Try again.",
   "mobilePayOpenFailed": "Could not open MobilePay. Check that the app is installed and try again.",
   "mobilePayBoxLinkRequired": "This Box has a short code instead of a payment link. Ask the team owner to edit the Box and paste its shared payment link.",
-  "mobilePayDeposit": "Pay with MobilePay",
   "mobilePayGoToBox": "Go to MobilePay Box",
   "mobilePayAmount": "Pay {amount} kr. with MobilePay",
   "@mobilePayAmount": {
@@ -262,27 +202,13 @@
     }
   },
   "matchRsvpQuestion": "Are you coming?",
-  "matchRsvpHint": "Let your team know.",
-  "matchRsvpAwaitingResponse": "Awaiting response",
   "matchRsvpConfirmed": "You are registered for the match",
   "matchRsvpTrainingConfirmed": "You are registered for training",
   "matchRsvpDeclinedMessage": "You have declined",
   "matchRsvpCancel": "Cancel attendance",
-  "matchRsvpAttendeeCount": "{count} registered",
-  "@matchRsvpAttendeeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "matchActionsMore": "Match options",
   "matchActionsEditResult": "Edit match result",
   "matchFabEnterResult": "Enter match result",
-  "onboardingPositionTitle": "Choose your position",
-  "onboardingPositionDescription": "Tap your position on the pitch",
-  "onboardingSearchDescription": "Find your team before choosing your position.",
-  "onboardingSelectTeam": "Select team",
   "onboardingExit": "Exit signup and log out",
   "teamRoleEdit": "Change team role",
   "teamRoleSaveFailed": "Could not change the role. Try again.",
@@ -339,32 +265,10 @@
     }
   },
   "fineBoxTitle": "Fine box",
-  "fineBoxMyFines": "My fines",
-  "fineBoxSegmentOverview": "Overview",
-  "fineBoxSegmentFineTypes": "Fine types",
-  "fineBoxSegmentFines": "Fines",
-  "fineBoxHeroEyebrow": "Team kitty",
-  "fineBoxCollected": "Collected",
   "fineBoxOutstanding": "Outstanding",
-  "fineBoxWithdrawn": "Withdrawn",
-  "fineBoxInBoxNow": "In the box right now",
-  "fineBoxPaidPercent": "{percent}% of all fines paid",
-  "@fineBoxPaidPercent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "fineBoxGiveFine": "Give fine",
   "fineBoxDeposit": "Deposit",
-  "fineBoxAddEntry": "New entry",
-  "fineBoxPodiumTitle": "Fine leaders",
-  "fineBoxPodiumEmpty": "No outstanding fines. The squad has a clean sheet!",
-  "fineBoxActivityTitle": "Activity",
-  "fineBoxActivityEmpty": "No activity yet.",
   "fineBoxRecentEmpty": "No fines given yet.",
-  "fineBoxCreateFineType": "Create fine type",
   "fineBoxCatalogTitle": "Fine catalog",
   "fineBoxCatalogEmpty": "No fine types yet. Create the first one.",
   "fineBoxCatalogCount": "{count} types",
@@ -375,46 +279,14 @@
       }
     }
   },
-  "fineBoxPersonalEyebrow": "Your balance",
-  "fineBoxPersonalOwed": "You owe the team",
   "fineBoxDebtFreeTitle": "Debt free!",
   "fineBoxDebtFreeBody": "You have no unpaid fines. Keep it that way.",
-  "fineBoxUnpaidCount": "{count} unpaid",
-  "@fineBoxUnpaidCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fineBoxStatFines": "Fines",
   "fineBoxStatPaid": "Paid",
-  "fineBoxUnpaidTitle": "Unpaid fines",
-  "fineBoxSelectAll": "Select all",
-  "fineBoxDeselectAll": "Deselect all",
-  "fineBoxHistoryTitle": "Previous fines",
-  "fineBoxPaidBadge": "Paid",
-  "fineBoxSelectedCount": "{count} selected",
-  "@fineBoxSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fineBoxMarkCashPaid": "Or mark as paid in cash",
-  "fineBoxMobilePayConnected": "MobilePay Box connected",
   "matchTasksTitle": "Tasks",
   "matchTasksNoAssignee": "Nobody chosen yet",
   "matchTasksNextInLine": "Next in line",
-  "matchTasksUpNext": "Then: {names}",
-  "@matchTasksUpNext": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "matchTasksOneOffBadge": "This match only",
   "matchTasksAddOneOff": "Add task for this match",
   "matchTasksNameLabel": "Task name",
@@ -471,7 +343,6 @@
   "teamRoleStopPlaying": "Does not play matches",
   "teamRoleStartPlaying": "Also plays matches",
   "teamRoleNotPlaying": "Not playing",
-  "homeNotPlayingHint": "You do not play matches",
   "fineBoxWithdraw": "Withdraw",
   "fineBoxWithdrawTitle": "Withdraw from the fine box",
   "fineBoxWithdrawIntro": "Record how much you took from the box. There is {amount} kr. in the box now.",
@@ -503,9 +374,7 @@
   "mobilePayPaidNo": "No",
   "mobilePayPaidSaveFailed": "Your payment could not be saved. Please try again.",
   "fineBoxSeeAll": "See all",
-  "fineBoxPlayersTitle": "All players",
   "fineBoxAllFinesTitle": "All fines",
-  "fineBoxAllPaid": "All paid",
   "fineBoxDeleteFine": "Delete fine",
   "fineBoxDeleteCancel": "Cancel",
   "fineBoxDeleteFailed": "The fine could not be deleted. Try again.",
@@ -567,7 +436,6 @@
   "uiDbuRetry": "Try again",
   "uiCancel": "Cancel",
   "uiCouldNotFetchTheInviteLink": "Could not fetch the invite link.",
-  "uiLinkCopied": "Link copied",
   "uiJoinOnKopa": "Join {a} on Kopa: {b}",
   "@uiJoinOnKopa": {
     "placeholders": {
@@ -580,73 +448,13 @@
     }
   },
   "uiCouldNotSaveThePositionTry": "Could not save the position. Try again.",
-  "uiInviteYourTeam": "Invite your team",
-  "uiCreateYourFootballTeamAndKeep": "Create your football team and keep players, matches and statistics in one place.",
-  "uiShareTheLinkWithThePlayers": "Share the link with the players so they can find the team.",
   "uiContinueToKopa": "Continue to Kopa",
-  "uiAssociation": "Association",
-  "uiYourTeamName": "Your team name",
-  "uiYouChose": "You chose: {a} ({b})",
-  "@uiYouChose": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      },
-      "b": {
-        "type": "Object"
-      }
-    }
-  },
   "ui7ASide": "7-a-side",
   "ui11ASide": "11-a-side",
-  "uiSearchResults": "Search results",
-  "uiTeamLeader": "Team leader: {a}",
-  "@uiTeamLeader": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiTeamLeaderPending": "Team leader: Pending",
-  "uiMembers": "{a} members",
-  "@uiMembers": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiTheInviteLinkCouldNotBe": "The invite link could not be fetched.",
-  "uiCopyLink": "Copy link",
   "uiShareLink": "Share link",
   "uiBack": "Back",
-  "uiStepOf": "Step {a} of {b}",
-  "@uiStepOf": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      },
-      "b": {
-        "type": "Object"
-      }
-    }
-  },
   "uiDbuConnected": "DBU connected",
   "uiTeamDataHasBeenImported": "Team data has been imported",
-  "uiLogInThroughDbuToImport": "Log in through DBU to import team data",
-  "uiYourTeam": "your team",
-  "uiYourTeam2": "Your team",
-  "uiWaitingForApproval": "Waiting for approval",
-  "uiYouHaveAskedToJoinYou": "You have asked to join {a}. You will be notified when the team leader has accepted your request.",
-  "@uiYouHaveAskedToJoinYou": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiPending": "Pending",
   "uiCouldNotValidateTheInvitation": "Could not validate the invitation",
   "uiNetworkError": "Network error",
   "uiNotLoggedIn": "Not logged in",
@@ -662,33 +470,12 @@
   "uiCouldNotCancelTheRequest": "Could not cancel the request",
   "uiInvalidInvitation": "Invalid invitation",
   "uiSomethingWentWrongPleaseTryAgain": "Something went wrong. Please try again later.",
-  "uiNoUserFound": "No user found.",
-  "uiPracticalInformation": "Practical information",
-  "uiRegisteredPlayers": "Registered players",
-  "uiDate": "Date",
   "uiTime": "Time",
   "uiLocation": "Location",
-  "uiCountdown": "Countdown",
-  "uiRegistrations": "Registrations",
-  "uiMeetingTime": "Meeting time",
   "uiNotes": "Notes",
   "uiNoResponse": "No response",
   "uiDeclined": "Declined",
-  "uiCouldNotUpdateTheApprovalTry": "Could not update the approval. Try again.",
-  "uiCouldNotApproveEveryoneTryAgain": "Could not approve everyone. Try again.",
   "uiCouldNotChangeTheVisibilityTry": "Could not change the visibility. Try again.",
-  "uiInProgressOrFinished": "In progress or finished",
-  "uiDaysHours": "{a} days {b} hours",
-  "@uiDaysHours": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      },
-      "b": {
-        "type": "Object"
-      }
-    }
-  },
   "uiReject": "Reject {a}",
   "@uiReject": {
     "placeholders": {
@@ -706,10 +493,8 @@
     }
   },
   "uiNoPlayersAreAwaitingApproval": "No players are awaiting approval.",
-  "uiNoPlayersHere": "No players here.",
   "uiCouldNotSaveTheLineupTry": "Could not save the lineup. Try again.",
   "uiChoosePlayer": "Choose player",
-  "uiEditLineup": "Edit lineup",
   "uiEditFormation": "Edit formation ({a})",
   "@uiEditFormation": {
     "placeholders": {
@@ -747,8 +532,6 @@
     }
   },
   "uiGk": "GK",
-  "uiAm": "AM",
-  "uiPl": "PL",
   "uiStandard7ASide": "Standard 7-a-side",
   "uiDefensiveBalance": "Defensive balance",
   "uiSymmetricControl": "Symmetric control",
@@ -807,49 +590,13 @@
       }
     }
   },
-  "relativeJustNow": "Just now",
-  "relativeMinutesAgo": "{count} min ago",
-  "@relativeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "ui1HourAgo": "1 hour ago",
-  "uiHoursAgo": "{a} hours ago",
-  "@uiHoursAgo": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiYesterday": "Yesterday",
-  "uiDaysAgo": "{a} days ago",
-  "@uiDaysAgo": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
   "uiUserNotLoggedIn": "User not logged in",
   "uiCouldNotFetchDashboardData": "Could not fetch dashboard data",
   "uiCalendar": "Calendar",
   "uiProfile": "Profile",
-  "uiNoUpcomingMatch": "No upcoming match",
-  "uiTheScheduleIsBeingUpdated": "The schedule is being updated",
   "uiTeam": "Team",
-  "uiOpponent": "Opponent",
-  "uiNoMatch": "No match",
-  "uiNoMatchPlanned": "No match planned",
-  "uiNoLocation": "No location",
-  "uiMap": "Map ›",
   "uiLatestMatch": "Latest match",
   "uiStandings": "Standings",
-  "uiStatistics": "Statistics",
-  "uiRegistered2": "registered",
   "uiANewSeasonHasStartedAnd": "A new season has started and the match schedule has been imported.",
   "uiTheMatchScheduleHasBeenUpdated": "The match schedule has been updated.",
   "uiStartNewSeason": "Start new season?",
@@ -864,12 +611,7 @@
   "uiWinter": "Winter",
   "uiNoTeamSelected": "No team selected.",
   "uiTeamKeyFigures": "Team key figures",
-  "uiTeamPointsAverage": "Team points average",
   "uiTeamForm": "Team form",
-  "uiGoalsScored": "Goals scored",
-  "uiGoalsConceded": "Goals conceded",
-  "uiSeeTheFormTableStreaksAnd": "See the form table, streaks and points.",
-  "uiYourStats": "Your stats",
   "uiForThisSeason": "For this season.",
   "uiVotes": "Votes",
   "uiNoDataYet": "No data yet.",
@@ -912,28 +654,13 @@
     }
   },
   "uiLeading": "Leading",
-  "uiStable": "Stable",
-  "uiLatestRound": "Latest round",
-  "uiToFirstPlace": "To first place",
   "uiMovement": "Movement",
   "uiTable": "Table",
-  "uiSomethingWentWrong": "Something went wrong.",
   "uiNoPointsYetRecordMatchData": "No points yet. Record match data to start the team competition.",
   "uiRestOfTheTeam": "Rest of the team",
   "uiTheTeamCompetition": "The team competition",
-  "uiWhoIsNinForm": "Who is\nin form?",
+  "uiWhoIsNinForm": "Who is in form?",
   "uiMatchDataStreaksAndBonusesIn": "Match data, streaks and bonuses in one place.",
-  "uiYouAreNoWith": "You are no. {a} with {b}.",
-  "@uiYouAreNoWith": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      },
-      "b": {
-        "type": "Object"
-      }
-    }
-  },
   "uiChoosePosition": "Choose position",
   "uiAllPositions": "All positions",
   "uiWhichPositionDoYouPlay": "Which position do you play?",
@@ -946,22 +673,7 @@
       }
     }
   },
-  "uiPoints2": "points · {a}",
-  "@uiPoints2": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiCouldNotLogInAutomatically": "Could not log in automatically.",
-  "uiRegistrationFailedTryAgain": "Registration failed. Try again.",
-  "uiPleaseEnterYourName": "Please enter your name",
   "uiPleaseEnterYourEmail": "Please enter your email",
-  "uiPleaseEnterAValidEmail": "Please enter a valid email",
-  "uiPleaseEnterAPassword": "Please enter a password",
-  "uiThePasswordMustBeAtLeast": "The password must be at least 6 characters",
-  "uiCreateUser": "Create user",
   "uiName": "Name",
   "uiPassword": "Password",
   "uiCreateAccount": "Create account",
@@ -973,14 +685,6 @@
   "uiOptionalComments": "Optional comments",
   "uiFillInBothTeamsAndThe": "Fill in both teams and the location, and choose a date.",
   "uiTheFirstAndSecondTeamCannot": "The first and second team cannot be the same.",
-  "uiAddPlayer": "Add player",
-  "uiEGLarsLarsen": "E.g. Lars Larsen",
-  "uiEGLarsExampleCom": "E.g. lars@example.com",
-  "uiEnterThePlayerSName": "Enter the player's name",
-  "uiEnterEmail": "Enter email",
-  "uiEnterAValidEmail": "Enter a valid email",
-  "uiPleaseEnterNameAndEmail": "Please enter name and email.",
-  "uiThePlayerIsAlreadyInThe": "The player is already in the squad. Enter another name and/or email.",
   "uiNoStandingsAvailable": "No standings available",
   "uiTeams": "{a} teams",
   "@uiTeams": {
@@ -1009,53 +713,18 @@
   "uiPoints3": "? points",
   "uiSeeTheCompetitions": "See the competitions",
   "uiOverallPlayerOfTheMatchGoals": "Overall, player of the match, goals, assists, cards and fines in one internal season battle.",
-  "uiTitle": "Title",
-  "uiEGArrivedLate": "E.g. \"Arrived late\"",
   "uiEG100": "E.g. 100",
-  "uiEnterATitleForTheFine": "Enter a title for the fine type",
-  "uiEnterTheDefaultAmountForThe": "Enter the default amount for the fine type",
-  "uiTheFineTypeAlreadyExistsPlease": "The fine type already exists. Please enter another title.",
   "uiRegistrationFailed": "Registration failed",
-  "uiYouHaveJoinedTheTeam": "You have joined the team!",
-  "uiBecomePartOf": "Become part of",
   "uiPleaseEnterYourPassword": "Please enter your password",
-  "uiPasswordMustBeAtLeast6": "Password must be at least 6 characters",
-  "uiCreateAccount2": "CREATE ACCOUNT",
   "uiLoginFailed": "Login failed",
   "uiLogIn": "Log in",
-  "uiLogIn2": "LOG IN",
-  "uiDonTHaveAnAccountSign": "Don't have an account? Sign up here",
-  "uiNo": "No. -",
-  "uiMatchHistory": "Match history",
   "uiNoMatchesFound": "No matches found.",
-  "uiSeason": "Season {a}",
-  "@uiSeason": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiLineup": "Lineup",
-  "uiHideLineupFromPlayers": "Hide lineup from players",
-  "uiShowLineupToPlayers": "Show lineup to players",
-  "uiNoBench": "No bench",
-  "uiOnTheBench": "On the bench:",
   "uiGoalkeeper": "Goalkeeper",
   "uiDefence": "Defence",
   "uiMidfield": "Midfield",
   "uiAttack": "Attack",
   "squadNoPosition": "No position",
-  "uiNoEventsRecorded": "No events recorded",
-  "uiYellowCards": "Yellow cards",
-  "uiRedCards": "Red cards",
-  "uiRegistered3": "Registered",
-  "uiNoRegisteredPlayersYet": "No registered players yet.",
-  "uiNoEventsRecorded2": "No events recorded.",
-  "uiPoll": "Poll",
-  "uiMatchRating": "Match rating",
   "uiMatchEvents": "Match events",
-  "uiNoMatchEventsRecordedYet": "No match events recorded yet.",
   "ui3Months": "3 months",
   "uiSeason2": "Season",
   "uiAll": "All",
@@ -1066,16 +735,12 @@
   "uiWinger": "Winger",
   "uiStriker": "Striker",
   "uiStillToBePaid": "Still to be paid",
-  "uiSelectedAmountToDeposit": "Selected amount to deposit",
-  "uiFineType": "Fine type",
-  "uiPleaseChooseAFineToPay": "Please choose a fine to pay.",
   "uiAmountToDeposit": "Amount to deposit",
   "uiPleaseEnterAnAmountGreaterThan": "Please enter an amount greater than 0 kr.",
   "uiCouldNotFetchTheDbuImport": "Could not fetch the DBU import logic from the server.",
   "uiDbuLogin": "DBU login",
   "uiSyncStandings": "Sync standings",
   "uiLoading": "Loading",
-  "uiNoStatisticsAvailable": "No statistics available",
   "uiCouldNotProcessTheRequest2": "Could not process the request.",
   "uiTeamRequests": "Team requests",
   "uiAwaitingApproval": "Awaiting approval ({a})",
@@ -1098,27 +763,11 @@
       }
     }
   },
-  "uiAssignFines": "Assign fines",
-  "uiNoFineTypesFound": "No fine types found.",
   "uiAddNoteOptional": "Add note (optional)",
-  "uiNoFinesWereAssignedPleaseChoose": "No fines were assigned. Please choose at least one player.",
-  "uiPolls": "Polls",
   "uiCouldNotFetchPolls": "Could not fetch polls.",
-  "uiNoPollsFound": "No polls found.",
-  "uiVotes2": "{a} votes",
-  "@uiVotes2": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiUnknownMatch": "Unknown match",
-  "uiTeamStats": "Team stats",
   "uiWon": "Won",
   "uiDrawn": "Drawn",
   "uiLost": "Lost",
-  "uiGoalDifference": "Goal difference",
   "uiCouldNotCreateThePoll": "Could not create the poll.",
   "uiCastAtLeastOneVoteTo": "Cast at least one vote to save the poll.",
   "uiCouldNotSaveThePoll": "Could not save the poll.",
@@ -1135,16 +784,13 @@
       }
     }
   },
-  "uiFinished": "Finished",
   "uiBringYourTeamNtogether": "Bring your team\ntogether",
   "uiMyStats": "My stats",
   "uiCardsYR": "Cards (Y/R)",
   "uiShowFullTable": "SHOW FULL TABLE",
-  "uiTotalFines": "Total fines",
   "uiNoRanking": "No ranking",
   "uiSomethingWentWrongDuringLoginTry": "Something went wrong during login. Try again.",
   "uiSomethingWentWrongDuringRegistrationTry": "Something went wrong during registration. Try again.",
-  "uiAddNewPlayer": "Add new player",
   "uiCouldNotFetchSeasons": "Could not fetch seasons",
   "uiCouldNotStartANewSeason": "Could not start a new season",
   "uiUpdateRequired": "Update required",
@@ -1155,7 +801,7 @@
   "uiWin": "Win",
   "uiDraw": "Draw",
   "uiLoss": "Loss",
-  "uiLoginFailedPleaseCheckYourCredentials": "Login failed. Please check your credentials.",
+  "uiLoginFailedPleaseCheckYourCredentials": "Wrong email or password",
   "uiRegistrationFailedPleaseTryAgain": "Registration failed. Please try again.",
   "uiOutstandingFines": "Outstanding fines",
   "uiTrainingAttendance": "Training attendance",
@@ -1180,7 +826,6 @@
       }
     }
   },
-  "uiShield7": "Shield 7",
   "uiTeamLeaderNames": "Team leader: {a}",
   "@uiTeamLeaderNames": {
     "placeholders": {
@@ -1189,7 +834,7 @@
       }
     }
   },
-  "uiLandingIntro": "Get a full overview of your matches, lineups, fine box and team communication.",
+  "uiLandingIntro": "Matches, line-ups and the fine box. Your place is ready.",
   "uiNewSeasonBody": "There is already an active season. You can update the current match schedule or start a new season before importing the new DBU schedule. If results are missing from the active season, Kopa warns you before the season starts.",
   "uiMissingResultsBody": "Results are missing for {a} {b} in the active season. You can still start a new season, but the old matches will be locked to the finished season without full results.",
   "@uiMissingResultsBody": {
@@ -1218,22 +863,6 @@
       }
     }
   },
-  "uiOneMatch": "{a} match",
-  "@uiOneMatch": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
-  "uiManyMatches": "{a} matches",
-  "@uiManyMatches": {
-    "placeholders": {
-      "a": {
-        "type": "Object"
-      }
-    }
-  },
   "uiMatchSingular": "match",
   "uiMatchPlural": "matches",
   "uiWeekdayInitials": "M,T,W,T,F,S,S",
@@ -1253,7 +882,6 @@
   "uiPositionShortLeftWing": "LW",
   "uiPositionShortRightWing": "RW",
   "uiPositionShortDefender": "D",
-  "uiPositionShortWing": "W",
   "uiPositionShortForward": "F",
   "uiPointsLabel": "points",
   "uiPlayerPlusIntro": "Who becomes the team's best player, who wins player of the match most often, and who ends up on top of the fun tables? Use this page as an overview of the Player+ universe.",
@@ -1318,17 +946,8 @@
   "resultLetterWin": "W",
   "resultLetterDraw": "D",
   "resultLetterLoss": "L",
-  "statisticsInFormTitle": "In-form",
   "statisticsAssists": "Assists",
   "statisticsFormTitle": "Form",
-  "statisticsFormHint": "Last {count} · newest on the right",
-  "@statisticsFormHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "statisticsNoFormYet": "No matches played yet.",
   "inFormCategoryOffensive": "Offensive",
   "inFormCategoryDefensive": "Defensive",
@@ -1346,10 +965,9 @@
   "inFormLegendLatest": "latest",
   "inFormLegendToFirst": "to 1st",
   "inFormPointsSystem": "Points system",
-  "inFormPointsSystemIntro": "Your points depend on the position you played. Defenders earn more for clean sheets, attackers for goals and assists.",
+  "inFormPointsSystemIntro": "Your points depend on the position you played.",
   "inFormPointsSystemExtras": "On top of this come streaks and form bonuses, plus monthly and season awards.",
   "inFormMatches": "Matches",
-  "inFormBonuses": "Bonuses",
   "inFormHome": "Home",
   "inFormAway": "Away",
   "inFormUnknownOpponent": "Unknown opponent",
@@ -1733,8 +1351,6 @@
     }
   },
   "fineBoxMarkPaidFailed": "The fine could not be marked as paid. Try again.",
-  "fineBoxHeroSeePlayers": "See every player's fines",
-  "fineBoxPodiumNoFines": "No fines yet. The leaderboard fills up once the first fines are given.",
   "fineDetailPlayer": "Player",
   "fineDetailAmount": "Amount",
   "fineDetailStatus": "Status",
@@ -1743,7 +1359,6 @@
   "fineDetailMatch": "Match",
   "fineDetailNote": "Note",
   "fineDetailClose": "Close",
-  "fineAssignMatchLabel": "Match",
   "fineAssignNoMatch": "No match",
   "fineAssignPickMatch": "Which match was the fine given at?",
   "fineMatchAgainst": "vs {opponent}",
@@ -1797,15 +1412,9 @@
   "teamRsvpSquadOption": "Coach picks the team",
   "settingsRsvpSquadDescription": "The whole squad is available. The coach picks the team, and players only withdraw if they can't make it.",
   "matchSquadAvailableTitle": "You're available",
-  "matchSquadAvailableBody": "The coach picks the team. Withdraw if you can't make it.",
   "matchSquadSelectedStatus": "Selected",
   "matchSquadAvailableStatus": "Available",
   "matchSquadWithdraw": "Withdraw",
-  "matchSquadUndoWithdraw": "I can make it after all",
-  "matchSquadPick": "Select",
-  "matchSquadUnpick": "Remove from team",
-  "matchSquadNoneSelected": "Nobody is selected yet.",
-  "matchSquadSelectFailed": "The player could not be selected. Try again.",
   "settingsMeetingTimeSection": "Meeting time",
   "settingsMeetingTimeLabel": "Meet before kickoff",
   "settingsMeetingNone": "None",
@@ -1870,14 +1479,6 @@
   "@settingsSignupLimitSummary": {
     "placeholders": {
       "count": {
-        "type": "int"
-      }
-    }
-  },
-  "matchWaitlistPosition": "Waitlist #{position}",
-  "@matchWaitlistPosition": {
-    "placeholders": {
-      "position": {
         "type": "int"
       }
     }
@@ -2064,18 +1665,9 @@
     }
   },
   "externalPlayerSmsFailed": "The messaging app could not be opened.",
-  "matchTasksYours": "Your task",
   "matchTasksHandOverHint": "Tap a player to hand the task over. The queue moves on by itself once the match is played. If somebody else did it, pick them here: they move to the back, and whoever should have done it is first in line next time.",
   "matchRsvpYouAreSelected": "You're selected",
-  "matchRsvpYouAreNotSelected": "You're not selected",
   "matchRsvpAvailabilityQuestion": "Can you play?",
-  "matchRsvpAvailabilityHint": "The coach picks the team from the available players.",
-  "matchRsvpAvailableAccept": "Yes, I'm available",
-  "matchRsvpAvailableOption": "I'm available",
-  "homeSignupsSelected": "selected",
-  "homeSignupsAvailable": "available",
-  "matchSquadTabLabel": "Squad",
-  "matchInfoYourStatus": "Your status",
   "matchSelectedCount": "{count} selected",
   "@matchSelectedCount": {
     "placeholders": {
@@ -2092,5 +1684,1247 @@
       }
     }
   },
-  "matchSelectAll": "Select everybody"
+  "matchSelectAll": "Select everybody",
+  "matchFactMeet": "Meet",
+  "matchFactKickOff": "Kick-off",
+  "matchFactTrainingStart": "Training starts",
+  "matchFactPlace": "Place",
+  "matchFactOpenMap": "{place}, open map",
+  "@matchFactOpenMap": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerComing": "I'm coming",
+  "matchAnswerCanPlay": "I can play",
+  "matchAnswerWaitlist": "Waitlist",
+  "matchAnswerIn": "You're in",
+  "matchAnswerOut": "Not coming",
+  "matchAnswerNotSelected": "Not selected",
+  "matchAnswerLeaveTitle": "Withdraw from this match?",
+  "matchAnswerLeaveBody": "You lose your place, and it can go to somebody else.",
+  "matchAnswerSeeWho": "{count, plural, =0{Nobody is in yet} =1{1 is in, see who} other{{count} are in, see who}}",
+  "@matchAnswerSeeWho": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amountKroner": "{amount} kr.",
+  "@amountKroner": {
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fineBoxInBox": "In the box",
+  "fineBoxWhenAllPaid": "When everything is paid",
+  "seeMore": "See more",
+  "statisticsTabPersonal": "Personal",
+  "statisticsTabTeam": "Team",
+  "statisticsTabPlayers": "Players",
+  "statisticsTabInForm": "In form",
+  "statisticsYourSeason": "Your season",
+  "statisticsCompare": "Compare",
+  "statisticsCompareWith": "Compare with {name}",
+  "@statisticsCompareWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsCompareRow": "{label}: you have {own}, {name} has {other}",
+  "@statisticsCompareRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "own": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYou": "You",
+  "statisticsRank": "No. {rank}",
+  "@statisticsRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsRankShared": "Joint no. {rank}",
+  "@statisticsRankShared": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsOnTheTeam": "{rank} on the team",
+  "@statisticsOnTheTeam": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "statisticsNobodyYet": "Nobody on the team yet",
+  "statisticsOutOf": "Out of {count}",
+  "@statisticsOutOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYellowCount": "{count, plural, other{{count} yellow}}",
+  "@statisticsYellowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsRedCount": "{count, plural, other{{count} red}}",
+  "@statisticsRedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsYourMatches": "Your matches",
+  "statisticsLegendPlayed": "Played",
+  "statisticsLegendAssist": "Assist",
+  "statisticsLegendAbsent": "Absent",
+  "statisticsYouWereAbsent": "You did not play",
+  "statisticsYouPlayed": "You played",
+  "statisticsGoalCount": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "@statisticsGoalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsAssistCount": "{count, plural, =1{1 assist} other{{count} assists}}",
+  "@statisticsAssistCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsWasPlayerOfTheMatch": "player of the match",
+  "statisticsFilterAll": "All matches",
+  "statisticsFilterWithYou": "With you",
+  "statisticsFilterWithoutYou": "Without you",
+  "statisticsInMatches": "from {count, plural, =1{1 match} other{{count} matches}}",
+  "@statisticsInMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsPoints": "points",
+  "statisticsWon": "won",
+  "statisticsDrawn": "drawn",
+  "statisticsLost": "lost",
+  "statisticsGoalDifference": "Goal difference",
+  "statisticsCleanSheets": "Clean sheets",
+  "statisticsScoredAverage": "Scored per match",
+  "statisticsConcededAverage": "Conceded per match",
+  "statisticsGoalsByMatch": "Goals, match by match",
+  "statisticsMatchesUnit": "{count, plural, =1{match} other{matches}}",
+  "@statisticsMatchesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsScored": "scored",
+  "statisticsConceded": "conceded",
+  "statisticsChartRange": "Match {from}–{to} of {total}",
+  "@statisticsChartRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statisticsChartOlder": "Older matches",
+  "statisticsChartNewer": "Newer matches",
+  "statisticsPlayedAll": "You have played every match.",
+  "statisticsPlayedNone": "You have not played a match yet.",
+  "statisticsEmptyHint": "The numbers appear once the first result is in.",
+  "statisticsNoneInSeason": "None yet",
+  "inFormUpTo": "{points} behind no. {rank}",
+  "@inFormUpTo": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormDownTo": "{points} ahead of no. {rank}",
+  "@inFormDownTo": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormLevelWith": "Level with no. {rank}",
+  "@inFormLevelWith": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "inFormYourLatestMatch": "Your latest match",
+  "inFormFilter": "Filter the table",
+  "inFormLatest": "Latest",
+  "inFormUpToFirst": "Behind no. 1",
+  "inFormFirstPlace": "First place",
+  "inFormRowLabel": "{name}, no. {rank}, {points} points. See the matches",
+  "@inFormRowLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTwoMonths": "{first} and {second}",
+  "@homeTwoMonths": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeekLabel": "{from} to {to}",
+  "@homeWeekLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEventStarted": "On now",
+  "homeCountdownDaysUnit": "d",
+  "homeCountdownMinutesUnit": "m",
+  "homeCountdownLabel": "In {days, plural, =1{1 day} other{{days} days}}, {hours, plural, =1{1 hour} other{{hours} hours}} and {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@homeCountdownLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOpenEvent": "{event}, {date}. See more",
+  "@homeOpenEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchVersus": "{home} v {away}",
+  "@matchVersus": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "away": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTasksTitle": "Waiting for you",
+  "homeTaskResult": "Result against {opponent}",
+  "@homeTaskResult": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaskDebt": "You owe {amount}",
+  "@homeTaskDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTaskFines": "{count, plural, =1{1 fine} other{{count} fines}}",
+  "@homeTaskFines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTaskPay": "Pay",
+  "homeTaskJoin": "{count, plural, =1{1 player wants to join the team} other{{count} players want to join the team}}",
+  "@homeTaskJoin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTaskJoinHint": "Waiting for approval",
+  "homeTaskReply": "Answer",
+  "homePersonalStats": "Your match",
+  "homeVotesOf": "{votes} of {total} votes",
+  "@homeVotesOf": {
+    "placeholders": {
+      "votes": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStatGoals": "Goals",
+  "homeStatAssists": "Assists",
+  "homeStatForm": "In form",
+  "homeStatRank": "Ranking",
+  "homeStatMatches": "Matches",
+  "homeStatVotes": "Votes",
+  "homeStatVoteCount": "{count, plural, =1{Vote} other{Votes}}",
+  "@homeStatVoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStatCards": "Cards",
+  "homeRank": "No. {rank} in the team",
+  "@homeRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRankShared": "Joint no. {rank} in the team",
+  "@homeRankShared": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeYourStatistics": "Your statistics",
+  "homeUnitGoals": "{count, plural, =1{goal} other{goals}}",
+  "@homeUnitGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitAssists": "{count, plural, =1{assist} other{assists}}",
+  "@homeUnitAssists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitMatches": "{count, plural, =1{match} other{matches}}",
+  "@homeUnitMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitVotes": "{count, plural, =1{vote} other{votes}}",
+  "@homeUnitVotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitCards": "{count, plural, =1{card} other{cards}}",
+  "@homeUnitCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitYellowCards": "{count, plural, =1{yellow card} other{yellow cards}}",
+  "@homeUnitYellowCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeUnitRedCards": "{count, plural, =1{red card} other{red cards}}",
+  "@homeUnitRedCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoRedCards": "No red cards",
+  "homeNoYellowCards": "No yellow cards",
+  "homeNoCards": "Neither yellow nor red",
+  "homeCardsSplit": "{yellow} yellow and {red} red",
+  "@homeCardsSplit": {
+    "placeholders": {
+      "yellow": {
+        "type": "int"
+      },
+      "red": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFormSeason": "In form this season",
+  "homeRankNumber": "#{rank}",
+  "@homeRankNumber": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRankUnit": "in the team",
+  "homeMatchesOfTeam": "Of the team's {total}",
+  "@homeMatchesOfTeam": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlayerOfTheMatchTimes": "{count, plural, =1{Player of the match once} other{Player of the match {count} times}}",
+  "@homePlayerOfTheMatchTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFineBox": "Fine box",
+  "matchListToday": "Today, {date}",
+  "@matchListToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchListTomorrow": "Tomorrow, {date}",
+  "@matchListTomorrow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matchListResult": "Result",
+  "matchListMeet": "meet {time}",
+  "@matchListMeet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneMeet": "Meet at {time}, {place}",
+  "@matchAnswerDoneMeet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneStart": "We start at {time}, {place}",
+  "@matchAnswerDoneStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAnswerDoneAvailable": "You will hear when the team is picked",
+  "matchAnswerDoneOut": "The team leader can see it now",
+  "matchAnswerDoneWaitlist": "You are on the waitlist",
+  "matchAnswerDoneWaitlistPlace": "You are no. {position} and move up if somebody drops out",
+  "@matchAnswerDoneWaitlistPlace": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "matchAnswerSaveFailed": "Your answer could not be saved. Try again.",
+  "matchAnswerYesCanPlay": "Yes, I can play",
+  "afterMatchScoreTitle": "How did it go?",
+  "afterMatchScoreMatch": "{home} v {away}, {date}",
+  "@afterMatchScoreMatch": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "away": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchMoreGoals": "More goals for {team}",
+  "@afterMatchMoreGoals": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchFewerGoals": "Fewer goals for {team}",
+  "@afterMatchFewerGoals": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchSaveScore": "Save {score}",
+  "@afterMatchSaveScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchProgress": "Step {step} of 3",
+  "@afterMatchProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchScorerTitle": "Who scored?",
+  "afterMatchScorerHint": "Choose the scorer, one goal at a time.",
+  "afterMatchAssistTitle": "Who set it up?",
+  "afterMatchAssistHint": "{name} scored. Tap who set it up.",
+  "@afterMatchAssistHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchGoalOf": "Goal {number} of {total}",
+  "@afterMatchGoalOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoalsGiven": "{given} of {total} goals",
+  "@afterMatchGoalsGiven": {
+    "placeholders": {
+      "given": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoalWithAssist": "{scorer}, assist {assist}",
+  "@afterMatchGoalWithAssist": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      },
+      "assist": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchGoalNoAssist": "{scorer}, no assist",
+  "@afterMatchGoalNoAssist": {
+    "placeholders": {
+      "scorer": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchBallGiven": "Goal {number}: {goal}. Change the goal",
+  "@afterMatchBallGiven": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchBallEmpty": "Goal {number} has no scorer",
+  "@afterMatchBallEmpty": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchTooManyGoals": "{given} goals have a scorer, but you scored {total}. Take {extra, plural, =1{one} other{{extra}}} away.",
+  "@afterMatchTooManyGoals": {
+    "placeholders": {
+      "given": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchUndo": "Undo",
+  "afterMatchLaterHint": "Minutes and cards can be added afterwards.",
+  "afterMatchContinue": "Continue",
+  "afterMatchContinueUnnamed": "{count, plural, =1{Continue, 1 goal without a name} other{Continue, {count} goals without a name}}",
+  "@afterMatchContinueUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchNoAssist": "No assist",
+  "afterMatchSkipAssists": "Skip for the rest of the goals",
+  "afterMatchAskAssists": "Ask about assists again",
+  "afterMatchRemoveGoal": "Remove the goal",
+  "afterMatchVoteTitle": "Player of the match?",
+  "afterMatchVoteHint": "Go round the changing room. One tap is one vote.",
+  "afterMatchSkip": "Skip",
+  "afterMatchCrown": "Choose {name}",
+  "@afterMatchCrown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchCrownMany": "Choose {count} players",
+  "@afterMatchCrownMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchPickPlayer": "Choose a player",
+  "afterMatchAnd": "{first} and {second}",
+  "@afterMatchAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchWin": "Win against {opponent}",
+  "@afterMatchWin": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchLoss": "Defeat to {opponent}",
+  "@afterMatchLoss": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchDraw": "Draw with {opponent}",
+  "@afterMatchDraw": {
+    "placeholders": {
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "afterMatchWinners": "{count, plural, =1{Player of the match} other{Players of the match}}",
+  "@afterMatchWinners": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "afterMatchGoals": "Goals",
+  "afterMatchAssists": "Assists",
+  "afterMatchGiveFines": "Give fines",
+  "afterMatchDone": "Done",
+  "afterMatchPlayersFailed": "The result is saved, but the players could not be fetched. Try again.",
+  "afterMatchGoalsFailed": "The goals could not be saved. Try again.",
+  "afterMatchGoalsFromOthers": "Somebody else has also added goals to the match. Look them through.",
+  "afterMatchVoteFailed": "The votes could not be saved. Try again.",
+  "afterMatchVoteFromOthers": "Somebody else has already saved votes. They are shown here, and you can change them.",
+  "afterMatchLeaveTitle": "Close without saving?",
+  "afterMatchLeaveBody": "What you have not saved yet will be lost.",
+  "afterMatchStay": "Stay",
+  "afterMatchLeave": "Close",
+  "matchVotesOf": "{votes} of {total} votes",
+  "@matchVotesOf": {
+    "placeholders": {
+      "votes": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamTitle": "The team",
+  "matchTimelineEdit": "Edit",
+  "matchTimelineEditDone": "Done",
+  "matchTimelineAssist": "Assist: {name}",
+  "@matchTimelineAssist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchTeamEmpty": "Nobody is registered for the match.",
+  "fineYou": "You",
+  "fineToday": "today",
+  "fineYesterday": "yesterday",
+  "fineOwe": "You owe {amount}",
+  "@fineOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineUnpaidCount": "{count, plural, =1{1 unpaid fine} other{{count} unpaid fines}}",
+  "@fineUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finePayWithMobilePay": "Pay with MobilePay",
+  "finePayTitle": "Pay fines",
+  "fineUnpaid": "Unpaid",
+  "fineTeamBox": "The team's box",
+  "fineYours": "Your fines",
+  "fineOthers": "Others' fines",
+  "fineOthersOwing": "Others who still owe",
+  "fineOthersPaid": "Everyone else has paid",
+  "fineRecent": "Latest fines",
+  "fineRemind": "Remind",
+  "fineReminded": "Sent",
+  "fineRemindPlayer": "Remind {name}",
+  "@fineRemindPlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fineRemindFailed": "The reminder could not be sent. Try again.",
+  "fineMarkPaidShort": "Mark paid",
+  "fineShowFewer": "Show fewer",
+  "fineAdministration": "Administration",
+  "fineLinkTitle": "MobilePay link",
+  "fineLinkSubtitle": "Where fines are paid",
+  "fineLinkIntro": "Players come here when they tap Pay.",
+  "fineLinkLabel": "The team's link",
+  "fineLinkHint": "Paste the link from MobilePay",
+  "fineLinkHelp": "Find it in MobilePay under the team's Box",
+  "fineLinkWrongHost": "The link must be from mobilepay.dk",
+  "fineLinkSave": "Save link",
+  "fineLinkSaveFailed": "The link could not be saved. Try again.",
+  "fineLinkSaved": "The link is saved",
+  "fineLinkSavedBody": "New payments go here",
+  "fineLinkBack": "Back to the fine box",
+  "fineTypesTitle": "Fine types",
+  "fineTypesIntro": "Tap a fine to change its price. It only applies to new fines.",
+  "fineTypesCount": "{count, plural, =1{1 type} other{{count} types}}, {price}",
+  "@fineTypesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "fineTypesPriceRange": "{min} to {max} kr.",
+  "@fineTypesPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "fineTypesNone": "None yet",
+  "fineTypeNew": "New fine type",
+  "fineTypeNameLabel": "What is the fine for?",
+  "fineTypeNameHint": "E.g. forgot the ball",
+  "fineTypeAdd": "Add",
+  "fineTypePrice": "Price in kroner",
+  "finePriceLess": "5 kroner less",
+  "finePriceMore": "5 kroner more",
+  "fineTypeDeleted": "{title} is deleted",
+  "@fineTypeDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fineTypePriceFailed": "The price could not be saved. Try again.",
+  "fineTypeCreateFailed": "The fine type could not be created. Try again.",
+  "fineTypeExists": "That fine type already exists.",
+  "fineUndo": "Undo",
+  "fineAdminsTitle": "Fine admins",
+  "fineAdminsIntro": "They can give fines, mark them as paid and change the MobilePay link.",
+  "fineAdminBadge": "Fine admin",
+  "fineAdminsSaveFailed": "The change could not be saved. Try again.",
+  "fineNamesTwo": "{first} and {last}",
+  "@fineNamesTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "fineNamesMore": "{names} and {count} others",
+  "@fineNamesMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fineDepositSubtitle": "Put money in the box",
+  "fineWithdrawSubtitle": "When you spend from the box",
+  "fineSpendingTitle": "Spending",
+  "fineSpendingSubtitle": "What the money went to",
+  "fineSpendingEmpty": "Nothing has been spent from the box yet.",
+  "fineGiveTitle": "Give fines",
+  "fineGivePickFine": "Pick a fine",
+  "fineGivePickPlayers": "Pick players",
+  "fineGiveWho": "Who gets it?",
+  "fineGiveButton": "Give {count, plural, =1{1 fine} other{{count} fines}}, {amount}",
+  "@fineGiveButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGiveAddNote": "Add note",
+  "fineGiveFailed": "The fines could not be given. Try again.",
+  "fineGivePartlyFailed": "{fines} was not given. The rest were. Try again.",
+  "@fineGivePartlyFailed": {
+    "placeholders": {
+      "fines": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGivenTitle": "{count, plural, =1{1 fine is given} other{{count} fines are given}}",
+  "@fineGivenTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fineGivenBody": "{amount} in total. The players will be told shortly.",
+  "@fineGivenBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fineGiveUndoFailed": "Some of the fines could not be undone. Try again.",
+  "fineDone": "Done",
+  "fineAdminsSubtitle": "Who can give fines",
+  "squadEditPlayer": "Edit",
+  "startProgress": "Progress",
+  "startShowPassword": "Show password",
+  "startHidePassword": "Hide password",
+  "startInvitedTitle": "{team} has a place for you",
+  "@startInvitedTitle": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startInvitedText": "Create an account and you are on the team right away.",
+  "startTakePlace": "Take the place",
+  "startHaveAccount": "I already have an account",
+  "startLoginTitle": "Welcome back",
+  "startNewHere": "New to Kopa? Create an account",
+  "startEmailHint": "name@example.com",
+  "startNameTitle": "What is your name?",
+  "startNameHint": "First and last name",
+  "startAccountTitle": "Hi {name}. Create your login",
+  "@startAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startPasswordRule": "At least 6 characters",
+  "startChooseTitle": "Do you already have a team?",
+  "startSearchTitle": "Find your team",
+  "startSearchHint": "Name of the team",
+  "startTeamPlayers": "{count, plural, =1{1 player} other{{count} players}}",
+  "@startTeamPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startTeamLeaderName": "Team leader {name}",
+  "@startTeamLeaderName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startPositionTitle": "Where do you play?",
+  "startPositionHint": "Tap your place",
+  "startSendRequest": "Send request",
+  "startCreateTeam": "Create the team",
+  "startEnterTeam": "Join the team",
+  "startTeamTitle": "What is the team called?",
+  "startTeamHint": "Write the name of the team",
+  "startTeamFormat": "Players on the pitch",
+  "startDbuTitle": "Get the team from DBU",
+  "startDbuText": "Log in with DBU and we fetch the team's data.",
+  "startLogoTitle": "Give the team a badge",
+  "teamColorGreen": "Green",
+  "teamColorBlue": "Blue",
+  "teamColorRed": "Red",
+  "teamColorOrange": "Orange",
+  "teamColorYellow": "Yellow",
+  "teamColorBlack": "Black",
+  "teamColorCurrent": "Current colour",
+  "teamShapeCircle": "Circle",
+  "teamShapeSquare": "Square",
+  "teamShapeShield": "Shield",
+  "teamShapeRounded": "Rounded",
+  "teamPatternSolid": "Plain",
+  "teamPatternVertical": "Vertical",
+  "teamPatternHorizontal": "Horizontal",
+  "teamPatternGradient": "Fade",
+  "startWaitTitle": "You are almost on the team",
+  "startWaitText": "{leader} from {team} just has to say yes. We will let you know as soon as it happens.",
+  "@startWaitText": {
+    "placeholders": {
+      "leader": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startWaitTextTeam": "The team leader of {team} just has to say yes. We will let you know as soon as it happens.",
+  "@startWaitTextTeam": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "startUndoRequest": "Undo request",
+  "startRequestGone": "Your request was not approved. Find your team again, or ask the team leader for a link.",
+  "startJoinedTitle": "Welcome to the team, {name}",
+  "@startJoinedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startFirstMatch": "Your first match is {day} against {opponent}. Meet at {time}.",
+  "@startFirstMatch": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startFirstMatchKickOff": "Your first match is {day} against {opponent}. Kick-off at {time}.",
+  "@startFirstMatchKickOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startNoMatchYet": "The team's matches show up in Kopa as soon as they are added.",
+  "startGoToTeam": "Go to the team",
+  "startShareTitle": "Your shirt is ready",
+  "startShareText": "Share the link and {team} will fill the other pegs.",
+  "@startShareText": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchTeamYou": "You",
+  "matchTeamFull": "Full",
+  "matchTeamLeadersOnly": "Only leaders see this",
+  "matchTeamSignedUpCount": "{count} signed up",
+  "@matchTeamSignedUpCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamPlaces": "{count} of {max} places",
+  "@matchTeamPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTeamPick": "Pick team",
+  "matchTeamEdit": "Edit team",
+  "matchTeamShow": "Show everyone",
+  "matchTeamNobodyYet": "Nobody is in yet.",
+  "matchTeamNudge": "Nudge",
+  "matchTeamNudgeLabel": "Nudge those who have not answered",
+  "matchTeamNudged": "Sent",
+  "matchTeamNudgeFailed": "The nudge could not be sent. Try again.",
+  "matchTeamRowNames": "{label}: {names}",
+  "@matchTeamRowNames": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamSelected": "picked",
+  "pickTeamOf": "of {count} available",
+  "@pickTeamOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickTeamClear": "Remove all",
+  "pickTeamCannot": "Cannot be picked: {names}",
+  "@pickTeamCannot": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamNoAnswer": "{name} (no answer)",
+  "@pickTeamNoAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamDeclined": "{name} (not coming)",
+  "@pickTeamDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamOtherLine": "No position",
+  "pickTeamAdd": "Pick {name}",
+  "@pickTeamAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamRemove": "Remove {name}",
+  "@pickTeamRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTeamShow": "Show the team to everyone",
+  "pickTeamShowOn": "Everyone is notified when you save",
+  "pickTeamShowAlready": "Everyone can see the team",
+  "pickTeamShowOff": "Only leaders can see the whole team",
+  "pickTeamSave": "{count, plural, =1{Save 1 player} other{Save {count} players}}",
+  "@pickTeamSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickTeamSaveNone": "Choose at least one",
+  "pickTeamNobody": "Nobody is available yet.",
+  "pickTeamFailed": "The team could not be saved. Try again.",
+  "pickTeamUnsaved": "You have not saved the team",
+  "matchTasksWhenPicked": "When the team is picked",
+  "matchLineupTitle": "Line-up",
+  "matchLineupPickFirst": "Pick the team first",
+  "matchLineupWaitingTeam": "Waiting for the team",
+  "matchLineupNone": "No line-up yet",
+  "matchLineupBench": "On the bench: {names}",
+  "@matchLineupBench": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "matchMenuEditLineup": "Edit line-up",
+  "matchMenuShowLineup": "Show line-up to everyone",
+  "matchMenuHideLineup": "Hide line-up",
+  "matchMenuHideTeam": "Hide team",
+  "matchMenuClose": "Close the menu",
+  "uiYellowCards": "Yellow cards",
+  "uiRedCards": "Red cards",
+  "matchEnterResult": "Enter",
+  "matchRegisterResult": "Register match result",
+  "pickTeamWithdrew": "{names} can no longer play and is not on the team.",
+  "@pickTeamWithdrew": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "fineBoxDepositFailed": "The deposit was not saved. Try again."
 }

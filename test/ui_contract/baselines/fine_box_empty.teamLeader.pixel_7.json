@@ -1,0 +1,70 @@
+{
+  "screen": "fine_box_empty",
+  "role": "teamLeader",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Administration",
+      "rect": [
+        348.0,
+        32.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Giv bøde",
+      "rect": [
+        340.0,
+        739.0,
+        56.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        20.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        94.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        169.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        243.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        317.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    }
+  ]
+}

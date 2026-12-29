@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
 
 /// On iOS a tab page's create actions live in a "+" button at the trailing
 /// end of the tab bar, where the thumb already is. This file connects the
@@ -20,13 +20,13 @@ class TabBarAddEntry {
 
   /// Put on the "+" itself, so tests find it the same way as the FAB.
   final Key? buttonKey;
-  final IconData icon;
+  final KopaIcons icon;
 
   const TabBarAddEntry({
     required this.label,
     required this.actions,
     this.buttonKey,
-    this.icon = CupertinoIcons.add,
+    this.icon = KopaIcons.plus,
   });
 
   bool get isEnabled => actions.any((action) => action.onPressed != null);
@@ -142,7 +142,7 @@ class TabBarAddActions extends StatefulWidget {
   final Key? buttonKey;
 
   /// Replaces the "+" when the page's one action has a clearer icon.
-  final IconData icon;
+  final KopaIcons icon;
   final Widget child;
 
   const TabBarAddActions({
@@ -151,7 +151,7 @@ class TabBarAddActions extends StatefulWidget {
     required this.actions,
     required this.child,
     this.buttonKey,
-    this.icon = CupertinoIcons.add,
+    this.icon = KopaIcons.plus,
   });
 
   @override

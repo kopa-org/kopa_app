@@ -13,6 +13,17 @@ class FineTypeDetails {
     required this.updatedAt,
   });
 
+  /// The same type at another price.
+  FineTypeDetails withAmount(int amount) => amount == defaultAmount
+      ? this
+      : FineTypeDetails(
+          id: id,
+          title: title,
+          defaultAmount: amount,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+        );
+
   factory FineTypeDetails.fromJson(Map<String, dynamic> json) {
     return FineTypeDetails(
       id: json['id'],

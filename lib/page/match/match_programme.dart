@@ -6,11 +6,13 @@ import 'package:kopa/component/card/all_games_card.dart';
 import 'package:kopa/component/error_message.dart';
 import 'package:kopa/component/future_handler.dart';
 import 'package:kopa/component/loading_indicator.dart';
+import 'package:kopa/component/match/match_answer_sheet.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/component/scaffold/tab_page_header.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/match_programme_cubit.dart';
 import 'package:kopa/cubits/match_programme_state.dart';
+import 'package:kopa/helpers/match_answer.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/user_details.dart';
 import 'package:kopa/model/event_type.dart';
@@ -87,14 +89,14 @@ class _MatchProgrammePageState extends State<MatchProgrammePage> {
                     openButtonKey: const ValueKey('create-match-fab'),
                     heroTag: 'create-match-fab',
                     tooltip: l10n.eventCreateTitle,
-                    backgroundColor: AppColors.matchDetailsHeader,
+                    backgroundColor: colors.grass,
                     foregroundColor: colors.white,
                     children: [
                       FloatingActionButton(
                         heroTag: 'create-match-fab-match',
                         tooltip: l10n.eventCreateMatch,
                         backgroundColor: colors.surface,
-                        foregroundColor: AppColors.matchDetailsHeader,
+                        foregroundColor: colors.dirt,
                         onPressed: () => create(KopaEventType.match),
                         child: const Icon(Icons.sports_soccer),
                       ),
@@ -216,8 +218,6 @@ class _MatchListState extends State<_MatchList> {
         context.read<AuthCubit>().state.user?.teamDetails?.logoDesign;
     final currentUser = context.read<AuthCubit>().state.user;
     final currentUserId = currentUser?.id;
-    final canManageTeam =
-        context.read<AuthCubit>().state.user?.canManageTeam ?? false;
 
     if (matches.isEmpty && pastSeason == null) {
       return Center(child: Text(l10n.uiNoMatchesFound));
@@ -259,9 +259,13 @@ class _MatchListState extends State<_MatchList> {
             ownTeamLogoDesign: ownTeamLogoDesign,
             currentUserId: currentUserId,
             currentUserPlaysMatches: currentUser?.playsMatches ?? true,
-            canManageTeam: canManageTeam,
+            // Today is not in a season that is over.
+            showToday: pastSeason == null,
             matchItemKeys: _matchKeys,
             onMatchTap: (match) => _openMatch(context, match),
+            onAnswer: pastSeason != null || currentUserId == null
+                ? null
+                : (match) => _answer(context, match, currentUserId),
             onEnterResult: (match) => _enterResult(context, match),
           ),
       ],
@@ -351,8 +355,24 @@ class _MatchListState extends State<_MatchList> {
     return null;
   }
 
-  /// Opens the score sheet straight from the overdue-result reminder, so a
-  /// leader can enter the result without opening the match first.
+  Future<void> _answer(BuildContext context, MatchDetails match, int userId) {
+    final cubit = context.read<MatchProgrammeCubit>();
+    return showMatchAnswerSheet(
+      context,
+      match: match,
+      coachPicks: MatchAnswer.of(match, userId).coachPicks,
+      onAnswer: (going) {
+        AppAnalytics.logEvent(
+          going ? 'match_registered' : 'match_declined',
+          parameters: {'source': 'match_programme'},
+        );
+        return cubit.answerEvent(match, going: going, userId: userId);
+      },
+    );
+  }
+
+  /// Opens the score sheet straight from the list, so the result can be
+  /// entered without opening the match first.
   Future<void> _enterResult(BuildContext context, MatchDetails match) async {
     AppAnalytics.logEvent(
       'match_result_entry_opened',
@@ -360,6 +380,7 @@ class _MatchListState extends State<_MatchList> {
     );
     final score = await showMatchScoreSheet(
       context: context,
+      match: match,
       homeTeam: match.homeTeam,
       awayTeam: match.awayTeam,
       homeScore: match.homeTeamScore,
@@ -400,7 +421,7 @@ class _MatchListState extends State<_MatchList> {
   }
 }
 
-/// Page title with the season selector underneath.
+/// Page title with the season at the end of the row.
 class _MatchProgrammeHeader extends StatelessWidget {
   final MatchProgrammeState state;
 
@@ -428,19 +449,23 @@ class _MatchProgrammeHeader extends StatelessWidget {
         actions: addActions,
         child: TabPageHeader(
           title: l10n.uiMatchSchedule,
-          trailing: addActions.isEmpty || usesTabBarAddButton(context)
-              ? null
-              : NavBarAddButton(
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Spacing.sm,
+            children: [
+              if (season != null)
+                SeasonSelectorButton(
+                  season: season,
+                  onTap: canChangeSeason ? () => _pickSeason(context) : null,
+                ),
+              if (addActions.isNotEmpty && !usesTabBarAddButton(context))
+                NavBarAddButton(
                   key: const ValueKey('create-match-fab'),
                   label: l10n.eventCreateTitle,
                   actions: addActions,
                 ),
-          bottom: season == null
-              ? null
-              : SeasonSelectorButton(
-                  season: season,
-                  onTap: canChangeSeason ? () => _pickSeason(context) : null,
-                ),
+            ],
+          ),
         ),
       ),
     );

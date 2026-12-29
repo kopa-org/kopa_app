@@ -1,0 +1,16 @@
+{
+  "screen": "fine_box_empty",
+  "role": "player",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        583.0,
+        343.0,
+        64.0
+      ]
+    }
+  ]
+}

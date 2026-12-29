@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,57 +9,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:kopa/component/chip/match_result_badge.dart';
 import 'package:kopa/cubits/statistics_cubit.dart';
 import 'package:kopa/cubits/statistics_state.dart';
-import 'package:kopa/l10n/app_localizations.dart';
-import 'package:kopa/model/statistics.dart';
-import 'package:kopa/page/statistics/team_stats_card.dart';
-import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
+
+import 'ui_contract/support/statistics_fixtures.dart';
 
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('da_DK');
-  });
-
-  testWidgets('team card shows form newest on the right and the totals',
-      (tester) async {
-    final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(_app(SingleChildScrollView(
-      child: TeamStatsCard(
-        stats: StatisticsResponse.fromJson(_statsJson(
-          // The API lists the newest match first.
-          form: [1, 0, -1],
-          wins: 8,
-          draws: 3,
-          losses: 3,
-          goalsFor: 24,
-          goalsAgainst: 15,
-          average: 1.94,
-        )),
-      ),
-    )));
-
-    final letters = ['T', 'U', 'V'];
-    final lefts = [
-      for (final letter in letters) tester.getTopLeft(find.text(letter)).dx,
-    ];
-    expect(lefts, orderedEquals([...lefts]..sort()));
-    expect(find.bySemanticsLabel('Sejr'), findsOneWidget);
-    expect(find.text('Seneste 3 · nyeste til højre'), findsOneWidget);
-
-    expect(find.text('14'), findsOneWidget);
-    expect(find.text('Vundet'), findsOneWidget);
-    expect(find.text('+9'), findsOneWidget);
-    expect(find.text('1,9'), findsOneWidget);
-    semantics.dispose();
-  });
-
-  testWidgets('team card explains an empty form', (tester) async {
-    await tester.pumpWidget(_app(TeamStatsCard(
-      stats: StatisticsResponse.fromJson(_statsJson(form: [])),
-    )));
-
-    expect(find.text('Ingen spillede kampe endnu.'), findsOneWidget);
-    expect(find.byType(ResultLetterBadge), findsNothing);
   });
 
   test('result letters follow the language', () {
@@ -87,6 +41,18 @@ void main() {
         );
       }
       final isPast = request.url.queryParameters['season_id'] == '1';
+      if (request.url.path.endsWith('/matches')) {
+        return http.Response(
+          jsonEncode({'matches': isPast ? matchLogOf(3) : matchLogOf(5)}),
+          200,
+        );
+      }
+      if (request.url.path.endsWith('/user/all')) {
+        return http.Response(jsonEncode({'users': <dynamic>[]}), 200);
+      }
+      if (request.url.path.contains('standings')) {
+        return http.Response('{}', 500);
+      }
       return http.Response(
         jsonEncode({'statistics': _statsJson(wins: isPast ? 12 : 8)}),
         200,
@@ -100,12 +66,14 @@ void main() {
       await cubit.load();
       expect(cubit.state.status, StatisticsStatus.loaded);
       expect(cubit.state.stats!.club.wins, 8);
+      expect(cubit.state.matches, hasLength(5));
       expect(cubit.state.selectedSeason!.name, 'Efterår 2026');
       expect(cubit.state.isViewingPastSeason, isFalse);
 
       await cubit.selectSeason(cubit.state.seasons.last);
       expect(cubit.state.isViewingPastSeason, isTrue);
       expect(cubit.state.stats!.club.wins, 12);
+      expect(cubit.state.matches, hasLength(3));
       expect(
         requested.where((url) => url.path.endsWith('/statistics/7')).last,
         isA<Uri>().having(
@@ -120,20 +88,6 @@ void main() {
       expect(cubit.state.stats!.club.wins, 8);
     }, () => client);
   });
-}
-
-Widget _app(Widget child) {
-  return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: ThemeData(
-      extensions: <ThemeExtension<dynamic>>[
-        AppColors.light,
-        AppTextStyles.light,
-      ],
-    ),
-    home: Scaffold(body: child),
-  );
 }
 
 Map<String, dynamic> _seasonJson({

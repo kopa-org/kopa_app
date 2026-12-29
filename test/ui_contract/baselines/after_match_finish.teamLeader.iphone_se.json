@@ -1,0 +1,34 @@
+{
+  "screen": "after_match_finish",
+  "role": "teamLeader",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        20.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Giv bøder",
+      "rect": [
+        16.0,
+        587.0,
+        167.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Færdig",
+      "rect": [
+        191.5,
+        587.0,
+        167.5,
+        56.0
+      ]
+    }
+  ]
+}

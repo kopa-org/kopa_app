@@ -1,203 +1,125 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kopa/component/card/player_positions_card.dart';
-import 'package:kopa/component/football_pitch.dart';
+import 'package:kopa/component/match/match_lineup_section.dart';
+import 'package:kopa/component/match/match_team.dart';
+import 'package:kopa/component/match/player_formation.dart';
 import 'package:kopa/l10n/app_localizations.dart';
-import 'package:kopa/model/user_details.dart';
-import 'package:kopa/model/match_player.dart';
 import 'package:kopa/theme/app_theme.dart';
 
+import 'support/match_setup.dart';
+
 void main() {
-  for (final (language, message) in [
-    ('en', 'Waiting for lineup'),
-    ('da', 'Venter på holdopstilling'),
-  ]) {
-    testWidgets('$language hidden lineup shows anonymous pitch until revealed',
-        (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final player = _player(id: 1, name: 'Hidden Player');
-
-      Future<void> pumpCard({required bool waiting}) async {
-        await tester.pumpWidget(MaterialApp(
-          theme: AppTheme.lightTheme,
-          locale: Locale(language),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: PlayerPositionsCard(
-              playerCount: 7,
-              formation: '3-2-1',
-              players: [player],
-              positionedPlayers: [player],
-              isWaitingForLineup: waiting,
-              isVisibleToPlayers: !waiting,
-              // Waiting must omit controls even with callbacks provided.
-              onEditFormation: waiting ? () {} : null,
-              onToggleVisibility: waiting ? () {} : null,
+  Future<void> pump(
+    WidgetTester tester,
+    MatchSetup setup, {
+    VoidCallback? onEdit,
+    String language = 'da',
+  }) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      locale: Locale(language),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: MatchLineupSection(
+            team: MatchTeam(
+              match: setup.match,
+              me: setup.me,
+              squad: setup.squad,
             ),
+            onEdit: onEdit,
           ),
-        ));
-      }
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
 
-      await pumpCard(waiting: true);
+  for (final (language, message) in [
+    ('en', 'Waiting for the team'),
+    ('da', 'Venter på holdet'),
+  ]) {
+    testWidgets('$language: a hidden team has no line-up until it is shown',
+        (tester) async {
+      MatchSetup setup({required bool isVisible}) => MatchSetup(
+            MatchSetup.leaderPicks,
+            going: all(seven),
+            slots: sevenSlots,
+            isVisible: isVisible,
+          );
+
+      await pump(tester, setup(isVisible: false),
+          onEdit: () {}, language: language);
       expect(find.text(message), findsOneWidget);
-      expect(find.byType(FootballPitch), findsOneWidget);
-      expect(find.byType(ImageFiltered), findsOneWidget);
-      expect(find.text('Hidden Player'), findsNothing);
-      expect(find.text('3-2-1'), findsNothing);
-      expect(find.text('På bænken:'), findsNothing);
-      expect(find.byType(CupertinoButton), findsNothing);
-      expect(find.byType(Tooltip).hitTestable(), findsNothing);
-      expect(tester.takeException(), isNull);
+      expect(find.byType(PitchPlayer), findsNothing);
+      expect(find.text('Jonas'), findsNothing);
+      expect(find.text('2-3-1'), findsNothing);
+      expect(find.byKey(const ValueKey('match-lineup-create')), findsNothing);
 
-      await pumpCard(waiting: false);
+      await pump(tester, setup(isVisible: true), language: language);
       expect(find.text(message), findsNothing);
-      expect(find.byType(ImageFiltered), findsNothing);
-      expect(find.text('Hidden Player'), findsOneWidget);
-      expect(find.text('3-2-1'), findsOneWidget);
-      expect(find.byType(CupertinoButton), findsNothing);
+      expect(find.text('Jonas'), findsOneWidget);
+      expect(find.text('2-3-1'), findsOneWidget);
     });
   }
 
-  testWidgets('visibility control defaults to hidden', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.lightTheme,
-        home: Scaffold(
-          body: PlayerPositionsCard(
-            playerCount: 7,
-            formation: '2-3-1',
-            players: [_player(id: 1, name: 'Nicklas Hansen')],
-            onToggleVisibility: () {},
-          ),
-        ),
+  testWidgets('saved places are kept, and the rest are empty', (tester) async {
+    await pump(
+      tester,
+      MatchSetup(
+        MatchSetup.firstCome,
+        going: all([bo, jonas, mads]),
+        slots: {jonas: 0, bo: 3},
       ),
     );
-
-    expect(find.byIcon(CupertinoIcons.eye), findsNothing);
-    expect(find.byIcon(CupertinoIcons.eye_slash), findsOneWidget);
-  });
-
-  testWidgets('saved sparse lineup slots stay in their persisted positions',
-      (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final nicklas =
-        _user(id: 1, name: 'Nicklas Hansen', position: 'midfielder');
-
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.lightTheme,
-        home: Scaffold(
-          body: PlayerPositionsCard(
-            playerCount: 7,
-            formation: '2-3-1',
-            players: [MatchPlayer.user(nicklas)],
-            positionedPlayers: [
-              null,
-              null,
-              null,
-              MatchPlayer.user(nicklas),
-              null,
-              null,
-              null,
-            ],
-            preservePlayerOrder: true,
-          ),
-        ),
-      ),
+    expect(find.byType(PitchPlayer), findsNWidgets(7));
+    // The goalkeeper stands at the bottom.
+    expect(
+      tester.getCenter(find.text('Bo')).dy,
+      lessThan(tester.getCenter(find.text('Jonas')).dy - 80),
     );
-
-    final nicklasCenter = tester.getCenter(find.text('Nicklas Hansen'));
-    final goalkeeperCenter = tester.getCenter(find.text('MM'));
-
-    expect(nicklasCenter.dy, greaterThan(goalkeeperCenter.dy + 80));
+    // Somebody who only signed up is on the bench, not in the line-up.
+    expect(find.text('På bænken: Mads'), findsOneWidget);
   });
 
-  testWidgets('visibility toggle swaps between eye states', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    var visible = false;
-
-    Future<void> pumpCard() async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) {
-                return PlayerPositionsCard(
-                  playerCount: 7,
-                  formation: '2-3-1',
-                  players: [_player(id: 1, name: 'Nicklas Hansen')],
-                  isVisibleToPlayers: visible,
-                  onToggleVisibility: () {
-                    setState(() {
-                      visible = !visible;
-                    });
-                  },
-                );
-              },
-            ),
-          ),
-        ),
-      );
-    }
-
-    await pumpCard();
-
-    expect(find.byIcon(CupertinoIcons.eye), findsNothing);
-    expect(find.byIcon(CupertinoIcons.eye_slash), findsOneWidget);
-
-    await tester.tap(find.byIcon(CupertinoIcons.eye_slash));
-    await tester.pump();
-
-    expect(find.byIcon(CupertinoIcons.eye), findsOneWidget);
-    expect(find.byIcon(CupertinoIcons.eye_slash), findsNothing);
+  testWidgets('without a line-up anybody can start one', (tester) async {
+    var edits = 0;
+    await pump(
+      tester,
+      MatchSetup(MatchSetup.firstCome, going: all(seven)),
+      onEdit: () => edits++,
+    );
+    expect(find.text('Ingen opstilling endnu'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('match-lineup-create')));
+    expect(edits, 1);
   });
-}
 
-UserDetails _user({
-  required int id,
-  required String name,
-  String? position,
-}) {
-  final now = DateTime.utc(2026, 1, 1);
-
-  return UserDetails(
-    id: id,
-    name: name,
-    email: 'user$id@example.com',
-    isTeamOwner: false,
-    roleId: 3,
-    position: position,
-    createdAt: now,
-    updatedAt: now,
-    teamDetails: null,
-  );
-}
-
-MatchPlayer _player({required int id, required String name}) {
-  return MatchPlayer.user(_user(id: id, name: name));
+  for (final (label, count) in [
+    ('2-3-1', 7),
+    ('3-1-2', 7),
+    ('4-2-3-1', 11),
+    ('3-5-2', 11),
+  ]) {
+    test('$label keeps everybody on the pitch and apart', () {
+      final slots = PlayerFormation.fromString(label, playerCount: count).slots;
+      expect(slots, hasLength(count));
+      expect(slots.first.role, FormationRole.goalkeeper);
+      for (final slot in slots) {
+        expect(slot.x, inInclusiveRange(.1, .9));
+        expect(slot.y, inInclusiveRange(.1, .9));
+        // The own goal is at the bottom.
+        expect(slot.y, lessThanOrEqualTo(slots.first.y));
+      }
+      for (final (index, a) in slots.indexed) {
+        for (final b in slots.skip(index + 1)) {
+          expect((a.x - b.x).abs() > .15 || (a.y - b.y).abs() > .12, isTrue);
+        }
+      }
+    });
+  }
 }

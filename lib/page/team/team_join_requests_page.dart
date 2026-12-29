@@ -1,8 +1,9 @@
 import 'package:kopa/helpers/date_helper.dart';
-import 'package:kopa/component/avatar/app_avatar.dart';
+import 'package:kopa/component/avatar/player_circle.dart';
+import 'package:kopa/component/button/round_icon_button.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/l10n/app_localizations.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -131,7 +132,8 @@ class _TeamJoinRequestsPageState extends State<TeamJoinRequestsPage> {
                   if (_errorMessage != null) ...[
                     Text(
                       _errorMessage!,
-                      style: styles.caption1.copyWith(color: colors.error),
+                      style: styles.caption1
+                          .copyWith(color: colors.errorForeground),
                     ),
                     const SizedBox(height: Spacing.sm),
                   ],
@@ -218,12 +220,12 @@ class _JoinRequestRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: Spacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
       ),
       child: Row(
         children: [
-          _JoinRequestAvatar(name: request.userName),
+          PlayerCircle.forName(request.userName, size: 44),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -239,7 +241,8 @@ class _JoinRequestRow extends StatelessWidget {
                   request.isTeamLeader
                       ? AppLocalizations.of(context)!.onboardingTeamLeader
                       : AppLocalizations.of(context)!.onboardingPlayer,
-                  style: styles.caption2.copyWith(color: colors.grass),
+                  style:
+                      styles.caption2.copyWith(color: colors.successForeground),
                 ),
                 Text(
                   _requestedAtLabel(request.insertedAt),
@@ -252,30 +255,27 @@ class _JoinRequestRow extends StatelessWidget {
           ),
           const SizedBox(width: Spacing.sm),
           if (isSaving)
-            const SizedBox(
-              width: 32,
-              height: 32,
-              child: AppSpinner(),
+            const SizedBox.square(
+              dimension: 48,
+              child: Center(child: AppSpinner()),
             )
           else
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _JoinRequestActionButton(
-                  icon: CupertinoIcons.xmark,
-                  color: colors.error,
-                  backgroundColor: AppColors.of(context).errorSurface,
-                  semanticLabel:
+                RoundIconButton(
+                  icon: KopaIcons.close,
+                  label:
                       AppLocalizations.of(context)!.uiReject(request.userName),
+                  background: colors.errorSurface,
                   onPressed: onReject,
                 ),
                 const SizedBox(width: Spacing.sm),
-                _JoinRequestActionButton(
-                  icon: CupertinoIcons.checkmark_alt,
-                  color: colors.primary,
-                  backgroundColor: AppColors.of(context).successSurface,
-                  semanticLabel:
+                RoundIconButton(
+                  icon: KopaIcons.check,
+                  label:
                       AppLocalizations.of(context)!.uiApprove(request.userName),
+                  background: colors.successSurface,
                   onPressed: onApprove,
                 ),
               ],
@@ -290,53 +290,6 @@ class _JoinRequestRow extends StatelessWidget {
     final day = insertedAt.day.toString().padLeft(2, '0');
     final month = insertedAt.month.toString().padLeft(2, '0');
     return currentL10n.uiRequested(day, month);
-  }
-}
-
-class _JoinRequestAvatar extends StatelessWidget {
-  final String name;
-
-  const _JoinRequestAvatar({required this.name});
-
-  @override
-  Widget build(BuildContext context) => AppAvatar.forName(name, radius: 19);
-}
-
-class _JoinRequestActionButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color backgroundColor;
-  final String semanticLabel;
-  final VoidCallback onPressed;
-
-  const _JoinRequestActionButton({
-    required this.icon,
-    required this.color,
-    required this.backgroundColor,
-    required this.semanticLabel,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(32, 32),
-        onPressed: onPressed,
-        child: Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(icon, size: 16, color: color),
-        ),
-      ),
-    );
   }
 }
 

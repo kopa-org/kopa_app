@@ -38,6 +38,13 @@ enum MatchResultStatus {
         MatchResultStatus.draw => currentL10n.resultLetterDraw,
         MatchResultStatus.loss => currentL10n.resultLetterLoss,
       };
+
+  /// Fill, and text on top.
+  (Color, Color) colors(AppColors colors) => switch (this) {
+        MatchResultStatus.win => (colors.grass, colors.white),
+        MatchResultStatus.draw => (colors.sunset, colors.dirt),
+        MatchResultStatus.loss => (colors.errorForeground, colors.white),
+      };
 }
 
 /// Filled circle with the result's letter, e.g. a green "V" for a win.
@@ -58,11 +65,7 @@ class ResultLetterBadge extends StatelessWidget {
         Theme.of(context).extension<AppColors>() ?? AppColors.light;
     final appTextStyles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final background = switch (result) {
-      MatchResultStatus.win => appColors.success,
-      MatchResultStatus.draw => appColors.warning,
-      MatchResultStatus.loss => appColors.error,
-    };
+    final (background, foreground) = result.colors(appColors);
 
     return Semantics(
       container: true,
@@ -75,9 +78,12 @@ class ResultLetterBadge extends StatelessWidget {
         decoration: BoxDecoration(color: background, shape: BoxShape.circle),
         child: Text(
           result.letter,
+          // The circle does not grow with the text size, so its text cannot.
+          textScaler: TextScaler.noScaling,
           style: appTextStyles.bodyBold.copyWith(
-            color: appColors.white,
-            fontSize: size * 0.4,
+            color: foreground,
+            fontSize: size * .25 + 6.5,
+            letterSpacing: 0,
             fontWeight: FontWeight.w800,
             height: 1,
           ),

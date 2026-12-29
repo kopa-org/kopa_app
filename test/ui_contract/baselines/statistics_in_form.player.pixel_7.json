@@ -1,0 +1,241 @@
+{
+  "screen": "statistics_in_form",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Personlig",
+      "rect": [
+        16.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Holdet",
+      "rect": [
+        111.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Spillere",
+      "rect": [
+        206.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "I form",
+      "rect": [
+        301.0,
+        96.0,
+        95.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Din seneste kamp +#,#",
+      "rect": [
+        16.0,
+        313.0,
+        380.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Målmand",
+      "rect": [
+        32.0,
+        453.0,
+        91.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Stopper",
+      "rect": [
+        131.5,
+        453.0,
+        83.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Back / wingback",
+      "rect": [
+        222.5,
+        453.0,
+        136.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Defensiv midtbane",
+      "rect": [
+        32.0,
+        509.0,
+        151.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Midtbane",
+      "rect": [
+        191.5,
+        509.0,
+        92.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Offensiv midtbane",
+      "rect": [
+        32.0,
+        565.0,
+        149.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Wing",
+      "rect": [
+        189.5,
+        565.0,
+        64.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Angriber",
+      "rect": [
+        262.0,
+        565.0,
+        86.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Sådan får du point",
+      "rect": [
+        241.0,
+        645.0,
+        151.0,
+        48.0
+      ]
+    },
+    {
+      "label": "# måneder",
+      "rect": [
+        16.0,
+        695.0,
+        106.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Sæson",
+      "rect": [
+        126.0,
+        695.0,
+        78.5,
+        44.0
+      ]
+    },
+    {
+      "label": "Alle",
+      "rect": [
+        208.5,
+        695.0,
+        57.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Filtrér ranglisten",
+      "rect": [
+        348.0,
+        693.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Ahmed, nr. #, #,# point. Se kampene",
+      "rect": [
+        16.0,
+        785.0,
+        380.0,
+        62.0
+      ]
+    },
+    {
+      "label": "Peter, nr. #, # point. Se kampene",
+      "rect": [
+        16.0,
+        847.0,
+        380.0,
+        62.0
+      ]
+    },
+    {
+      "label": "Sofie, nr. #, #,# point. Se kampene",
+      "rect": [
+        16.0,
+        909.0,
+        380.0,
+        6.0
+      ]
+    },
+    {
+      "label": "Hjem",
+      "rect": [
+        20.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        94.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Statistik",
+      "rect": [
+        169.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Bødekasse",
+      "rect": [
+        243.0,
+        823.0,
+        74.5,
+        56.0
+      ]
+    },
+    {
+      "label": "Truppen",
+      "rect": [
+        317.5,
+        823.0,
+        74.5,
+        56.0
+      ]
+    }
+  ]
+}

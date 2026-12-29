@@ -1,7 +1,9 @@
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kopa/cubits/match_programme_state.dart';
+import 'package:kopa/helpers/match_answer.dart';
 import 'package:kopa/model/event_type.dart';
+import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/season_details.dart';
 import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/team_season_repository.dart';
@@ -132,6 +134,28 @@ class MatchProgrammeCubit extends Cubit<MatchProgrammeState> {
       status: MatchProgrammeStatus.loading,
     ));
     await loadMatches();
+  }
+
+  /// Saves whether [userId] comes and gives the place that led to, e.g. on
+  /// the waitlist. Null when it could not be saved. The repository publishes
+  /// the change, which reloads the list.
+  Future<MatchAnswer?> answerEvent(
+    MatchDetails event, {
+    required bool going,
+    required int userId,
+  }) async {
+    try {
+      await (going
+          ? MatchRepository.registerForMatch(event.id)
+          : MatchRepository.unregisterFromMatch(event.id));
+    } catch (_) {
+      return null;
+    }
+    try {
+      return MatchAnswer.of(await MatchRepository.getMatch(event.id), userId);
+    } catch (_) {
+      return MatchAnswer.saved(event, going: going);
+    }
   }
 
   Future<bool> createMatch({

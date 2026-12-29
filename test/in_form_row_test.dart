@@ -10,7 +10,14 @@ void main() {
 
     expect(row.total, 12.5);
     // Same formatting as the Player+ In-form leaderboard.
-    expect(inFormNumber(row.total), '12.5');
+    expect(inFormNumber(row.total), '12,5');
+  });
+
+  test('a loss is written with a real minus', () {
+    expect(inFormNumber(-3), '−3');
+    expect(inFormSigned(-1.5), '−1,5');
+    expect(inFormSigned(4), '+4');
+    expect(inFormSigned(0), '0');
   });
 
   test('falls back to the rounded points from older backends', () {

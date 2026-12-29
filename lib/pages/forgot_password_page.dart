@@ -1,14 +1,16 @@
 import 'package:kopa/component/adaptive/app_message.dart';
-import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/password_reset_request.dart';
 import 'package:kopa/navigation/app_router.dart';
+import 'package:kopa/pages/start/start_controls.dart';
+import 'package:kopa/pages/start/start_scaffold.dart';
+import 'package:kopa/pages/start/start_stage.dart';
+import 'package:kopa/pages/start/start_step.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 
@@ -42,6 +44,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Future<void> _requestCode() async {
+    if (_isLoading) return;
     if (!_codeSent && !(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     try {
@@ -91,122 +94,88 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
 
-    return Scaffold(
-      backgroundColor: appColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.transparent,
-        elevation: 0,
-        leading: BackButton(color: appColors.black),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
+    return Form(
+      key: _formKey,
+      child: StartScaffold(
+        step: StartStep.login,
+        shirt: const StartShirt.vacant(),
+        title: l10n.forgotPasswordTitle,
+        text: _codeSent
+            ? l10n.forgotPasswordCodeInstructions
+            : l10n.forgotPasswordInstructions,
+        onBack: () => Navigator.of(context).maybePop(),
+        actions: [
+          StartButton(
+            label: _codeSent
+                ? l10n.forgotPasswordVerify
+                : l10n.forgotPasswordSendCode,
+            loading: _isLoading,
+            onPressed: _codeSent ? _verifyCode : _requestCode,
+          ),
+          if (_codeSent)
+            StartButton(
+              label: l10n.forgotPasswordResend,
+              kind: StartButtonKind.plain,
+              onPressed: _isLoading ? null : _requestCode,
+            ),
+        ],
+        children: [
+          if (!_codeSent)
+            StartField(
+              key: const ValueKey('forgot-email'),
+              label: l10n.forgotPasswordEmail,
+              controller: _emailController,
+              hint: l10n.startEmailHint,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.email],
+              onSubmitted: (_) => _requestCode(),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return l10n.forgotPasswordEmailRequired;
+                }
+                if (!value.contains('@')) {
+                  return l10n.forgotPasswordEmailInvalid;
+                }
+                return null;
+              },
+            )
+          else
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
               children: [
-                SvgPicture.asset('assets/logos/Logo.svg', height: 80),
-                const SizedBox(height: 40),
-                Text(l10n.forgotPasswordTitle,
-                    style: appTextStyles.sectionHeader),
-                const SizedBox(height: 12),
                 Text(
-                  _codeSent
-                      ? l10n.forgotPasswordCodeInstructions
-                      : l10n.forgotPasswordInstructions,
-                  style: appTextStyles.body,
+                  _emailController.text.trim(),
+                  style: styles.bodyBold.copyWith(color: colors.dirt),
                 ),
-                const SizedBox(height: 24),
-                if (!_codeSent)
-                  TextFormField(
-                    controller: _emailController,
-                    decoration: InputDecoration(
-                      labelText: l10n.forgotPasswordEmail,
-                      border: const OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.email, color: appColors.grass),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return l10n.forgotPasswordEmailRequired;
-                      }
-                      if (!value.contains('@')) {
-                        return l10n.forgotPasswordEmailInvalid;
-                      }
-                      return null;
-                    },
-                  )
-                else ...[
-                  Text(
-                    _emailController.text.trim(),
-                    style: appTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _codeController,
-                    decoration: InputDecoration(
-                      labelText: l10n.forgotPasswordCode,
-                      border: const OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    onTapOutside: (_) =>
-                        FocusManager.instance.primaryFocus?.unfocus(),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(6),
-                    ],
-                    validator: (value) {
-                      if (value == null || value.length != 6) {
-                        return l10n.forgotPasswordCodeLength;
-                      }
-                      return null;
-                    },
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: _isLoading ? null : _requestCode,
-                      child: Text(l10n.forgotPasswordResend),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: _isLoading
-                      ? null
-                      : _codeSent
-                          ? _verifyCode
-                          : _requestCode,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: appColors.primary,
-                    foregroundColor: AppColors.of(context).white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    textStyle: appTextStyles.button,
-                  ),
-                  child: _isLoading
-                      ? AppSpinner(color: AppColors.of(context).white)
-                      : Text(_codeSent
-                          ? l10n.forgotPasswordVerify
-                          : l10n.forgotPasswordSendCode),
+                StartField(
+                  key: const ValueKey('forgot-code'),
+                  label: l10n.forgotPasswordCode,
+                  controller: _codeController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  onSubmitted: (_) => _verifyCode(),
+                  formatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  validator: (value) => value == null || value.length != 6
+                      ? l10n.forgotPasswordCodeLength
+                      : null,
                 ),
               ],
             ),
-          ),
-        ),
+        ],
       ),
     );
   }

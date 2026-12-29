@@ -2,12 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/card/all_games_card.dart';
 import 'package:kopa/component/chip/match_result_badge.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
 import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/season_details.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
+import 'package:kopa/theme/sized_text.dart';
 import 'package:kopa/theme/spacing.dart';
 
 /// "Aug 2025 – Jul 2026", or the start month alone for an open season.
@@ -20,7 +22,7 @@ String seasonDateRange(SeasonDetails season) {
   return '${monthYear(season.startsOn)} – ${monthYear(endsOn)}';
 }
 
-/// Pill under the match schedule title showing which season is listed.
+/// Pill at the end of the title row showing which season is listed.
 ///
 /// [onTap] is null when the team has a single season; the pill then reads as
 /// a label without the dropdown chevron.
@@ -37,8 +39,6 @@ class SeasonSelectorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
     final l10n = AppLocalizations.of(context)!;
     final borderRadius = BorderRadius.circular(Spacing.borderRadiusFull);
 
@@ -50,19 +50,21 @@ class SeasonSelectorButton extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: borderRadius,
-          side: BorderSide(color: colors.grey3.withValues(alpha: 0.6)),
-        ),
+        color: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: borderRadius),
         child: InkWell(
           key: const ValueKey('match-season-selector'),
           onTap: onTap,
           customBorder: RoundedRectangleBorder(borderRadius: borderRadius),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            // A long season name must leave room for the page title.
+            constraints: BoxConstraints(
+              minHeight: 44,
+              maxWidth: MediaQuery.sizeOf(context).width *
+                  (MediaQuery.textScalerOf(context).scale(1) > 1.25 ? .7 : .45),
+            ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
+              padding: const EdgeInsets.fromLTRB(16, 8, 14, 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -87,29 +89,15 @@ class SeasonSelectorButton extends StatelessWidget {
                       season.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: styles.body4.copyWith(
-                        color: colors.dirt,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: sizedText(context, 14, FontWeight.w600),
                     ),
                   ),
-                  if (season.isActive) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      '· ${l10n.matchSeasonActive}',
-                      style: styles.body4.copyWith(
-                        color: colors.textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
                   if (onTap != null) ...[
                     const SizedBox(width: 6),
-                    Icon(
-                      CupertinoIcons.chevron_down,
-                      size: 16,
-                      color: colors.textSecondary,
+                    KopaIcon(
+                      KopaIcons.chevronDown,
+                      size: 18,
+                      color: colors.dirt,
                     ),
                   ],
                 ],

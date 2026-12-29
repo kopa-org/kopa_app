@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kopa/component/home/home_schedule.dart';
 import 'package:kopa/component/home/missing_result_hero.dart';
 import 'package:kopa/component/home/season_wrapped_teaser.dart';
 import 'package:kopa/cubits/home_cubit.dart';
@@ -12,7 +13,6 @@ import 'package:kopa/model/season_wrapped.dart';
 import 'package:kopa/page/wrapped/season_wrapped_page.dart';
 import 'package:kopa/page/wrapped/wrapped_settings_sheet.dart';
 import 'package:kopa/page/wrapped/wrapped_slides.dart';
-import 'package:kopa/tab/home_tab.dart';
 import 'package:kopa/theme/app_theme.dart';
 
 Map<String, dynamic> _json({List<String>? slides}) => {

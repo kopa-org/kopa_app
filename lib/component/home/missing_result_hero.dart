@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kopa/component/avatar/team_badge_label.dart';
 import 'package:kopa/component/button/full_width_button.dart';
-import 'package:kopa/component/home/home_bento_card.dart';
 import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_details.dart';
@@ -66,7 +65,7 @@ class MissingResultHero extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               color: colors.white,
-              borderRadius: BorderRadius.circular(HomeBentoCard.cardRadius),
+              borderRadius: BorderRadius.circular(Spacing.borderRadiusLarge),
               boxShadow: [
                 BoxShadow(
                   color: colors.black.withValues(alpha: 0.06),
@@ -88,7 +87,7 @@ class MissingResultHero extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.lightGrass,
                     borderRadius:
-                        BorderRadius.circular(HomeBentoCard.cardRadius),
+                        BorderRadius.circular(Spacing.borderRadiusLarge),
                   ),
                   child: Column(
                     children: [

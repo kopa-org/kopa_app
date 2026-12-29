@@ -9,27 +9,17 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get onboardingGetStartedTitle => 'Get started';
-
-  @override
-  String get onboardingGetStartedSubtitle => 'How do you want to use Kopa?';
-
-  @override
-  String get onboardingCreateTeamCardTitle => 'Create a team';
+  String get onboardingCreateTeamCardTitle => 'No, create a new one';
 
   @override
   String get onboardingCreateTeamCardBody =>
-      'You become the team leader and invite the players afterwards.';
+      'You become team leader and invite the players.';
 
   @override
-  String get onboardingJoinTeamCardTitle => 'Join a team';
+  String get onboardingJoinTeamCardTitle => 'Yes, find my team';
 
   @override
-  String get onboardingJoinTeamCardBody =>
-      'Find your team and send a request to the team leader.';
-
-  @override
-  String get onboardingFindTeam => 'Find team';
+  String get onboardingJoinTeamCardBody => 'The team leader lets you in.';
 
   @override
   String get onboardingInviteLinkHint =>
@@ -40,9 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTeamLeader => 'Team leader';
-
-  @override
-  String get matchLineupWaiting => 'Waiting for lineup';
 
   @override
   String get loginForgotPassword => 'Forgot password?';
@@ -124,25 +111,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAttendanceDeclined => 'Not going';
 
   @override
-  String get homeAttendanceQuestion => 'Are you coming?';
-
-  @override
   String get homeAttendanceYes => 'Yes, I\'m coming';
 
   @override
   String get homeAttendanceNo => 'No';
 
   @override
-  String get homeAttendanceSaving => 'Saving…';
-
-  @override
   String get homeAttendanceChange => 'Change your response';
-
-  @override
-  String get homeMatchCountdownLabel => 'Match in:';
-
-  @override
-  String get homeTrainingCountdownLabel => 'Training in:';
 
   @override
   String get matchDetailsDecisionTitle => 'Decision';
@@ -150,12 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matchDetailsDecisionPending =>
       'You are signed up, but your selection is still pending.';
-
-  @override
-  String get matchDetailsRsvpDecline => 'No, I can\'t';
-
-  @override
-  String get matchDetailsRsvpAccept => 'Yes, I\'m coming';
 
   @override
   String get matchDetailsRsvpRegistered => 'Registered';
@@ -202,23 +171,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchScoreHelp => 'Enter the final score for each team.';
 
   @override
-  String get matchScoreSave => 'Save result';
-
-  @override
   String get matchScoreSaveFailed =>
       'Could not save the result. Please try again.';
 
   @override
-  String get commonGoTo => 'Go to';
-
-  @override
   String get onboardingTitle => 'Join Kopa';
-
-  @override
-  String get onboardingCreateTeam => 'Create Team';
-
-  @override
-  String get onboardingJoinTeam => 'Join team';
 
   @override
   String get onboardingTeamName => 'Team name';
@@ -230,17 +187,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingDbu => 'DBU';
 
   @override
-  String get onboardingDbuRecommendation =>
-      'It is recommended to sync with DBU for the best app experience';
-
-  @override
   String get onboardingContinue => 'Continue';
 
   @override
   String get onboardingCreate => 'Create';
-
-  @override
-  String get onboardingSearchHint => 'Search for a team';
 
   @override
   String get onboardingRequestJoin => 'Request to join';
@@ -262,7 +212,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingMatches => 'Matches';
 
   @override
-  String get onboardingNoResults => 'No teams found';
+  String get onboardingNoResults =>
+      'We did not find the team. Try a shorter name, or ask the team leader for a link.';
 
   @override
   String get onboardingFailure => 'Something went wrong';
@@ -320,28 +271,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchPollUnknownPlayer => 'Unknown player';
 
   @override
-  String get matchTimelineKickoff => 'Kick-off';
-
-  @override
   String get matchTimelineHalftime => 'Half-time';
-
-  @override
-  String get matchTimelineFullTime => 'Full time';
 
   @override
   String get matchTimelineGoal => 'Goal';
 
   @override
   String get matchTimelineSubstitution => 'Substitution';
-
-  @override
-  String get matchRegisterResult => 'Register match result';
-
-  @override
-  String get matchEnterResult => 'Enter';
-
-  @override
-  String get matchScoreDialogTitle => 'Enter result';
 
   @override
   String get matchResultReminderTitle => 'Type match result';
@@ -383,17 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineupUnsavedChangesDiscard => 'Don\'t save';
 
   @override
-  String get fineTypeDeleteIconLabel => 'Delete fine type';
-
-  @override
-  String get fineTypeDeleteTitle => 'Delete fine type?';
-
-  @override
-  String fineTypeDeleteMessage(String title) {
-    return 'Delete $title from the fine catalog?';
-  }
-
-  @override
   String get fineTypeDeleteFailureTitle => 'Could not delete fine type';
 
   @override
@@ -401,20 +326,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This fine type is already used by existing fines.';
 
   @override
-  String get fineTypeDeleteFailureMessage => 'Something went wrong. Try again.';
-
-  @override
   String get teamLogoEditButton => 'Change team logo';
 
   @override
   String get teamLogoEditTitle => 'Change team logo';
-
-  @override
-  String get teamLogoDesignTitle => 'Design your team logo';
-
-  @override
-  String get teamLogoDesignSubtitle =>
-      'Choose a background color and shape for your team logo';
 
   @override
   String get teamLogoBackgroundColor => 'Background color';
@@ -429,27 +344,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamLogoSave => 'Save logo';
 
   @override
-  String get teamLogoSaving => 'Saving logo...';
-
-  @override
   String get teamLogoSaveFailure => 'Could not save the team logo.';
 
   @override
   String get matchPollTitle => 'Player of the match';
-
-  @override
-  String get matchPollInstruction => 'Distribute votes with + and -';
-
-  @override
-  String matchPollTotalVotes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Total: $count votes',
-      one: 'Total: 1 vote',
-    );
-    return '$_temp0';
-  }
 
   @override
   String matchPollVoteCount(int count) {
@@ -524,12 +422,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventOpenTraining => 'Open training';
-
-  @override
-  String get eventDetailsMatch => 'Match details';
-
-  @override
-  String get eventDetailsTraining => 'Training details';
 
   @override
   String get eventTrainingTime => 'Training time';
@@ -674,31 +566,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchEventAddAction => '+ Add event';
 
   @override
-  String matchEventAssistedBy(String playerName) {
-    return 'Assisted by $playerName';
-  }
-
-  @override
   String matchEventPlayerOff(String playerName) {
     return 'Off: $playerName';
   }
 
   @override
-  String get mobilePayBoxTitle => 'MobilePay Box';
-
-  @override
   String get mobilePayBoxMissing => 'MobilePay Box missing';
-
-  @override
-  String get mobilePayBoxInstructions =>
-      'Paste the payment link from Share in your MobilePay Box. The short Box code cannot open a payment link.';
 
   @override
   String get mobilePayBoxOwnerRequired =>
       'The team owner must add the MobilePay Box payment link first.';
-
-  @override
-  String get mobilePayBoxEdit => 'Edit MobilePay Box link';
 
   @override
   String get mobilePayBoxAdd => 'Add Box link';
@@ -708,22 +585,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Paste the full MobilePay Box payment link. A short code such as 5289PN is not enough.';
 
   @override
-  String get mobilePayBoxSave => 'Save MobilePay Box';
-
-  @override
-  String get mobilePayBoxSaveFailed =>
-      'Could not save MobilePay Box. Try again.';
-
-  @override
   String get mobilePayOpenFailed =>
       'Could not open MobilePay. Check that the app is installed and try again.';
 
   @override
   String get mobilePayBoxLinkRequired =>
       'This Box has a short code instead of a payment link. Ask the team owner to edit the Box and paste its shared payment link.';
-
-  @override
-  String get mobilePayDeposit => 'Pay with MobilePay';
 
   @override
   String get mobilePayGoToBox => 'Go to MobilePay Box';
@@ -735,12 +602,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchRsvpQuestion => 'Are you coming?';
-
-  @override
-  String get matchRsvpHint => 'Let your team know.';
-
-  @override
-  String get matchRsvpAwaitingResponse => 'Awaiting response';
 
   @override
   String get matchRsvpConfirmed => 'You are registered for the match';
@@ -755,11 +616,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchRsvpCancel => 'Cancel attendance';
 
   @override
-  String matchRsvpAttendeeCount(int count) {
-    return '$count registered';
-  }
-
-  @override
   String get matchActionsMore => 'Match options';
 
   @override
@@ -767,19 +623,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchFabEnterResult => 'Enter match result';
-
-  @override
-  String get onboardingPositionTitle => 'Choose your position';
-
-  @override
-  String get onboardingPositionDescription => 'Tap your position on the pitch';
-
-  @override
-  String get onboardingSearchDescription =>
-      'Find your team before choosing your position.';
-
-  @override
-  String get onboardingSelectTeam => 'Select team';
 
   @override
   String get onboardingExit => 'Exit signup and log out';
@@ -859,36 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxTitle => 'Fine box';
 
   @override
-  String get fineBoxMyFines => 'My fines';
-
-  @override
-  String get fineBoxSegmentOverview => 'Overview';
-
-  @override
-  String get fineBoxSegmentFineTypes => 'Fine types';
-
-  @override
-  String get fineBoxSegmentFines => 'Fines';
-
-  @override
-  String get fineBoxHeroEyebrow => 'Team kitty';
-
-  @override
-  String get fineBoxCollected => 'Collected';
-
-  @override
   String get fineBoxOutstanding => 'Outstanding';
-
-  @override
-  String get fineBoxWithdrawn => 'Withdrawn';
-
-  @override
-  String get fineBoxInBoxNow => 'In the box right now';
-
-  @override
-  String fineBoxPaidPercent(int percent) {
-    return '$percent% of all fines paid';
-  }
 
   @override
   String get fineBoxGiveFine => 'Give fine';
@@ -897,26 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxDeposit => 'Deposit';
 
   @override
-  String get fineBoxAddEntry => 'New entry';
-
-  @override
-  String get fineBoxPodiumTitle => 'Fine leaders';
-
-  @override
-  String get fineBoxPodiumEmpty =>
-      'No outstanding fines. The squad has a clean sheet!';
-
-  @override
-  String get fineBoxActivityTitle => 'Activity';
-
-  @override
-  String get fineBoxActivityEmpty => 'No activity yet.';
-
-  @override
   String get fineBoxRecentEmpty => 'No fines given yet.';
-
-  @override
-  String get fineBoxCreateFineType => 'Create fine type';
 
   @override
   String get fineBoxCatalogTitle => 'Fine catalog';
@@ -930,22 +725,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fineBoxPersonalEyebrow => 'Your balance';
-
-  @override
-  String get fineBoxPersonalOwed => 'You owe the team';
-
-  @override
   String get fineBoxDebtFreeTitle => 'Debt free!';
 
   @override
   String get fineBoxDebtFreeBody =>
       'You have no unpaid fines. Keep it that way.';
-
-  @override
-  String fineBoxUnpaidCount(int count) {
-    return '$count unpaid';
-  }
 
   @override
   String get fineBoxStatFines => 'Fines';
@@ -954,30 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxStatPaid => 'Paid';
 
   @override
-  String get fineBoxUnpaidTitle => 'Unpaid fines';
-
-  @override
-  String get fineBoxSelectAll => 'Select all';
-
-  @override
-  String get fineBoxDeselectAll => 'Deselect all';
-
-  @override
-  String get fineBoxHistoryTitle => 'Previous fines';
-
-  @override
-  String get fineBoxPaidBadge => 'Paid';
-
-  @override
-  String fineBoxSelectedCount(int count) {
-    return '$count selected';
-  }
-
-  @override
   String get fineBoxMarkCashPaid => 'Or mark as paid in cash';
-
-  @override
-  String get fineBoxMobilePayConnected => 'MobilePay Box connected';
 
   @override
   String get matchTasksTitle => 'Tasks';
@@ -987,11 +748,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchTasksNextInLine => 'Next in line';
-
-  @override
-  String matchTasksUpNext(String names) {
-    return 'Then: $names';
-  }
 
   @override
   String get matchTasksOneOffBadge => 'This match only';
@@ -1111,9 +867,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamRoleNotPlaying => 'Not playing';
 
   @override
-  String get homeNotPlayingHint => 'You do not play matches';
-
-  @override
   String get fineBoxWithdraw => 'Withdraw';
 
   @override
@@ -1173,13 +926,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fineBoxSeeAll => 'See all';
 
   @override
-  String get fineBoxPlayersTitle => 'All players';
-
-  @override
   String get fineBoxAllFinesTitle => 'All fines';
-
-  @override
-  String get fineBoxAllPaid => 'All paid';
 
   @override
   String get fineBoxDeleteFine => 'Delete fine';
@@ -1289,9 +1036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiCouldNotFetchTheInviteLink => 'Could not fetch the invite link.';
 
   @override
-  String get uiLinkCopied => 'Link copied';
-
-  @override
   String uiJoinOnKopa(Object a, Object b) {
     return 'Join $a on Kopa: $b';
   }
@@ -1301,29 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the position. Try again.';
 
   @override
-  String get uiInviteYourTeam => 'Invite your team';
-
-  @override
-  String get uiCreateYourFootballTeamAndKeep =>
-      'Create your football team and keep players, matches and statistics in one place.';
-
-  @override
-  String get uiShareTheLinkWithThePlayers =>
-      'Share the link with the players so they can find the team.';
-
-  @override
   String get uiContinueToKopa => 'Continue to Kopa';
-
-  @override
-  String get uiAssociation => 'Association';
-
-  @override
-  String get uiYourTeamName => 'Your team name';
-
-  @override
-  String uiYouChose(Object a, Object b) {
-    return 'You chose: $a ($b)';
-  }
 
   @override
   String get ui7ASide => '7-a-side';
@@ -1332,65 +1054,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui11ASide => '11-a-side';
 
   @override
-  String get uiSearchResults => 'Search results';
-
-  @override
-  String uiTeamLeader(Object a) {
-    return 'Team leader: $a';
-  }
-
-  @override
-  String get uiTeamLeaderPending => 'Team leader: Pending';
-
-  @override
-  String uiMembers(Object a) {
-    return '$a members';
-  }
-
-  @override
-  String get uiTheInviteLinkCouldNotBe =>
-      'The invite link could not be fetched.';
-
-  @override
-  String get uiCopyLink => 'Copy link';
-
-  @override
   String get uiShareLink => 'Share link';
 
   @override
   String get uiBack => 'Back';
 
   @override
-  String uiStepOf(Object a, Object b) {
-    return 'Step $a of $b';
-  }
-
-  @override
   String get uiDbuConnected => 'DBU connected';
 
   @override
   String get uiTeamDataHasBeenImported => 'Team data has been imported';
-
-  @override
-  String get uiLogInThroughDbuToImport =>
-      'Log in through DBU to import team data';
-
-  @override
-  String get uiYourTeam => 'your team';
-
-  @override
-  String get uiYourTeam2 => 'Your team';
-
-  @override
-  String get uiWaitingForApproval => 'Waiting for approval';
-
-  @override
-  String uiYouHaveAskedToJoinYou(Object a) {
-    return 'You have asked to join $a. You will be notified when the team leader has accepted your request.';
-  }
-
-  @override
-  String get uiPending => 'Pending';
 
   @override
   String get uiCouldNotValidateTheInvitation =>
@@ -1440,31 +1113,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong. Please try again later.';
 
   @override
-  String get uiNoUserFound => 'No user found.';
-
-  @override
-  String get uiPracticalInformation => 'Practical information';
-
-  @override
-  String get uiRegisteredPlayers => 'Registered players';
-
-  @override
-  String get uiDate => 'Date';
-
-  @override
   String get uiTime => 'Time';
 
   @override
   String get uiLocation => 'Location';
-
-  @override
-  String get uiCountdown => 'Countdown';
-
-  @override
-  String get uiRegistrations => 'Registrations';
-
-  @override
-  String get uiMeetingTime => 'Meeting time';
 
   @override
   String get uiNotes => 'Notes';
@@ -1476,24 +1128,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiDeclined => 'Declined';
 
   @override
-  String get uiCouldNotUpdateTheApprovalTry =>
-      'Could not update the approval. Try again.';
-
-  @override
-  String get uiCouldNotApproveEveryoneTryAgain =>
-      'Could not approve everyone. Try again.';
-
-  @override
   String get uiCouldNotChangeTheVisibilityTry =>
       'Could not change the visibility. Try again.';
-
-  @override
-  String get uiInProgressOrFinished => 'In progress or finished';
-
-  @override
-  String uiDaysHours(Object a, Object b) {
-    return '$a days $b hours';
-  }
 
   @override
   String uiReject(Object a) {
@@ -1510,17 +1146,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No players are awaiting approval.';
 
   @override
-  String get uiNoPlayersHere => 'No players here.';
-
-  @override
   String get uiCouldNotSaveTheLineupTry =>
       'Could not save the lineup. Try again.';
 
   @override
   String get uiChoosePlayer => 'Choose player';
-
-  @override
-  String get uiEditLineup => 'Edit lineup';
 
   @override
   String uiEditFormation(Object a) {
@@ -1557,12 +1187,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiGk => 'GK';
-
-  @override
-  String get uiAm => 'AM';
-
-  @override
-  String get uiPl => 'PL';
 
   @override
   String get uiStandard7ASide => 'Standard 7-a-side';
@@ -1664,30 +1288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get relativeJustNow => 'Just now';
-
-  @override
-  String relativeMinutesAgo(int count) {
-    return '$count min ago';
-  }
-
-  @override
-  String get ui1HourAgo => '1 hour ago';
-
-  @override
-  String uiHoursAgo(Object a) {
-    return '$a hours ago';
-  }
-
-  @override
-  String get uiYesterday => 'Yesterday';
-
-  @override
-  String uiDaysAgo(Object a) {
-    return '$a days ago';
-  }
-
-  @override
   String get uiUserNotLoggedIn => 'User not logged in';
 
   @override
@@ -1700,40 +1300,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiProfile => 'Profile';
 
   @override
-  String get uiNoUpcomingMatch => 'No upcoming match';
-
-  @override
-  String get uiTheScheduleIsBeingUpdated => 'The schedule is being updated';
-
-  @override
   String get uiTeam => 'Team';
-
-  @override
-  String get uiOpponent => 'Opponent';
-
-  @override
-  String get uiNoMatch => 'No match';
-
-  @override
-  String get uiNoMatchPlanned => 'No match planned';
-
-  @override
-  String get uiNoLocation => 'No location';
-
-  @override
-  String get uiMap => 'Map ›';
 
   @override
   String get uiLatestMatch => 'Latest match';
 
   @override
   String get uiStandings => 'Standings';
-
-  @override
-  String get uiStatistics => 'Statistics';
-
-  @override
-  String get uiRegistered2 => 'registered';
 
   @override
   String get uiANewSeasonHasStartedAnd =>
@@ -1780,23 +1353,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiTeamKeyFigures => 'Team key figures';
 
   @override
-  String get uiTeamPointsAverage => 'Team points average';
-
-  @override
   String get uiTeamForm => 'Team form';
-
-  @override
-  String get uiGoalsScored => 'Goals scored';
-
-  @override
-  String get uiGoalsConceded => 'Goals conceded';
-
-  @override
-  String get uiSeeTheFormTableStreaksAnd =>
-      'See the form table, streaks and points.';
-
-  @override
-  String get uiYourStats => 'Your stats';
 
   @override
   String get uiForThisSeason => 'For this season.';
@@ -1894,22 +1451,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiLeading => 'Leading';
 
   @override
-  String get uiStable => 'Stable';
-
-  @override
-  String get uiLatestRound => 'Latest round';
-
-  @override
-  String get uiToFirstPlace => 'To first place';
-
-  @override
   String get uiMovement => 'Movement';
 
   @override
   String get uiTable => 'Table';
-
-  @override
-  String get uiSomethingWentWrong => 'Something went wrong.';
 
   @override
   String get uiNoPointsYetRecordMatchData =>
@@ -1922,16 +1467,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiTheTeamCompetition => 'The team competition';
 
   @override
-  String get uiWhoIsNinForm => 'Who is\nin form?';
+  String get uiWhoIsNinForm => 'Who is in form?';
 
   @override
   String get uiMatchDataStreaksAndBonusesIn =>
       'Match data, streaks and bonuses in one place.';
-
-  @override
-  String uiYouAreNoWith(Object a, Object b) {
-    return 'You are no. $a with $b.';
-  }
 
   @override
   String get uiChoosePosition => 'Choose position';
@@ -1952,34 +1492,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String uiPoints2(Object a) {
-    return 'points · $a';
-  }
-
-  @override
-  String get uiCouldNotLogInAutomatically => 'Could not log in automatically.';
-
-  @override
-  String get uiRegistrationFailedTryAgain => 'Registration failed. Try again.';
-
-  @override
-  String get uiPleaseEnterYourName => 'Please enter your name';
-
-  @override
   String get uiPleaseEnterYourEmail => 'Please enter your email';
-
-  @override
-  String get uiPleaseEnterAValidEmail => 'Please enter a valid email';
-
-  @override
-  String get uiPleaseEnterAPassword => 'Please enter a password';
-
-  @override
-  String get uiThePasswordMustBeAtLeast =>
-      'The password must be at least 6 characters';
-
-  @override
-  String get uiCreateUser => 'Create user';
 
   @override
   String get uiName => 'Name';
@@ -2015,31 +1528,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiTheFirstAndSecondTeamCannot =>
       'The first and second team cannot be the same.';
-
-  @override
-  String get uiAddPlayer => 'Add player';
-
-  @override
-  String get uiEGLarsLarsen => 'E.g. Lars Larsen';
-
-  @override
-  String get uiEGLarsExampleCom => 'E.g. lars@example.com';
-
-  @override
-  String get uiEnterThePlayerSName => 'Enter the player\'s name';
-
-  @override
-  String get uiEnterEmail => 'Enter email';
-
-  @override
-  String get uiEnterAValidEmail => 'Enter a valid email';
-
-  @override
-  String get uiPleaseEnterNameAndEmail => 'Please enter name and email.';
-
-  @override
-  String get uiThePlayerIsAlreadyInThe =>
-      'The player is already in the squad. Enter another name and/or email.';
 
   @override
   String get uiNoStandingsAvailable => 'No standings available';
@@ -2089,43 +1577,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Overall, player of the match, goals, assists, cards and fines in one internal season battle.';
 
   @override
-  String get uiTitle => 'Title';
-
-  @override
-  String get uiEGArrivedLate => 'E.g. \"Arrived late\"';
-
-  @override
   String get uiEG100 => 'E.g. 100';
-
-  @override
-  String get uiEnterATitleForTheFine => 'Enter a title for the fine type';
-
-  @override
-  String get uiEnterTheDefaultAmountForThe =>
-      'Enter the default amount for the fine type';
-
-  @override
-  String get uiTheFineTypeAlreadyExistsPlease =>
-      'The fine type already exists. Please enter another title.';
 
   @override
   String get uiRegistrationFailed => 'Registration failed';
 
   @override
-  String get uiYouHaveJoinedTheTeam => 'You have joined the team!';
-
-  @override
-  String get uiBecomePartOf => 'Become part of';
-
-  @override
   String get uiPleaseEnterYourPassword => 'Please enter your password';
-
-  @override
-  String get uiPasswordMustBeAtLeast6 =>
-      'Password must be at least 6 characters';
-
-  @override
-  String get uiCreateAccount2 => 'CREATE ACCOUNT';
 
   @override
   String get uiLoginFailed => 'Login failed';
@@ -2134,39 +1592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiLogIn => 'Log in';
 
   @override
-  String get uiLogIn2 => 'LOG IN';
-
-  @override
-  String get uiDonTHaveAnAccountSign => 'Don\'t have an account? Sign up here';
-
-  @override
-  String get uiNo => 'No. -';
-
-  @override
-  String get uiMatchHistory => 'Match history';
-
-  @override
   String get uiNoMatchesFound => 'No matches found.';
-
-  @override
-  String uiSeason(Object a) {
-    return 'Season $a';
-  }
-
-  @override
-  String get uiLineup => 'Lineup';
-
-  @override
-  String get uiHideLineupFromPlayers => 'Hide lineup from players';
-
-  @override
-  String get uiShowLineupToPlayers => 'Show lineup to players';
-
-  @override
-  String get uiNoBench => 'No bench';
-
-  @override
-  String get uiOnTheBench => 'On the bench:';
 
   @override
   String get uiGoalkeeper => 'Goalkeeper';
@@ -2184,34 +1610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get squadNoPosition => 'No position';
 
   @override
-  String get uiNoEventsRecorded => 'No events recorded';
-
-  @override
-  String get uiYellowCards => 'Yellow cards';
-
-  @override
-  String get uiRedCards => 'Red cards';
-
-  @override
-  String get uiRegistered3 => 'Registered';
-
-  @override
-  String get uiNoRegisteredPlayersYet => 'No registered players yet.';
-
-  @override
-  String get uiNoEventsRecorded2 => 'No events recorded.';
-
-  @override
-  String get uiPoll => 'Poll';
-
-  @override
-  String get uiMatchRating => 'Match rating';
-
-  @override
   String get uiMatchEvents => 'Match events';
-
-  @override
-  String get uiNoMatchEventsRecordedYet => 'No match events recorded yet.';
 
   @override
   String get ui3Months => '3 months';
@@ -2244,15 +1643,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiStillToBePaid => 'Still to be paid';
 
   @override
-  String get uiSelectedAmountToDeposit => 'Selected amount to deposit';
-
-  @override
-  String get uiFineType => 'Fine type';
-
-  @override
-  String get uiPleaseChooseAFineToPay => 'Please choose a fine to pay.';
-
-  @override
   String get uiAmountToDeposit => 'Amount to deposit';
 
   @override
@@ -2271,9 +1661,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiLoading => 'Loading';
-
-  @override
-  String get uiNoStatisticsAvailable => 'No statistics available';
 
   @override
   String get uiCouldNotProcessTheRequest2 => 'Could not process the request.';
@@ -2295,37 +1682,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uiAssignFines => 'Assign fines';
-
-  @override
-  String get uiNoFineTypesFound => 'No fine types found.';
-
-  @override
   String get uiAddNoteOptional => 'Add note (optional)';
 
   @override
-  String get uiNoFinesWereAssignedPleaseChoose =>
-      'No fines were assigned. Please choose at least one player.';
-
-  @override
-  String get uiPolls => 'Polls';
-
-  @override
   String get uiCouldNotFetchPolls => 'Could not fetch polls.';
-
-  @override
-  String get uiNoPollsFound => 'No polls found.';
-
-  @override
-  String uiVotes2(Object a) {
-    return '$a votes';
-  }
-
-  @override
-  String get uiUnknownMatch => 'Unknown match';
-
-  @override
-  String get uiTeamStats => 'Team stats';
 
   @override
   String get uiWon => 'Won';
@@ -2335,9 +1695,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiLost => 'Lost';
-
-  @override
-  String get uiGoalDifference => 'Goal difference';
 
   @override
   String get uiCouldNotCreateThePoll => 'Could not create the poll.';
@@ -2373,9 +1730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uiFinished => 'Finished';
-
-  @override
   String get uiBringYourTeamNtogether => 'Bring your team\ntogether';
 
   @override
@@ -2388,9 +1742,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiShowFullTable => 'SHOW FULL TABLE';
 
   @override
-  String get uiTotalFines => 'Total fines';
-
-  @override
   String get uiNoRanking => 'No ranking';
 
   @override
@@ -2400,9 +1751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiSomethingWentWrongDuringRegistrationTry =>
       'Something went wrong during registration. Try again.';
-
-  @override
-  String get uiAddNewPlayer => 'Add new player';
 
   @override
   String get uiCouldNotFetchSeasons => 'Could not fetch seasons';
@@ -2437,7 +1785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiLoginFailedPleaseCheckYourCredentials =>
-      'Login failed. Please check your credentials.';
+      'Wrong email or password';
 
   @override
   String get uiRegistrationFailedPleaseTryAgain =>
@@ -2476,16 +1824,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uiShield7 => 'Shield 7';
-
-  @override
   String uiTeamLeaderNames(Object a) {
     return 'Team leader: $a';
   }
 
   @override
   String get uiLandingIntro =>
-      'Get a full overview of your matches, lineups, fine box and team communication.';
+      'Matches, line-ups and the fine box. Your place is ready.';
 
   @override
   String get uiNewSeasonBody =>
@@ -2504,16 +1849,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String uiManyEvents(Object a) {
     return '$a events';
-  }
-
-  @override
-  String uiOneMatch(Object a) {
-    return '$a match';
-  }
-
-  @override
-  String uiManyMatches(Object a) {
-    return '$a matches';
   }
 
   @override
@@ -2572,9 +1907,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiPositionShortDefender => 'D';
-
-  @override
-  String get uiPositionShortWing => 'W';
 
   @override
   String get uiPositionShortForward => 'F';
@@ -2668,18 +2000,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultLetterLoss => 'L';
 
   @override
-  String get statisticsInFormTitle => 'In-form';
-
-  @override
   String get statisticsAssists => 'Assists';
 
   @override
   String get statisticsFormTitle => 'Form';
-
-  @override
-  String statisticsFormHint(int count) {
-    return 'Last $count · newest on the right';
-  }
 
   @override
   String get statisticsNoFormYet => 'No matches played yet.';
@@ -2740,7 +2064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inFormPointsSystemIntro =>
-      'Your points depend on the position you played. Defenders earn more for clean sheets, attackers for goals and assists.';
+      'Your points depend on the position you played.';
 
   @override
   String get inFormPointsSystemExtras =>
@@ -2748,9 +2072,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inFormMatches => 'Matches';
-
-  @override
-  String get inFormBonuses => 'Bonuses';
 
   @override
   String get inFormHome => 'Home';
@@ -3246,13 +2567,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The fine could not be marked as paid. Try again.';
 
   @override
-  String get fineBoxHeroSeePlayers => 'See every player\'s fines';
-
-  @override
-  String get fineBoxPodiumNoFines =>
-      'No fines yet. The leaderboard fills up once the first fines are given.';
-
-  @override
   String get fineDetailPlayer => 'Player';
 
   @override
@@ -3275,9 +2589,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fineDetailClose => 'Close';
-
-  @override
-  String get fineAssignMatchLabel => 'Match';
 
   @override
   String get fineAssignNoMatch => 'No match';
@@ -3402,10 +2713,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchSquadAvailableTitle => 'You\'re available';
 
   @override
-  String get matchSquadAvailableBody =>
-      'The coach picks the team. Withdraw if you can\'t make it.';
-
-  @override
   String get matchSquadSelectedStatus => 'Selected';
 
   @override
@@ -3413,22 +2720,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchSquadWithdraw => 'Withdraw';
-
-  @override
-  String get matchSquadUndoWithdraw => 'I can make it after all';
-
-  @override
-  String get matchSquadPick => 'Select';
-
-  @override
-  String get matchSquadUnpick => 'Remove from team';
-
-  @override
-  String get matchSquadNoneSelected => 'Nobody is selected yet.';
-
-  @override
-  String get matchSquadSelectFailed =>
-      'The player could not be selected. Try again.';
 
   @override
   String get settingsMeetingTimeSection => 'Meeting time';
@@ -3534,11 +2825,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsSignupLimitSummary(int count) {
     return 'max $count';
-  }
-
-  @override
-  String matchWaitlistPosition(int position) {
-    return 'Waitlist #$position';
   }
 
   @override
@@ -3779,9 +3065,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The messaging app could not be opened.';
 
   @override
-  String get matchTasksYours => 'Your task';
-
-  @override
   String get matchTasksHandOverHint =>
       'Tap a player to hand the task over. The queue moves on by itself once the match is played. If somebody else did it, pick them here: they move to the back, and whoever should have done it is first in line next time.';
 
@@ -3789,32 +3072,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchRsvpYouAreSelected => 'You\'re selected';
 
   @override
-  String get matchRsvpYouAreNotSelected => 'You\'re not selected';
-
-  @override
   String get matchRsvpAvailabilityQuestion => 'Can you play?';
-
-  @override
-  String get matchRsvpAvailabilityHint =>
-      'The coach picks the team from the available players.';
-
-  @override
-  String get matchRsvpAvailableAccept => 'Yes, I\'m available';
-
-  @override
-  String get matchRsvpAvailableOption => 'I\'m available';
-
-  @override
-  String get homeSignupsSelected => 'selected';
-
-  @override
-  String get homeSignupsAvailable => 'available';
-
-  @override
-  String get matchSquadTabLabel => 'Squad';
-
-  @override
-  String get matchInfoYourStatus => 'Your status';
 
   @override
   String matchSelectedCount(int count) {
@@ -3828,4 +3086,1526 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchSelectAll => 'Select everybody';
+
+  @override
+  String get matchFactMeet => 'Meet';
+
+  @override
+  String get matchFactKickOff => 'Kick-off';
+
+  @override
+  String get matchFactTrainingStart => 'Training starts';
+
+  @override
+  String get matchFactPlace => 'Place';
+
+  @override
+  String matchFactOpenMap(String place) {
+    return '$place, open map';
+  }
+
+  @override
+  String get matchAnswerComing => 'I\'m coming';
+
+  @override
+  String get matchAnswerCanPlay => 'I can play';
+
+  @override
+  String get matchAnswerWaitlist => 'Waitlist';
+
+  @override
+  String get matchAnswerIn => 'You\'re in';
+
+  @override
+  String get matchAnswerOut => 'Not coming';
+
+  @override
+  String get matchAnswerNotSelected => 'Not selected';
+
+  @override
+  String get matchAnswerLeaveTitle => 'Withdraw from this match?';
+
+  @override
+  String get matchAnswerLeaveBody =>
+      'You lose your place, and it can go to somebody else.';
+
+  @override
+  String matchAnswerSeeWho(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count are in, see who',
+      one: '1 is in, see who',
+      zero: 'Nobody is in yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String amountKroner(int amount) {
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString kr.';
+  }
+
+  @override
+  String get fineBoxInBox => 'In the box';
+
+  @override
+  String get fineBoxWhenAllPaid => 'When everything is paid';
+
+  @override
+  String get seeMore => 'See more';
+
+  @override
+  String get statisticsTabPersonal => 'Personal';
+
+  @override
+  String get statisticsTabTeam => 'Team';
+
+  @override
+  String get statisticsTabPlayers => 'Players';
+
+  @override
+  String get statisticsTabInForm => 'In form';
+
+  @override
+  String get statisticsYourSeason => 'Your season';
+
+  @override
+  String get statisticsCompare => 'Compare';
+
+  @override
+  String statisticsCompareWith(String name) {
+    return 'Compare with $name';
+  }
+
+  @override
+  String statisticsCompareRow(String label, int own, String name, int other) {
+    return '$label: you have $own, $name has $other';
+  }
+
+  @override
+  String get statisticsYou => 'You';
+
+  @override
+  String statisticsRank(int rank) {
+    return 'No. $rank';
+  }
+
+  @override
+  String statisticsRankShared(int rank) {
+    return 'Joint no. $rank';
+  }
+
+  @override
+  String statisticsOnTheTeam(String rank) {
+    return '$rank on the team';
+  }
+
+  @override
+  String get statisticsNobodyYet => 'Nobody on the team yet';
+
+  @override
+  String statisticsOutOf(int count) {
+    return 'Out of $count';
+  }
+
+  @override
+  String statisticsYellowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yellow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statisticsRedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count red',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsYourMatches => 'Your matches';
+
+  @override
+  String get statisticsLegendPlayed => 'Played';
+
+  @override
+  String get statisticsLegendAssist => 'Assist';
+
+  @override
+  String get statisticsLegendAbsent => 'Absent';
+
+  @override
+  String get statisticsYouWereAbsent => 'You did not play';
+
+  @override
+  String get statisticsYouPlayed => 'You played';
+
+  @override
+  String statisticsGoalCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statisticsAssistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assists',
+      one: '1 assist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsWasPlayerOfTheMatch => 'player of the match';
+
+  @override
+  String get statisticsFilterAll => 'All matches';
+
+  @override
+  String get statisticsFilterWithYou => 'With you';
+
+  @override
+  String get statisticsFilterWithoutYou => 'Without you';
+
+  @override
+  String statisticsInMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return 'from $_temp0';
+  }
+
+  @override
+  String get statisticsPoints => 'points';
+
+  @override
+  String get statisticsWon => 'won';
+
+  @override
+  String get statisticsDrawn => 'drawn';
+
+  @override
+  String get statisticsLost => 'lost';
+
+  @override
+  String get statisticsGoalDifference => 'Goal difference';
+
+  @override
+  String get statisticsCleanSheets => 'Clean sheets';
+
+  @override
+  String get statisticsScoredAverage => 'Scored per match';
+
+  @override
+  String get statisticsConcededAverage => 'Conceded per match';
+
+  @override
+  String get statisticsGoalsByMatch => 'Goals, match by match';
+
+  @override
+  String statisticsMatchesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'matches',
+      one: 'match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsScored => 'scored';
+
+  @override
+  String get statisticsConceded => 'conceded';
+
+  @override
+  String statisticsChartRange(int from, int to, int total) {
+    return 'Match $from–$to of $total';
+  }
+
+  @override
+  String get statisticsChartOlder => 'Older matches';
+
+  @override
+  String get statisticsChartNewer => 'Newer matches';
+
+  @override
+  String get statisticsPlayedAll => 'You have played every match.';
+
+  @override
+  String get statisticsPlayedNone => 'You have not played a match yet.';
+
+  @override
+  String get statisticsEmptyHint =>
+      'The numbers appear once the first result is in.';
+
+  @override
+  String get statisticsNoneInSeason => 'None yet';
+
+  @override
+  String inFormUpTo(String points, int rank) {
+    return '$points behind no. $rank';
+  }
+
+  @override
+  String inFormDownTo(String points, int rank) {
+    return '$points ahead of no. $rank';
+  }
+
+  @override
+  String inFormLevelWith(int rank) {
+    return 'Level with no. $rank';
+  }
+
+  @override
+  String get inFormYourLatestMatch => 'Your latest match';
+
+  @override
+  String get inFormFilter => 'Filter the table';
+
+  @override
+  String get inFormLatest => 'Latest';
+
+  @override
+  String get inFormUpToFirst => 'Behind no. 1';
+
+  @override
+  String get inFormFirstPlace => 'First place';
+
+  @override
+  String inFormRowLabel(String name, int rank, String points) {
+    return '$name, no. $rank, $points points. See the matches';
+  }
+
+  @override
+  String homeTwoMonths(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String homeWeekLabel(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get homeEventStarted => 'On now';
+
+  @override
+  String get homeCountdownDaysUnit => 'd';
+
+  @override
+  String get homeCountdownMinutesUnit => 'm';
+
+  @override
+  String homeCountdownLabel(int days, int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'In $_temp0, $_temp1 and $_temp2';
+  }
+
+  @override
+  String homeOpenEvent(String event, String date) {
+    return '$event, $date. See more';
+  }
+
+  @override
+  String matchVersus(String home, String away) {
+    return '$home v $away';
+  }
+
+  @override
+  String get homeTasksTitle => 'Waiting for you';
+
+  @override
+  String homeTaskResult(String opponent) {
+    return 'Result against $opponent';
+  }
+
+  @override
+  String homeTaskDebt(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String homeTaskFines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fines',
+      one: '1 fine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTaskPay => 'Pay';
+
+  @override
+  String homeTaskJoin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players want to join the team',
+      one: '1 player wants to join the team',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTaskJoinHint => 'Waiting for approval';
+
+  @override
+  String get homeTaskReply => 'Answer';
+
+  @override
+  String get homePersonalStats => 'Your match';
+
+  @override
+  String homeVotesOf(int votes, int total) {
+    return '$votes of $total votes';
+  }
+
+  @override
+  String get homeStatGoals => 'Goals';
+
+  @override
+  String get homeStatAssists => 'Assists';
+
+  @override
+  String get homeStatForm => 'In form';
+
+  @override
+  String get homeStatRank => 'Ranking';
+
+  @override
+  String get homeStatMatches => 'Matches';
+
+  @override
+  String get homeStatVotes => 'Votes';
+
+  @override
+  String homeStatVoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Votes',
+      one: 'Vote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStatCards => 'Cards';
+
+  @override
+  String homeRank(int rank) {
+    return 'No. $rank in the team';
+  }
+
+  @override
+  String homeRankShared(int rank) {
+    return 'Joint no. $rank in the team';
+  }
+
+  @override
+  String get homeYourStatistics => 'Your statistics';
+
+  @override
+  String homeUnitGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'goals',
+      one: 'goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitAssists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'assists',
+      one: 'assist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'matches',
+      one: 'match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'votes',
+      one: 'vote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cards',
+      one: 'card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitYellowCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'yellow cards',
+      one: 'yellow card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitRedCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'red cards',
+      one: 'red card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNoRedCards => 'No red cards';
+
+  @override
+  String get homeNoYellowCards => 'No yellow cards';
+
+  @override
+  String get homeNoCards => 'Neither yellow nor red';
+
+  @override
+  String homeCardsSplit(int yellow, int red) {
+    return '$yellow yellow and $red red';
+  }
+
+  @override
+  String get homeFormSeason => 'In form this season';
+
+  @override
+  String homeRankNumber(int rank) {
+    return '#$rank';
+  }
+
+  @override
+  String get homeRankUnit => 'in the team';
+
+  @override
+  String homeMatchesOfTeam(int total) {
+    return 'Of the team\'s $total';
+  }
+
+  @override
+  String homePlayerOfTheMatchTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Player of the match $count times',
+      one: 'Player of the match once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFineBox => 'Fine box';
+
+  @override
+  String matchListToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String matchListTomorrow(String date) {
+    return 'Tomorrow, $date';
+  }
+
+  @override
+  String get matchListResult => 'Result';
+
+  @override
+  String matchListMeet(String time) {
+    return 'meet $time';
+  }
+
+  @override
+  String matchAnswerDoneMeet(String time, String place) {
+    return 'Meet at $time, $place';
+  }
+
+  @override
+  String matchAnswerDoneStart(String time, String place) {
+    return 'We start at $time, $place';
+  }
+
+  @override
+  String get matchAnswerDoneAvailable =>
+      'You will hear when the team is picked';
+
+  @override
+  String get matchAnswerDoneOut => 'The team leader can see it now';
+
+  @override
+  String get matchAnswerDoneWaitlist => 'You are on the waitlist';
+
+  @override
+  String matchAnswerDoneWaitlistPlace(int position) {
+    return 'You are no. $position and move up if somebody drops out';
+  }
+
+  @override
+  String get matchAnswerSaveFailed =>
+      'Your answer could not be saved. Try again.';
+
+  @override
+  String get matchAnswerYesCanPlay => 'Yes, I can play';
+
+  @override
+  String get afterMatchScoreTitle => 'How did it go?';
+
+  @override
+  String afterMatchScoreMatch(String home, String away, String date) {
+    return '$home v $away, $date';
+  }
+
+  @override
+  String afterMatchMoreGoals(String team) {
+    return 'More goals for $team';
+  }
+
+  @override
+  String afterMatchFewerGoals(String team) {
+    return 'Fewer goals for $team';
+  }
+
+  @override
+  String afterMatchSaveScore(String score) {
+    return 'Save $score';
+  }
+
+  @override
+  String afterMatchProgress(int step) {
+    return 'Step $step of 3';
+  }
+
+  @override
+  String get afterMatchScorerTitle => 'Who scored?';
+
+  @override
+  String get afterMatchScorerHint => 'Choose the scorer, one goal at a time.';
+
+  @override
+  String get afterMatchAssistTitle => 'Who set it up?';
+
+  @override
+  String afterMatchAssistHint(String name) {
+    return '$name scored. Tap who set it up.';
+  }
+
+  @override
+  String afterMatchGoalOf(int number, int total) {
+    return 'Goal $number of $total';
+  }
+
+  @override
+  String afterMatchGoalsGiven(int given, int total) {
+    return '$given of $total goals';
+  }
+
+  @override
+  String afterMatchGoalWithAssist(String scorer, String assist) {
+    return '$scorer, assist $assist';
+  }
+
+  @override
+  String afterMatchGoalNoAssist(String scorer) {
+    return '$scorer, no assist';
+  }
+
+  @override
+  String afterMatchBallGiven(int number, String goal) {
+    return 'Goal $number: $goal. Change the goal';
+  }
+
+  @override
+  String afterMatchBallEmpty(int number) {
+    return 'Goal $number has no scorer';
+  }
+
+  @override
+  String afterMatchTooManyGoals(int given, int total, int extra) {
+    String _temp0 = intl.Intl.pluralLogic(
+      extra,
+      locale: localeName,
+      other: '$extra',
+      one: 'one',
+    );
+    return '$given goals have a scorer, but you scored $total. Take $_temp0 away.';
+  }
+
+  @override
+  String get afterMatchUndo => 'Undo';
+
+  @override
+  String get afterMatchLaterHint =>
+      'Minutes and cards can be added afterwards.';
+
+  @override
+  String get afterMatchContinue => 'Continue';
+
+  @override
+  String afterMatchContinueUnnamed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue, $count goals without a name',
+      one: 'Continue, 1 goal without a name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get afterMatchNoAssist => 'No assist';
+
+  @override
+  String get afterMatchSkipAssists => 'Skip for the rest of the goals';
+
+  @override
+  String get afterMatchAskAssists => 'Ask about assists again';
+
+  @override
+  String get afterMatchRemoveGoal => 'Remove the goal';
+
+  @override
+  String get afterMatchVoteTitle => 'Player of the match?';
+
+  @override
+  String get afterMatchVoteHint =>
+      'Go round the changing room. One tap is one vote.';
+
+  @override
+  String get afterMatchSkip => 'Skip';
+
+  @override
+  String afterMatchCrown(String name) {
+    return 'Choose $name';
+  }
+
+  @override
+  String afterMatchCrownMany(int count) {
+    return 'Choose $count players';
+  }
+
+  @override
+  String get afterMatchPickPlayer => 'Choose a player';
+
+  @override
+  String afterMatchAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String afterMatchWin(String opponent) {
+    return 'Win against $opponent';
+  }
+
+  @override
+  String afterMatchLoss(String opponent) {
+    return 'Defeat to $opponent';
+  }
+
+  @override
+  String afterMatchDraw(String opponent) {
+    return 'Draw with $opponent';
+  }
+
+  @override
+  String afterMatchWinners(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Players of the match',
+      one: 'Player of the match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get afterMatchGoals => 'Goals';
+
+  @override
+  String get afterMatchAssists => 'Assists';
+
+  @override
+  String get afterMatchGiveFines => 'Give fines';
+
+  @override
+  String get afterMatchDone => 'Done';
+
+  @override
+  String get afterMatchPlayersFailed =>
+      'The result is saved, but the players could not be fetched. Try again.';
+
+  @override
+  String get afterMatchGoalsFailed =>
+      'The goals could not be saved. Try again.';
+
+  @override
+  String get afterMatchGoalsFromOthers =>
+      'Somebody else has also added goals to the match. Look them through.';
+
+  @override
+  String get afterMatchVoteFailed => 'The votes could not be saved. Try again.';
+
+  @override
+  String get afterMatchVoteFromOthers =>
+      'Somebody else has already saved votes. They are shown here, and you can change them.';
+
+  @override
+  String get afterMatchLeaveTitle => 'Close without saving?';
+
+  @override
+  String get afterMatchLeaveBody => 'What you have not saved yet will be lost.';
+
+  @override
+  String get afterMatchStay => 'Stay';
+
+  @override
+  String get afterMatchLeave => 'Close';
+
+  @override
+  String matchVotesOf(int votes, int total) {
+    return '$votes of $total votes';
+  }
+
+  @override
+  String get matchTeamTitle => 'The team';
+
+  @override
+  String get matchTimelineEdit => 'Edit';
+
+  @override
+  String get matchTimelineEditDone => 'Done';
+
+  @override
+  String matchTimelineAssist(String name) {
+    return 'Assist: $name';
+  }
+
+  @override
+  String get matchTeamEmpty => 'Nobody is registered for the match.';
+
+  @override
+  String get fineYou => 'You';
+
+  @override
+  String get fineToday => 'today';
+
+  @override
+  String get fineYesterday => 'yesterday';
+
+  @override
+  String fineOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String fineUnpaidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unpaid fines',
+      one: '1 unpaid fine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finePayWithMobilePay => 'Pay with MobilePay';
+
+  @override
+  String get finePayTitle => 'Pay fines';
+
+  @override
+  String get fineUnpaid => 'Unpaid';
+
+  @override
+  String get fineTeamBox => 'The team\'s box';
+
+  @override
+  String get fineYours => 'Your fines';
+
+  @override
+  String get fineOthers => 'Others\' fines';
+
+  @override
+  String get fineOthersOwing => 'Others who still owe';
+
+  @override
+  String get fineOthersPaid => 'Everyone else has paid';
+
+  @override
+  String get fineRecent => 'Latest fines';
+
+  @override
+  String get fineRemind => 'Remind';
+
+  @override
+  String get fineReminded => 'Sent';
+
+  @override
+  String fineRemindPlayer(String name) {
+    return 'Remind $name';
+  }
+
+  @override
+  String get fineRemindFailed => 'The reminder could not be sent. Try again.';
+
+  @override
+  String get fineMarkPaidShort => 'Mark paid';
+
+  @override
+  String get fineShowFewer => 'Show fewer';
+
+  @override
+  String get fineAdministration => 'Administration';
+
+  @override
+  String get fineLinkTitle => 'MobilePay link';
+
+  @override
+  String get fineLinkSubtitle => 'Where fines are paid';
+
+  @override
+  String get fineLinkIntro => 'Players come here when they tap Pay.';
+
+  @override
+  String get fineLinkLabel => 'The team\'s link';
+
+  @override
+  String get fineLinkHint => 'Paste the link from MobilePay';
+
+  @override
+  String get fineLinkHelp => 'Find it in MobilePay under the team\'s Box';
+
+  @override
+  String get fineLinkWrongHost => 'The link must be from mobilepay.dk';
+
+  @override
+  String get fineLinkSave => 'Save link';
+
+  @override
+  String get fineLinkSaveFailed => 'The link could not be saved. Try again.';
+
+  @override
+  String get fineLinkSaved => 'The link is saved';
+
+  @override
+  String get fineLinkSavedBody => 'New payments go here';
+
+  @override
+  String get fineLinkBack => 'Back to the fine box';
+
+  @override
+  String get fineTypesTitle => 'Fine types';
+
+  @override
+  String get fineTypesIntro =>
+      'Tap a fine to change its price. It only applies to new fines.';
+
+  @override
+  String fineTypesCount(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count types',
+      one: '1 type',
+    );
+    return '$_temp0, $price';
+  }
+
+  @override
+  String fineTypesPriceRange(int min, int max) {
+    return '$min to $max kr.';
+  }
+
+  @override
+  String get fineTypesNone => 'None yet';
+
+  @override
+  String get fineTypeNew => 'New fine type';
+
+  @override
+  String get fineTypeNameLabel => 'What is the fine for?';
+
+  @override
+  String get fineTypeNameHint => 'E.g. forgot the ball';
+
+  @override
+  String get fineTypeAdd => 'Add';
+
+  @override
+  String get fineTypePrice => 'Price in kroner';
+
+  @override
+  String get finePriceLess => '5 kroner less';
+
+  @override
+  String get finePriceMore => '5 kroner more';
+
+  @override
+  String fineTypeDeleted(String title) {
+    return '$title is deleted';
+  }
+
+  @override
+  String get fineTypePriceFailed => 'The price could not be saved. Try again.';
+
+  @override
+  String get fineTypeCreateFailed =>
+      'The fine type could not be created. Try again.';
+
+  @override
+  String get fineTypeExists => 'That fine type already exists.';
+
+  @override
+  String get fineUndo => 'Undo';
+
+  @override
+  String get fineAdminsTitle => 'Fine admins';
+
+  @override
+  String get fineAdminsIntro =>
+      'They can give fines, mark them as paid and change the MobilePay link.';
+
+  @override
+  String get fineAdminBadge => 'Fine admin';
+
+  @override
+  String get fineAdminsSaveFailed =>
+      'The change could not be saved. Try again.';
+
+  @override
+  String fineNamesTwo(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String fineNamesMore(String names, int count) {
+    return '$names and $count others';
+  }
+
+  @override
+  String get fineDepositSubtitle => 'Put money in the box';
+
+  @override
+  String get fineWithdrawSubtitle => 'When you spend from the box';
+
+  @override
+  String get fineSpendingTitle => 'Spending';
+
+  @override
+  String get fineSpendingSubtitle => 'What the money went to';
+
+  @override
+  String get fineSpendingEmpty => 'Nothing has been spent from the box yet.';
+
+  @override
+  String get fineGiveTitle => 'Give fines';
+
+  @override
+  String get fineGivePickFine => 'Pick a fine';
+
+  @override
+  String get fineGivePickPlayers => 'Pick players';
+
+  @override
+  String get fineGiveWho => 'Who gets it?';
+
+  @override
+  String fineGiveButton(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fines',
+      one: '1 fine',
+    );
+    return 'Give $_temp0, $amount';
+  }
+
+  @override
+  String get fineGiveAddNote => 'Add note';
+
+  @override
+  String get fineGiveFailed => 'The fines could not be given. Try again.';
+
+  @override
+  String fineGivePartlyFailed(String fines) {
+    return '$fines was not given. The rest were. Try again.';
+  }
+
+  @override
+  String fineGivenTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fines are given',
+      one: '1 fine is given',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fineGivenBody(String amount) {
+    return '$amount in total. The players will be told shortly.';
+  }
+
+  @override
+  String get fineGiveUndoFailed =>
+      'Some of the fines could not be undone. Try again.';
+
+  @override
+  String get fineDone => 'Done';
+
+  @override
+  String get fineAdminsSubtitle => 'Who can give fines';
+
+  @override
+  String get squadEditPlayer => 'Edit';
+
+  @override
+  String get startProgress => 'Progress';
+
+  @override
+  String get startShowPassword => 'Show password';
+
+  @override
+  String get startHidePassword => 'Hide password';
+
+  @override
+  String startInvitedTitle(String team) {
+    return '$team has a place for you';
+  }
+
+  @override
+  String get startInvitedText =>
+      'Create an account and you are on the team right away.';
+
+  @override
+  String get startTakePlace => 'Take the place';
+
+  @override
+  String get startHaveAccount => 'I already have an account';
+
+  @override
+  String get startLoginTitle => 'Welcome back';
+
+  @override
+  String get startNewHere => 'New to Kopa? Create an account';
+
+  @override
+  String get startEmailHint => 'name@example.com';
+
+  @override
+  String get startNameTitle => 'What is your name?';
+
+  @override
+  String get startNameHint => 'First and last name';
+
+  @override
+  String startAccountTitle(String name) {
+    return 'Hi $name. Create your login';
+  }
+
+  @override
+  String get startPasswordRule => 'At least 6 characters';
+
+  @override
+  String get startChooseTitle => 'Do you already have a team?';
+
+  @override
+  String get startSearchTitle => 'Find your team';
+
+  @override
+  String get startSearchHint => 'Name of the team';
+
+  @override
+  String startTeamPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startTeamLeaderName(String name) {
+    return 'Team leader $name';
+  }
+
+  @override
+  String get startPositionTitle => 'Where do you play?';
+
+  @override
+  String get startPositionHint => 'Tap your place';
+
+  @override
+  String get startSendRequest => 'Send request';
+
+  @override
+  String get startCreateTeam => 'Create the team';
+
+  @override
+  String get startEnterTeam => 'Join the team';
+
+  @override
+  String get startTeamTitle => 'What is the team called?';
+
+  @override
+  String get startTeamHint => 'Write the name of the team';
+
+  @override
+  String get startTeamFormat => 'Players on the pitch';
+
+  @override
+  String get startDbuTitle => 'Get the team from DBU';
+
+  @override
+  String get startDbuText => 'Log in with DBU and we fetch the team\'s data.';
+
+  @override
+  String get startLogoTitle => 'Give the team a badge';
+
+  @override
+  String get teamColorGreen => 'Green';
+
+  @override
+  String get teamColorBlue => 'Blue';
+
+  @override
+  String get teamColorRed => 'Red';
+
+  @override
+  String get teamColorOrange => 'Orange';
+
+  @override
+  String get teamColorYellow => 'Yellow';
+
+  @override
+  String get teamColorBlack => 'Black';
+
+  @override
+  String get teamColorCurrent => 'Current colour';
+
+  @override
+  String get teamShapeCircle => 'Circle';
+
+  @override
+  String get teamShapeSquare => 'Square';
+
+  @override
+  String get teamShapeShield => 'Shield';
+
+  @override
+  String get teamShapeRounded => 'Rounded';
+
+  @override
+  String get teamPatternSolid => 'Plain';
+
+  @override
+  String get teamPatternVertical => 'Vertical';
+
+  @override
+  String get teamPatternHorizontal => 'Horizontal';
+
+  @override
+  String get teamPatternGradient => 'Fade';
+
+  @override
+  String get startWaitTitle => 'You are almost on the team';
+
+  @override
+  String startWaitText(String leader, String team) {
+    return '$leader from $team just has to say yes. We will let you know as soon as it happens.';
+  }
+
+  @override
+  String startWaitTextTeam(String team) {
+    return 'The team leader of $team just has to say yes. We will let you know as soon as it happens.';
+  }
+
+  @override
+  String get startUndoRequest => 'Undo request';
+
+  @override
+  String get startRequestGone =>
+      'Your request was not approved. Find your team again, or ask the team leader for a link.';
+
+  @override
+  String startJoinedTitle(String name) {
+    return 'Welcome to the team, $name';
+  }
+
+  @override
+  String startFirstMatch(String day, String opponent, String time) {
+    return 'Your first match is $day against $opponent. Meet at $time.';
+  }
+
+  @override
+  String startFirstMatchKickOff(String day, String opponent, String time) {
+    return 'Your first match is $day against $opponent. Kick-off at $time.';
+  }
+
+  @override
+  String get startNoMatchYet =>
+      'The team\'s matches show up in Kopa as soon as they are added.';
+
+  @override
+  String get startGoToTeam => 'Go to the team';
+
+  @override
+  String get startShareTitle => 'Your shirt is ready';
+
+  @override
+  String startShareText(String team) {
+    return 'Share the link and $team will fill the other pegs.';
+  }
+
+  @override
+  String get matchTeamYou => 'You';
+
+  @override
+  String get matchTeamFull => 'Full';
+
+  @override
+  String get matchTeamLeadersOnly => 'Only leaders see this';
+
+  @override
+  String matchTeamSignedUpCount(int count) {
+    return '$count signed up';
+  }
+
+  @override
+  String matchTeamPlaces(int count, int max) {
+    return '$count of $max places';
+  }
+
+  @override
+  String get matchTeamPick => 'Pick team';
+
+  @override
+  String get matchTeamEdit => 'Edit team';
+
+  @override
+  String get matchTeamShow => 'Show everyone';
+
+  @override
+  String get matchTeamNobodyYet => 'Nobody is in yet.';
+
+  @override
+  String get matchTeamNudge => 'Nudge';
+
+  @override
+  String get matchTeamNudgeLabel => 'Nudge those who have not answered';
+
+  @override
+  String get matchTeamNudged => 'Sent';
+
+  @override
+  String get matchTeamNudgeFailed => 'The nudge could not be sent. Try again.';
+
+  @override
+  String matchTeamRowNames(String label, String names) {
+    return '$label: $names';
+  }
+
+  @override
+  String get pickTeamSelected => 'picked';
+
+  @override
+  String pickTeamOf(int count) {
+    return 'of $count available';
+  }
+
+  @override
+  String get pickTeamClear => 'Remove all';
+
+  @override
+  String pickTeamCannot(String names) {
+    return 'Cannot be picked: $names';
+  }
+
+  @override
+  String pickTeamNoAnswer(String name) {
+    return '$name (no answer)';
+  }
+
+  @override
+  String pickTeamDeclined(String name) {
+    return '$name (not coming)';
+  }
+
+  @override
+  String get pickTeamOtherLine => 'No position';
+
+  @override
+  String pickTeamAdd(String name) {
+    return 'Pick $name';
+  }
+
+  @override
+  String pickTeamRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get pickTeamShow => 'Show the team to everyone';
+
+  @override
+  String get pickTeamShowOn => 'Everyone is notified when you save';
+
+  @override
+  String get pickTeamShowAlready => 'Everyone can see the team';
+
+  @override
+  String get pickTeamShowOff => 'Only leaders can see the whole team';
+
+  @override
+  String pickTeamSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count players',
+      one: 'Save 1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickTeamSaveNone => 'Choose at least one';
+
+  @override
+  String get pickTeamNobody => 'Nobody is available yet.';
+
+  @override
+  String get pickTeamFailed => 'The team could not be saved. Try again.';
+
+  @override
+  String get pickTeamUnsaved => 'You have not saved the team';
+
+  @override
+  String get matchTasksWhenPicked => 'When the team is picked';
+
+  @override
+  String get matchLineupTitle => 'Line-up';
+
+  @override
+  String get matchLineupPickFirst => 'Pick the team first';
+
+  @override
+  String get matchLineupWaitingTeam => 'Waiting for the team';
+
+  @override
+  String get matchLineupNone => 'No line-up yet';
+
+  @override
+  String matchLineupBench(String names) {
+    return 'On the bench: $names';
+  }
+
+  @override
+  String get matchMenuEditLineup => 'Edit line-up';
+
+  @override
+  String get matchMenuShowLineup => 'Show line-up to everyone';
+
+  @override
+  String get matchMenuHideLineup => 'Hide line-up';
+
+  @override
+  String get matchMenuHideTeam => 'Hide team';
+
+  @override
+  String get matchMenuClose => 'Close the menu';
+
+  @override
+  String get uiYellowCards => 'Yellow cards';
+
+  @override
+  String get uiRedCards => 'Red cards';
+
+  @override
+  String get matchEnterResult => 'Enter';
+
+  @override
+  String get matchRegisterResult => 'Register match result';
+
+  @override
+  String pickTeamWithdrew(String names) {
+    return '$names can no longer play and is not on the team.';
+  }
+
+  @override
+  String get fineBoxDepositFailed => 'The deposit was not saved. Try again.';
 }

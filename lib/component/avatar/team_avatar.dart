@@ -32,6 +32,7 @@ class TeamAvatar extends StatelessWidget {
     final palettes = AppColors.of(context).teamBadgePalettes;
     final fallbackColors = palettes[seed % palettes.length];
     final normalizedUrl = colorSourceUrl?.trim();
+    final initials = teamInitials(teamName);
 
     return Semantics(
       image: true,
@@ -50,16 +51,14 @@ class TeamAvatar extends StatelessWidget {
               ? (colorScheme.primary, colorScheme.tertiary)
               : (
                   logoDesign?.color ?? fallbackColors.$1,
-                  logoDesign == null
-                      ? fallbackColors.$2
-                      : Color.lerp(
-                          logoDesign!.color, AppColors.of(context).white, 0.78)!
+                  fallbackColors.$2,
                 );
 
           return CustomPaint(
             size: Size.square(radius * 2),
             painter: _TeamBadgePainter(
               white: AppColors.of(context).white,
+              shade: AppColors.of(context).dirt,
               primary: colors.$1,
               secondary: colors.$2,
               pattern: seed % 4,
@@ -70,9 +69,9 @@ class TeamAvatar extends StatelessWidget {
               dimension: radius * 2,
               child: Center(
                 child: Text(
-                  teamInitials(teamName),
+                  initials.isEmpty ? '?' : initials,
                   style: appTextStyles.buttonTiny.copyWith(
-                    color: AppColors.of(context).white,
+                    color: AppColors.of(context).onTeamColor(colors.$1),
                     fontSize: radius * 0.72,
                     fontWeight: FontWeight.w700,
                   ),
@@ -133,6 +132,9 @@ class TeamLogoShapeBorder extends ShapeBorder {
 
 class _TeamBadgePainter extends CustomPainter {
   final Color white;
+
+  /// Darkens the second half of a designed badge.
+  final Color shade;
   final Color primary;
   final Color secondary;
   final int pattern;
@@ -141,6 +143,7 @@ class _TeamBadgePainter extends CustomPainter {
 
   const _TeamBadgePainter({
     required this.white,
+    required this.shade,
     required this.primary,
     required this.secondary,
     required this.pattern,
@@ -164,32 +167,35 @@ class _TeamBadgePainter extends CustomPainter {
       ..strokeWidth = math.max(2, size.width * 0.14);
 
     if (logoPattern != null) {
-      final fillPaint = Paint();
+      canvas.drawColor(primary, BlendMode.src);
+      final half = Paint()..color = shade.withValues(alpha: .38);
       switch (logoPattern!) {
         case TeamLogoPattern.solid:
-          fillPaint.color = primary;
+          break;
         case TeamLogoPattern.verticalSplit:
-          fillPaint.shader = LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [primary, primary, secondary, secondary],
-            stops: const [0, 0.5, 0.5, 1],
-          ).createShader(bounds);
+          canvas.drawRect(
+            Rect.fromLTRB(size.width / 2, 0, size.width, size.height),
+            half,
+          );
         case TeamLogoPattern.horizontalSplit:
-          fillPaint.shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [primary, primary, secondary, secondary],
-            stops: const [0, 0.5, 0.5, 1],
-          ).createShader(bounds);
+          canvas.drawRect(
+            Rect.fromLTRB(0, size.height / 2, size.width, size.height),
+            half,
+          );
         case TeamLogoPattern.gradient:
-          fillPaint.shader = LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [primary, white],
-          ).createShader(bounds);
+          canvas.drawRect(
+            bounds,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  shade.withValues(alpha: 0),
+                  shade.withValues(alpha: .6),
+                ],
+              ).createShader(bounds),
+          );
       }
-      canvas.drawRect(bounds, fillPaint);
     } else {
       canvas.drawColor(primary, BlendMode.src);
       switch (pattern) {
@@ -253,6 +259,7 @@ class _TeamBadgePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TeamBadgePainter oldDelegate) =>
       oldDelegate.white != white ||
+      oldDelegate.shade != shade ||
       oldDelegate.primary != primary ||
       oldDelegate.secondary != secondary ||
       oldDelegate.pattern != pattern ||
@@ -260,27 +267,28 @@ class _TeamBadgePainter extends CustomPainter {
       oldDelegate.logoPattern != logoPattern;
 }
 
+/// The badge's outline, drawn on a 28 px grid.
 Path _logoPath(Rect bounds, TeamLogoShape shape) {
-  final size = bounds.shortestSide;
-  final radius = Radius.circular(size * 0.14);
-
-  return switch (shape) {
-    TeamLogoShape.circle => Path()..addOval(bounds),
-    TeamLogoShape.square => Path()
-      ..addRRect(RRect.fromRectAndRadius(bounds, radius)),
+  final path = switch (shape) {
+    TeamLogoShape.circle => Path()..addOval(const Rect.fromLTWH(0, 0, 28, 28)),
+    TeamLogoShape.square => Path()..addRect(const Rect.fromLTRB(1, 1, 27, 27)),
     TeamLogoShape.shield => Path()
-      ..addRRect(
-        RRect.fromRectAndCorners(
-          bounds,
-          topLeft: radius,
-          topRight: radius,
-          bottomLeft: Radius.circular(size * 0.28),
-          bottomRight: Radius.circular(size * 0.28),
-        ),
-      ),
+      ..moveTo(1, 1)
+      ..lineTo(27, 1)
+      ..lineTo(27, 15)
+      ..cubicTo(27, 22, 20, 26, 14, 28)
+      ..cubicTo(8, 26, 1, 22, 1, 15)
+      ..close(),
     TeamLogoShape.rounded => Path()
-      ..addRRect(RRect.fromRectAndRadius(bounds, Radius.circular(size * 0.22))),
+      ..addRRect(RRect.fromRectAndRadius(
+        const Rect.fromLTRB(1, 1, 27, 27),
+        const Radius.circular(6),
+      )),
   };
+  final scale = bounds.shortestSide / 28;
+  return path
+      .transform(Matrix4.diagonal3Values(scale, scale, 1).storage)
+      .shift(bounds.topLeft);
 }
 
 int _stableSeed(String value) {

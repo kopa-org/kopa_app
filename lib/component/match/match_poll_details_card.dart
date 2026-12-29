@@ -1,22 +1,26 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:kopa/component/avatar/player_circle.dart';
+import 'package:kopa/component/button/text_action.dart';
 import 'package:kopa/component/card/kopa_card.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/match_poll_details.dart';
+import 'package:kopa/model/match_poll_user_votes_details.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
-import 'package:kopa/theme/spacing.dart';
 
-/// Man of the match for one match. Shows the winner; tapping the card opens
-/// the rest of the votes.
+/// "Kampens spiller" on a played match. Tapping it opens every vote and the
+/// way to change them. Without a [poll] it offers to hold one.
 class MatchPollDetailsCard extends StatefulWidget {
-  final MatchPollDetails poll;
+  final MatchPollDetails? poll;
   final VoidCallback? onEdit;
+  final VoidCallback? onCreate;
 
   const MatchPollDetailsCard({
     super.key,
     required this.poll,
     this.onEdit,
+    this.onCreate,
   });
 
   @override
@@ -30,233 +34,176 @@ class _MatchPollDetailsCardState extends State<MatchPollDetailsCard> {
   Widget build(BuildContext context) {
     final poll = widget.poll;
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final winnerId = poll.playerOfTheMatchDetails?.id ??
-        -(poll.playerOfTheMatchExternalPlayerDetails?.id ?? 0);
-    final winners = poll.winningVotes;
-    final votes = [...poll.matchPollUserVotesDetails]
-      ..sort((a, b) => b.numberOfVotes.compareTo(a.numberOfVotes));
-    final others = votes.where((vote) => !winners.contains(vote)).toList();
-    final canExpand = others.isNotEmpty;
-    final shownVotes = _expanded ? votes : winners;
-    final radius = BorderRadius.circular(Spacing.borderRadiusSmall);
+    final canExpand = poll != null &&
+        (poll.matchPollUserVotesDetails.isNotEmpty || widget.onEdit != null);
 
-    return KopaCard(
-      padding: const EdgeInsets.all(Spacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      button: canExpand,
+      expanded: canExpand ? _expanded : null,
+      onTapHint: canExpand
+          ? (_expanded ? l10n.matchPollHideVotes : l10n.matchPollShowAllVotes)
+          : null,
+      child: KopaCard(
+        key: const ValueKey('match-poll-card'),
+        borderRadius: 20,
+        onTap: canExpand ? () => setState(() => _expanded = !_expanded) : null,
+        child: AnimatedSize(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colors.lightGrass.withValues(alpha: 0.38),
-                  borderRadius: radius,
-                ),
-                child: Icon(
-                  CupertinoIcons.star_fill,
-                  color: colors.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.matchPollTitle,
-                      style: styles.sectionHeader,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.matchPollTotalVotes(
-                        votes.isEmpty
-                            ? poll.playerOfTheMatchVotes
-                            : votes.fold<int>(
-                                0, (sum, vote) => sum + vote.numberOfVotes),
-                      ),
-                      style: styles.caption,
-                    ),
-                  ],
-                ),
-              ),
-              if (widget.onEdit != null)
-                IconButton(
-                  onPressed: widget.onEdit,
-                  tooltip: l10n.matchPollEdit,
-                  icon: const Icon(CupertinoIcons.pencil),
-                  color: colors.primary,
-                ),
+              _summary(l10n, poll),
+              if (_expanded && poll != null) ..._votes(l10n, poll),
             ],
           ),
-          const SizedBox(height: Spacing.md),
-          if (votes.isEmpty)
-            Padding(
-              key: const ValueKey('match-poll-winner'),
-              padding: const EdgeInsets.only(bottom: Spacing.sm),
-              child: _MatchPollVoteRow(
-                row: _MatchPollRowData(
-                  userId: winnerId,
-                  userName: poll.winnerName,
-                  votes: poll.playerOfTheMatchVotes,
-                ),
-                isWinner: true,
-              ),
-            ),
-          AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: Column(
-              children: [
-                for (final vote in shownVotes)
-                  Padding(
-                    key: ValueKey(
-                      'match-poll-vote-'
-                      '${vote.userId ?? -vote.externalPlayerId!}',
-                    ),
-                    padding: const EdgeInsets.only(bottom: Spacing.sm),
-                    child: _MatchPollVoteRow(
-                      row: _MatchPollRowData(
-                        userId: vote.userId ?? -vote.externalPlayerId!,
-                        userName: vote.userName ??
-                            vote.externalPlayerName ??
-                            ((vote.userId ?? -vote.externalPlayerId!) ==
-                                    winnerId
-                                ? poll.winnerName
-                                : l10n.matchPollUnknownPlayer),
-                        votes: vote.numberOfVotes,
-                      ),
-                      isWinner: winners.contains(vote),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (canExpand)
-            Semantics(
-              button: true,
-              expanded: _expanded,
-              child: InkWell(
-                key: const ValueKey('match-poll-toggle'),
-                borderRadius: radius,
-                onTap: () => setState(() => _expanded = !_expanded),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _expanded
-                            ? l10n.matchPollHideVotes
-                            : l10n.matchPollShowAllVotes,
-                        style: styles.caption.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: Spacing.xs),
-                      Icon(
-                        _expanded
-                            ? CupertinoIcons.chevron_up
-                            : CupertinoIcons.chevron_down,
-                        size: 14,
-                        color: colors.primary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
-}
 
-class _MatchPollRowData {
-  final int userId;
-  final String userName;
-  final int votes;
-
-  const _MatchPollRowData({
-    required this.userId,
-    required this.userName,
-    required this.votes,
-  });
-}
-
-class _MatchPollVoteRow extends StatelessWidget {
-  final _MatchPollRowData row;
-  final bool isWinner;
-
-  const _MatchPollVoteRow({
-    required this.row,
-    required this.isWinner,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+  Widget _summary(AppLocalizations l10n, MatchPollDetails? poll) {
+    final colors = AppColors.of(context);
     final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final secondary = styles.body3.copyWith(color: colors.textSecondary);
+    // Large text needs the room more than the drawing does.
+    final showsDrawing = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.md,
-        vertical: Spacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: isWinner
-            ? colors.lightGrass.withValues(alpha: 0.22)
-            : colors.offWhite,
-        borderRadius: BorderRadius.circular(Spacing.borderRadiusSmall),
-      ),
-      child: Row(
-        children: [
-          Expanded(
+    return Row(
+      children: [
+        if (poll != null) ...[
+          ExcludeSemantics(child: _circles(poll)),
+          const SizedBox(width: 14),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.matchPollTitle, style: secondary),
+              Text(
+                poll?.winnerName ?? l10n.uiNotSelectedYet,
+                key: const ValueKey('match-poll-winner'),
+                style: styles.sectionHeader.copyWith(height: 1.15),
+              ),
+              if (poll != null)
+                if (_voteLine(l10n, poll) case final line?)
+                  Text(line, style: secondary.copyWith(height: 1.5)),
+              if (poll == null)
+                if (widget.onCreate case final onCreate?)
+                  TextAction(
+                    key: const ValueKey('match-poll-create'),
+                    text: l10n.matchPollCreateAction,
+                    padding: EdgeInsets.zero,
+                    onPressed: onCreate,
+                  ),
+            ],
+          ),
+        ),
+        if (showsDrawing) ...[
+          const SizedBox(width: 14),
+          SvgPicture.asset(
+            'assets/illustrations/kopa_stat_votes.svg',
+            height: 84,
+            excludeFromSemantics: true,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The winner, or the first two when it is a tie.
+  Widget _circles(MatchPollDetails poll) {
+    String? positionOf(MatchPollUserVotesDetails vote) =>
+        vote.userId != null && vote.userId == poll.playerOfTheMatchDetails?.id
+            ? poll.playerOfTheMatchDetails?.position
+            : null;
+    final tied = poll.winningVotes;
+    if (tied.length > 1) {
+      return PlayerStack(
+        size: 48,
+        overlap: 16,
+        max: 1,
+        players: [
+          for (final vote in tied)
+            (name: _nameOf(vote), position: positionOf(vote)),
+        ],
+      );
+    }
+    return PlayerCircle.forName(
+      poll.winnerName,
+      position: poll.playerOfTheMatchDetails?.position,
+      size: 64,
+    );
+  }
+
+  /// "4 af 7 stemmer"; null for an older poll that only holds the winner.
+  String? _voteLine(AppLocalizations l10n, MatchPollDetails poll) {
+    final votes = poll.matchPollUserVotesDetails;
+    if (votes.isEmpty) {
+      return poll.playerOfTheMatchVotes > 0
+          ? l10n.matchPollVoteCount(poll.playerOfTheMatchVotes)
+          : null;
+    }
+    final total = votes.fold(0, (sum, vote) => sum + vote.numberOfVotes);
+    final most = votes.fold(
+        0, (top, vote) => vote.numberOfVotes > top ? vote.numberOfVotes : top);
+    return l10n.matchVotesOf(most, total);
+  }
+
+  String _nameOf(MatchPollUserVotesDetails vote) =>
+      vote.userName ??
+      vote.externalPlayerName ??
+      AppLocalizations.of(context)!.matchPollUnknownPlayer;
+
+  List<Widget> _votes(AppLocalizations l10n, MatchPollDetails poll) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final votes = [...poll.matchPollUserVotesDetails]
+      ..sort((a, b) => b.numberOfVotes.compareTo(a.numberOfVotes));
+
+    return [
+      const SizedBox(height: 12),
+      for (final vote in votes)
+        DecoratedBox(
+          key: ValueKey(
+              'match-poll-vote-${vote.userId ?? -vote.externalPlayerId!}'),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: colors.background)),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
             child: Row(
+              spacing: 12,
               children: [
                 Expanded(
                   child: Text(
-                    row.userName,
-                    style: styles.bodyBold,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    _nameOf(vote),
+                    style: styles.bodyBold.copyWith(letterSpacing: 0),
                   ),
                 ),
-                if (isWinner) ...[
-                  const SizedBox(width: Spacing.sm),
-                  Icon(
-                    Icons.emoji_events_rounded,
-                    size: 18,
-                    color: colors.sunset,
-                  ),
-                ],
+                Text(
+                  l10n.matchPollVoteCount(vote.numberOfVotes),
+                  style: styles.body3.copyWith(color: colors.textSecondary),
+                ),
               ],
             ),
           ),
-          const SizedBox(width: Spacing.md),
-          Text(
-            _voteLabel(context, row.votes),
-            style: styles.bodyBold.copyWith(
-              color: isWinner ? colors.primary : colors.textSecondary,
-            ),
+        ),
+      if (widget.onEdit case final onEdit?)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextAction(
+            key: const ValueKey('match-poll-edit'),
+            text: l10n.matchPollEdit,
+            padding: EdgeInsets.zero,
+            onPressed: onEdit,
           ),
-        ],
-      ),
-    );
-  }
-
-  String _voteLabel(BuildContext context, int count) {
-    return AppLocalizations.of(context)!.matchPollVoteCount(count);
+        ),
+    ];
   }
 }

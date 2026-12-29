@@ -9,27 +9,17 @@ class AppLocalizationsDa extends AppLocalizations {
   AppLocalizationsDa([String locale = 'da']) : super(locale);
 
   @override
-  String get onboardingGetStartedTitle => 'Kom i gang';
-
-  @override
-  String get onboardingGetStartedSubtitle => 'Hvordan vil du bruge Kopa?';
-
-  @override
-  String get onboardingCreateTeamCardTitle => 'Opret et hold';
+  String get onboardingCreateTeamCardTitle => 'Nej, opret et nyt';
 
   @override
   String get onboardingCreateTeamCardBody =>
-      'Du bliver holdleder og inviterer spillerne bagefter.';
+      'Du bliver holdleder og inviterer spillerne.';
 
   @override
-  String get onboardingJoinTeamCardTitle => 'Tilmeld et hold';
+  String get onboardingJoinTeamCardTitle => 'Ja, find mit hold';
 
   @override
-  String get onboardingJoinTeamCardBody =>
-      'Find dit hold, og send en anmodning til holdlederen.';
-
-  @override
-  String get onboardingFindTeam => 'Find hold';
+  String get onboardingJoinTeamCardBody => 'Holdlederen lukker dig ind.';
 
   @override
   String get onboardingInviteLinkHint =>
@@ -40,9 +30,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingTeamLeader => 'Holdleder';
-
-  @override
-  String get matchLineupWaiting => 'Venter på holdopstilling';
 
   @override
   String get loginForgotPassword => 'Glemt adgangskode?';
@@ -123,25 +110,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get homeAttendanceDeclined => 'Afbud registreret';
 
   @override
-  String get homeAttendanceQuestion => 'Kommer du?';
-
-  @override
   String get homeAttendanceYes => 'Ja, jeg kommer';
 
   @override
   String get homeAttendanceNo => 'Nej';
 
   @override
-  String get homeAttendanceSaving => 'Gemmer…';
-
-  @override
   String get homeAttendanceChange => 'Ændr dit svar';
-
-  @override
-  String get homeMatchCountdownLabel => 'Spilles om:';
-
-  @override
-  String get homeTrainingCountdownLabel => 'Træning om:';
 
   @override
   String get matchDetailsDecisionTitle => 'Beslutning';
@@ -149,12 +124,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get matchDetailsDecisionPending =>
       'Du er tilmeldt, men din udtagelse afventer stadig.';
-
-  @override
-  String get matchDetailsRsvpDecline => 'Nej, kan ikke';
-
-  @override
-  String get matchDetailsRsvpAccept => 'Ja, jeg kommer';
 
   @override
   String get matchDetailsRsvpRegistered => 'Tilmeldt';
@@ -201,22 +170,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchScoreHelp => 'Indtast slutresultatet for hvert hold.';
 
   @override
-  String get matchScoreSave => 'Gem resultat';
-
-  @override
   String get matchScoreSaveFailed => 'Resultatet kunne ikke gemmes. Prøv igen.';
 
   @override
-  String get commonGoTo => 'Gå til';
-
-  @override
   String get onboardingTitle => 'Kom i gang med Kopa';
-
-  @override
-  String get onboardingCreateTeam => 'Opret hold';
-
-  @override
-  String get onboardingJoinTeam => 'Tilmeld hold';
 
   @override
   String get onboardingTeamName => 'Holdnavn';
@@ -228,17 +185,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingDbu => 'DBU';
 
   @override
-  String get onboardingDbuRecommendation =>
-      'Det anbefales at synkronisere med DBU for den bedste oplevelse i appen.';
-
-  @override
   String get onboardingContinue => 'Fortsæt';
 
   @override
   String get onboardingCreate => 'Opret';
-
-  @override
-  String get onboardingSearchHint => 'Søg efter et hold';
 
   @override
   String get onboardingRequestJoin => 'Anmod om adgang';
@@ -260,7 +210,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingMatches => 'Kampe';
 
   @override
-  String get onboardingNoResults => 'Ingen hold fundet';
+  String get onboardingNoResults =>
+      'Vi fandt ikke holdet. Prøv et kortere navn, eller spørg holdlederen om et link.';
 
   @override
   String get onboardingFailure => 'Noget gik galt';
@@ -318,28 +269,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchPollUnknownPlayer => 'Ukendt spiller';
 
   @override
-  String get matchTimelineKickoff => 'Kampstart';
-
-  @override
   String get matchTimelineHalftime => 'Pause';
-
-  @override
-  String get matchTimelineFullTime => 'Kamp slut';
 
   @override
   String get matchTimelineGoal => 'Mål';
 
   @override
   String get matchTimelineSubstitution => 'Udskiftning';
-
-  @override
-  String get matchRegisterResult => 'Registrer kampens resultat';
-
-  @override
-  String get matchEnterResult => 'Indtast';
-
-  @override
-  String get matchScoreDialogTitle => 'Indtast resultat';
 
   @override
   String get matchResultReminderTitle => 'Indtast kampens resultat';
@@ -381,17 +317,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get lineupUnsavedChangesDiscard => 'Gem ikke';
 
   @override
-  String get fineTypeDeleteIconLabel => 'Slet bødetype';
-
-  @override
-  String get fineTypeDeleteTitle => 'Slet bødetype?';
-
-  @override
-  String fineTypeDeleteMessage(String title) {
-    return 'Slet $title fra bødekataloget?';
-  }
-
-  @override
   String get fineTypeDeleteFailureTitle => 'Kunne ikke slette bødetype';
 
   @override
@@ -399,20 +324,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Denne bødetype bruges allerede af eksisterende bøder.';
 
   @override
-  String get fineTypeDeleteFailureMessage => 'Noget gik galt. Prøv igen.';
-
-  @override
   String get teamLogoEditButton => 'Ændre hold logo';
 
   @override
   String get teamLogoEditTitle => 'Ændre hold logo';
-
-  @override
-  String get teamLogoDesignTitle => 'Design dit holdlogo';
-
-  @override
-  String get teamLogoDesignSubtitle =>
-      'Vælg en baggrundsfarve og form til jeres holdlogo';
 
   @override
   String get teamLogoBackgroundColor => 'Baggrundsfarve';
@@ -427,27 +342,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get teamLogoSave => 'Gem logo';
 
   @override
-  String get teamLogoSaving => 'Gemmer logo...';
-
-  @override
   String get teamLogoSaveFailure => 'Kunne ikke gemme holdlogoet.';
 
   @override
   String get matchPollTitle => 'Kampens spiller';
-
-  @override
-  String get matchPollInstruction => 'Fordel stemmer med + og -';
-
-  @override
-  String matchPollTotalVotes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'I alt: $count stemmer',
-      one: 'I alt: 1 stemme',
-    );
-    return '$_temp0';
-  }
 
   @override
   String matchPollVoteCount(int count) {
@@ -522,12 +420,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventOpenTraining => 'Åbn træning';
-
-  @override
-  String get eventDetailsMatch => 'Kampdetaljer';
-
-  @override
-  String get eventDetailsTraining => 'Træningsdetaljer';
 
   @override
   String get eventTrainingTime => 'Træningstid';
@@ -672,31 +564,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchEventAddAction => '+ Tilføj hændelse';
 
   @override
-  String matchEventAssistedBy(String playerName) {
-    return 'Assisteret af $playerName';
-  }
-
-  @override
   String matchEventPlayerOff(String playerName) {
     return 'Ud: $playerName';
   }
 
   @override
-  String get mobilePayBoxTitle => 'MobilePay Box';
-
-  @override
   String get mobilePayBoxMissing => 'MobilePay Box mangler';
-
-  @override
-  String get mobilePayBoxInstructions =>
-      'Indsæt betalingslinket fra Del i din MobilePay Box. Det korte Box-nummer kan ikke åbne et betalingslink.';
 
   @override
   String get mobilePayBoxOwnerRequired =>
       'Holdlederen skal først tilføje betalingslinket til holdets MobilePay Box.';
-
-  @override
-  String get mobilePayBoxEdit => 'Rediger MobilePay Box-link';
 
   @override
   String get mobilePayBoxAdd => 'Tilføj Box-link';
@@ -706,22 +583,12 @@ class AppLocalizationsDa extends AppLocalizations {
       'Indsæt det fulde betalingslink til MobilePay Box. Et kort nummer som 5289PN er ikke nok.';
 
   @override
-  String get mobilePayBoxSave => 'Gem MobilePay Box';
-
-  @override
-  String get mobilePayBoxSaveFailed =>
-      'MobilePay Box kunne ikke gemmes. Prøv igen.';
-
-  @override
   String get mobilePayOpenFailed =>
       'MobilePay kunne ikke åbnes. Kontrollér, at appen er installeret, og prøv igen.';
 
   @override
   String get mobilePayBoxLinkRequired =>
       'Denne Box har et kort nummer i stedet for et betalingslink. Bed holdlederen om at redigere Boxen og indsætte det delte betalingslink.';
-
-  @override
-  String get mobilePayDeposit => 'Indbetal med MobilePay';
 
   @override
   String get mobilePayGoToBox => 'Gå til MobilePay Box';
@@ -733,12 +600,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchRsvpQuestion => 'Kommer du?';
-
-  @override
-  String get matchRsvpHint => 'Giv holdet besked.';
-
-  @override
-  String get matchRsvpAwaitingResponse => 'Afventer svar';
 
   @override
   String get matchRsvpConfirmed => 'Du er tilmeldt kampen';
@@ -753,11 +614,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchRsvpCancel => 'Meld afbud';
 
   @override
-  String matchRsvpAttendeeCount(int count) {
-    return '$count tilmeldte';
-  }
-
-  @override
   String get matchActionsMore => 'Kampindstillinger';
 
   @override
@@ -765,19 +621,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchFabEnterResult => 'Indtast kampresultat';
-
-  @override
-  String get onboardingPositionTitle => 'Vælg din position';
-
-  @override
-  String get onboardingPositionDescription => 'Tryk på din position på banen';
-
-  @override
-  String get onboardingSearchDescription =>
-      'Find dit hold, før du vælger din position.';
-
-  @override
-  String get onboardingSelectTeam => 'Vælg hold';
 
   @override
   String get onboardingExit => 'Forlad tilmelding og log ud';
@@ -857,36 +700,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxTitle => 'Bødekassen';
 
   @override
-  String get fineBoxMyFines => 'Mine bøder';
-
-  @override
-  String get fineBoxSegmentOverview => 'Overblik';
-
-  @override
-  String get fineBoxSegmentFineTypes => 'Bødetyper';
-
-  @override
-  String get fineBoxSegmentFines => 'Bøder';
-
-  @override
-  String get fineBoxHeroEyebrow => 'Holdets kasse';
-
-  @override
-  String get fineBoxCollected => 'Indsamlet';
-
-  @override
-  String get fineBoxOutstanding => 'Mangler';
-
-  @override
-  String get fineBoxWithdrawn => 'Hævet';
-
-  @override
-  String get fineBoxInBoxNow => 'I kassen lige nu';
-
-  @override
-  String fineBoxPaidPercent(int percent) {
-    return '$percent% af alle bøder er betalt';
-  }
+  String get fineBoxOutstanding => 'Udestående';
 
   @override
   String get fineBoxGiveFine => 'Giv bøde';
@@ -895,26 +709,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxDeposit => 'Indbetal';
 
   @override
-  String get fineBoxAddEntry => 'Ny registrering';
-
-  @override
-  String get fineBoxPodiumTitle => 'Bødetoppen';
-
-  @override
-  String get fineBoxPodiumEmpty =>
-      'Ingen udestående bøder. Holdet holder buret rent!';
-
-  @override
-  String get fineBoxActivityTitle => 'Aktivitet';
-
-  @override
-  String get fineBoxActivityEmpty => 'Ingen aktivitet endnu.';
-
-  @override
   String get fineBoxRecentEmpty => 'Ingen bøder tildelt endnu.';
-
-  @override
-  String get fineBoxCreateFineType => 'Opret bødetype';
 
   @override
   String get fineBoxCatalogTitle => 'Bødekatalog';
@@ -928,28 +723,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get fineBoxPersonalEyebrow => 'Din saldo';
-
-  @override
-  String get fineBoxPersonalOwed => 'Du skylder holdet';
-
-  @override
   String get fineBoxDebtFreeTitle => 'Gældfri!';
 
   @override
   String get fineBoxDebtFreeBody =>
       'Du har ingen ubetalte bøder. Bliv ved sådan.';
-
-  @override
-  String fineBoxUnpaidCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ubetalte',
-      one: '1 ubetalt',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fineBoxStatFines => 'Bøder';
@@ -958,30 +736,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxStatPaid => 'Betalt';
 
   @override
-  String get fineBoxUnpaidTitle => 'Ubetalte bøder';
-
-  @override
-  String get fineBoxSelectAll => 'Vælg alle';
-
-  @override
-  String get fineBoxDeselectAll => 'Fravælg alle';
-
-  @override
-  String get fineBoxHistoryTitle => 'Tidligere bøder';
-
-  @override
-  String get fineBoxPaidBadge => 'Betalt';
-
-  @override
-  String fineBoxSelectedCount(int count) {
-    return '$count valgt';
-  }
-
-  @override
   String get fineBoxMarkCashPaid => 'Eller markér som kontant betalt';
-
-  @override
-  String get fineBoxMobilePayConnected => 'MobilePay Box tilknyttet';
 
   @override
   String get matchTasksTitle => 'Opgaver';
@@ -991,11 +746,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchTasksNextInLine => 'Næste i køen';
-
-  @override
-  String matchTasksUpNext(String names) {
-    return 'Derefter: $names';
-  }
 
   @override
   String get matchTasksOneOffBadge => 'Kun denne kamp';
@@ -1114,9 +864,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get teamRoleNotPlaying => 'Spiller ikke';
 
   @override
-  String get homeNotPlayingHint => 'Du spiller ikke kampe';
-
-  @override
   String get fineBoxWithdraw => 'Hæv';
 
   @override
@@ -1176,13 +923,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fineBoxSeeAll => 'Se alle';
 
   @override
-  String get fineBoxPlayersTitle => 'Alle spillere';
-
-  @override
   String get fineBoxAllFinesTitle => 'Alle bøder';
-
-  @override
-  String get fineBoxAllPaid => 'Alt betalt';
 
   @override
   String get fineBoxDeleteFine => 'Slet bøde';
@@ -1292,9 +1033,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke hente invitationslink.';
 
   @override
-  String get uiLinkCopied => 'Link kopieret';
-
-  @override
   String uiJoinOnKopa(Object a, Object b) {
     return 'Join $a på Kopa: $b';
   }
@@ -1304,29 +1042,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke gemme positionen. Prøv igen.';
 
   @override
-  String get uiInviteYourTeam => 'Inviter dit hold';
-
-  @override
-  String get uiCreateYourFootballTeamAndKeep =>
-      'Opret dit fodboldhold og saml spillere, kampe og statistikker ét sted.';
-
-  @override
-  String get uiShareTheLinkWithThePlayers =>
-      'Del linket med spillerne, så de kan finde holdet.';
-
-  @override
   String get uiContinueToKopa => 'Fortsæt til Kopa';
-
-  @override
-  String get uiAssociation => 'Forbund';
-
-  @override
-  String get uiYourTeamName => 'Dit holdnavn';
-
-  @override
-  String uiYouChose(Object a, Object b) {
-    return 'Du valgte: $a ($b)';
-  }
 
   @override
   String get ui7ASide => '7-mand';
@@ -1335,65 +1051,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get ui11ASide => '11-mand';
 
   @override
-  String get uiSearchResults => 'Søgeresultater';
-
-  @override
-  String uiTeamLeader(Object a) {
-    return 'Holdleder: $a';
-  }
-
-  @override
-  String get uiTeamLeaderPending => 'Holdleder: Afventer';
-
-  @override
-  String uiMembers(Object a) {
-    return '$a medlemmer';
-  }
-
-  @override
-  String get uiTheInviteLinkCouldNotBe =>
-      'Invitationslinket kunne ikke hentes.';
-
-  @override
-  String get uiCopyLink => 'Kopier link';
-
-  @override
   String get uiShareLink => 'Del link';
 
   @override
   String get uiBack => 'Tilbage';
 
   @override
-  String uiStepOf(Object a, Object b) {
-    return 'Trin $a af $b';
-  }
-
-  @override
   String get uiDbuConnected => 'DBU forbundet';
 
   @override
   String get uiTeamDataHasBeenImported => 'Holddata er importeret';
-
-  @override
-  String get uiLogInThroughDbuToImport =>
-      'Log ind via DBU for at importere holddata';
-
-  @override
-  String get uiYourTeam => 'dit hold';
-
-  @override
-  String get uiYourTeam2 => 'Dit hold';
-
-  @override
-  String get uiWaitingForApproval => 'Venter på accept';
-
-  @override
-  String uiYouHaveAskedToJoinYou(Object a) {
-    return 'Du har ansøgt om at blive en del af $a. Du får besked, når holdlederen har accepteret din anmodning.';
-  }
-
-  @override
-  String get uiPending => 'Afventer';
 
   @override
   String get uiCouldNotValidateTheInvitation =>
@@ -1443,31 +1110,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Der skete en fejl. Prøv venligst igen senere.';
 
   @override
-  String get uiNoUserFound => 'Ingen bruger fundet.';
-
-  @override
-  String get uiPracticalInformation => 'Praktisk information';
-
-  @override
-  String get uiRegisteredPlayers => 'Tilmeldte spillere';
-
-  @override
-  String get uiDate => 'Dato';
-
-  @override
   String get uiTime => 'Tidspunkt';
 
   @override
   String get uiLocation => 'Lokation';
-
-  @override
-  String get uiCountdown => 'Countdown';
-
-  @override
-  String get uiRegistrations => 'Tilmeldinger';
-
-  @override
-  String get uiMeetingTime => 'Mødetid';
 
   @override
   String get uiNotes => 'Noter';
@@ -1479,24 +1125,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiDeclined => 'Frameldt';
 
   @override
-  String get uiCouldNotUpdateTheApprovalTry =>
-      'Kunne ikke opdatere godkendelsen. Prøv igen.';
-
-  @override
-  String get uiCouldNotApproveEveryoneTryAgain =>
-      'Kunne ikke godkende alle. Prøv igen.';
-
-  @override
   String get uiCouldNotChangeTheVisibilityTry =>
       'Kunne ikke ændre synligheden. Prøv igen.';
-
-  @override
-  String get uiInProgressOrFinished => 'I gang eller afsluttet';
-
-  @override
-  String uiDaysHours(Object a, Object b) {
-    return '$a dage $b timer';
-  }
 
   @override
   String uiReject(Object a) {
@@ -1513,17 +1143,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Ingen spillere afventer godkendelse.';
 
   @override
-  String get uiNoPlayersHere => 'Ingen spillere her.';
-
-  @override
   String get uiCouldNotSaveTheLineupTry =>
       'Kunne ikke gemme holdopstillingen. Prøv igen.';
 
   @override
   String get uiChoosePlayer => 'Vælg spiller';
-
-  @override
-  String get uiEditLineup => 'Rediger Holdopstilling';
 
   @override
   String uiEditFormation(Object a) {
@@ -1561,12 +1185,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiGk => 'MM';
-
-  @override
-  String get uiAm => 'OM';
-
-  @override
-  String get uiPl => 'SP';
 
   @override
   String get uiStandard7ASide => 'Standard 7-mands';
@@ -1668,30 +1286,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get relativeJustNow => 'Lige nu';
-
-  @override
-  String relativeMinutesAgo(int count) {
-    return '$count min. siden';
-  }
-
-  @override
-  String get ui1HourAgo => '1 time siden';
-
-  @override
-  String uiHoursAgo(Object a) {
-    return '$a timer siden';
-  }
-
-  @override
-  String get uiYesterday => 'I går';
-
-  @override
-  String uiDaysAgo(Object a) {
-    return '$a dage siden';
-  }
-
-  @override
   String get uiUserNotLoggedIn => 'Bruger ikke logget ind';
 
   @override
@@ -1704,40 +1298,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiProfile => 'Profil';
 
   @override
-  String get uiNoUpcomingMatch => 'Ingen kommende kamp';
-
-  @override
-  String get uiTheScheduleIsBeingUpdated => 'Planen opdateres';
-
-  @override
   String get uiTeam => 'Hold';
-
-  @override
-  String get uiOpponent => 'Modstander';
-
-  @override
-  String get uiNoMatch => 'Ingen kamp';
-
-  @override
-  String get uiNoMatchPlanned => 'Ingen kamp planlagt';
-
-  @override
-  String get uiNoLocation => 'Ingen lokation';
-
-  @override
-  String get uiMap => 'Kort ›';
 
   @override
   String get uiLatestMatch => 'Seneste kamp';
 
   @override
   String get uiStandings => 'Stilling';
-
-  @override
-  String get uiStatistics => 'Statistikker';
-
-  @override
-  String get uiRegistered2 => 'tilmeldt';
 
   @override
   String get uiANewSeasonHasStartedAnd =>
@@ -1783,23 +1350,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiTeamKeyFigures => 'Holdets nøgletal';
 
   @override
-  String get uiTeamPointsAverage => 'Holdets pointsnit';
-
-  @override
   String get uiTeamForm => 'Holdets form';
-
-  @override
-  String get uiGoalsScored => 'Mål scoret';
-
-  @override
-  String get uiGoalsConceded => 'Mål lukket ind';
-
-  @override
-  String get uiSeeTheFormTableStreaksAnd =>
-      'Se formranglisten, streaks og point.';
-
-  @override
-  String get uiYourStats => 'Dine stats';
 
   @override
   String get uiForThisSeason => 'For denne sæson.';
@@ -1897,22 +1448,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiLeading => 'Fører';
 
   @override
-  String get uiStable => 'Stabil';
-
-  @override
-  String get uiLatestRound => 'Seneste runde';
-
-  @override
-  String get uiToFirstPlace => 'Til førsteplads';
-
-  @override
   String get uiMovement => 'Bevægelse';
 
   @override
   String get uiTable => 'Rangliste';
-
-  @override
-  String get uiSomethingWentWrong => 'Der skete en fejl.';
 
   @override
   String get uiNoPointsYetRecordMatchData =>
@@ -1925,16 +1464,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiTheTeamCompetition => 'Holdkonkurrencen';
 
   @override
-  String get uiWhoIsNinForm => 'Hvem er\ni form?';
+  String get uiWhoIsNinForm => 'Hvem er i form?';
 
   @override
   String get uiMatchDataStreaksAndBonusesIn =>
       'Kampdata, streaks og bonusser samlet ét sted.';
-
-  @override
-  String uiYouAreNoWith(Object a, Object b) {
-    return 'Du er nr. $a med $b.';
-  }
 
   @override
   String get uiChoosePosition => 'Vælg position';
@@ -1955,35 +1489,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String uiPoints2(Object a) {
-    return 'point · $a';
-  }
-
-  @override
-  String get uiCouldNotLogInAutomatically => 'Kunne ikke logge ind automatisk.';
-
-  @override
-  String get uiRegistrationFailedTryAgain =>
-      'Registering mislykkedes. Prøv igen.';
-
-  @override
-  String get uiPleaseEnterYourName => 'Indtast venligst dit navn';
-
-  @override
   String get uiPleaseEnterYourEmail => 'Indtast venligst din email';
-
-  @override
-  String get uiPleaseEnterAValidEmail => 'Indtast venligst en gyldig email';
-
-  @override
-  String get uiPleaseEnterAPassword => 'Indtast venligst en adgangskode';
-
-  @override
-  String get uiThePasswordMustBeAtLeast =>
-      'Adgangskoden skal være mindst 6 tegn';
-
-  @override
-  String get uiCreateUser => 'Opret bruger';
 
   @override
   String get uiName => 'Navn';
@@ -2019,31 +1525,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get uiTheFirstAndSecondTeamCannot =>
       'Første og andet hold må ikke være ens.';
-
-  @override
-  String get uiAddPlayer => 'Tilføj spiller';
-
-  @override
-  String get uiEGLarsLarsen => 'F.eks. Lars Larsen';
-
-  @override
-  String get uiEGLarsExampleCom => 'F.eks. lars@example.com';
-
-  @override
-  String get uiEnterThePlayerSName => 'Indtast navn på spiller';
-
-  @override
-  String get uiEnterEmail => 'Indtast e-mail';
-
-  @override
-  String get uiEnterAValidEmail => 'Indtast en gyldig e-mail';
-
-  @override
-  String get uiPleaseEnterNameAndEmail => 'Indtast venligst navn og e-mail.';
-
-  @override
-  String get uiThePlayerIsAlreadyInThe =>
-      'Spilleren eksisterer allerede i truppen. Angiv et andet navn og/eller e-mail.';
 
   @override
   String get uiNoStandingsAvailable => 'Ingen stilling tilgængelig';
@@ -2093,42 +1574,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Overall, kampens spiller, mål, assists, kort og bøder i én intern sæsonkamp.';
 
   @override
-  String get uiTitle => 'Titel';
-
-  @override
-  String get uiEGArrivedLate => 'F.eks. \"Kommet for sent\"';
-
-  @override
   String get uiEG100 => 'F.eks. 100';
-
-  @override
-  String get uiEnterATitleForTheFine => 'Indtast titel på bødetype';
-
-  @override
-  String get uiEnterTheDefaultAmountForThe =>
-      'Indtast standardbeløb for bødetypen';
-
-  @override
-  String get uiTheFineTypeAlreadyExistsPlease =>
-      'Bødetype eksisterer allerede. Indtast venligst en anden titel.';
 
   @override
   String get uiRegistrationFailed => 'Registrering mislykkedes';
 
   @override
-  String get uiYouHaveJoinedTheTeam => 'Du er nu tilmeldt holdet!';
-
-  @override
-  String get uiBecomePartOf => 'Bliv en del af';
-
-  @override
   String get uiPleaseEnterYourPassword => 'Indtast venligst din adgangskode';
-
-  @override
-  String get uiPasswordMustBeAtLeast6 => 'Adgangskoden skal være mindst 6 tegn';
-
-  @override
-  String get uiCreateAccount2 => 'OPRET KONTO';
 
   @override
   String get uiLoginFailed => 'Login mislykkedes';
@@ -2137,40 +1589,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiLogIn => 'Log ind';
 
   @override
-  String get uiLogIn2 => 'LOG IND';
-
-  @override
-  String get uiDonTHaveAnAccountSign =>
-      'Har du ikke en bruger? Tilmeld dig her';
-
-  @override
-  String get uiNo => 'Nr. -';
-
-  @override
-  String get uiMatchHistory => 'Kamphistorik';
-
-  @override
   String get uiNoMatchesFound => 'Ingen kampe fundet.';
-
-  @override
-  String uiSeason(Object a) {
-    return 'Sæson $a';
-  }
-
-  @override
-  String get uiLineup => 'Holdopstilling';
-
-  @override
-  String get uiHideLineupFromPlayers => 'Skjul holdopstilling for spillere';
-
-  @override
-  String get uiShowLineupToPlayers => 'Vis holdopstilling for spillere';
-
-  @override
-  String get uiNoBench => 'Ingen bænk';
-
-  @override
-  String get uiOnTheBench => 'På bænken:';
 
   @override
   String get uiGoalkeeper => 'Målmand';
@@ -2188,35 +1607,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get squadNoPosition => 'Ingen position';
 
   @override
-  String get uiNoEventsRecorded => 'Ingen hændelser registreret';
-
-  @override
-  String get uiYellowCards => 'Gule kort';
-
-  @override
-  String get uiRedCards => 'Røde kort';
-
-  @override
-  String get uiRegistered3 => 'Tilmeldte';
-
-  @override
-  String get uiNoRegisteredPlayersYet => 'Ingen tilmeldte spillere endnu.';
-
-  @override
-  String get uiNoEventsRecorded2 => 'Ingen begivenheder registreret.';
-
-  @override
-  String get uiPoll => 'Afstemning';
-
-  @override
-  String get uiMatchRating => 'Kamprating';
-
-  @override
   String get uiMatchEvents => 'Kampbegivenheder';
-
-  @override
-  String get uiNoMatchEventsRecordedYet =>
-      'Ingen kampbegivenheder registreret endnu.';
 
   @override
   String get ui3Months => '3 måneder';
@@ -2249,15 +1640,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiStillToBePaid => 'Mangler at blive betalt';
 
   @override
-  String get uiSelectedAmountToDeposit => 'Valgt beløb til indbetaling';
-
-  @override
-  String get uiFineType => 'Bødetype';
-
-  @override
-  String get uiPleaseChooseAFineToPay => 'Vælg venligst en bøde at indbetale.';
-
-  @override
   String get uiAmountToDeposit => 'Beløb til indbetaling';
 
   @override
@@ -2276,9 +1658,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiLoading => 'Indlæser';
-
-  @override
-  String get uiNoStatisticsAvailable => 'Ingen statistik tilgængelig';
 
   @override
   String get uiCouldNotProcessTheRequest2 => 'Kunne ikke behandle anmodning.';
@@ -2300,37 +1679,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get uiAssignFines => 'Tildel bøder';
-
-  @override
-  String get uiNoFineTypesFound => 'Ingen bødetyper fundet.';
-
-  @override
   String get uiAddNoteOptional => 'Tilføj note (valgfri)';
 
   @override
-  String get uiNoFinesWereAssignedPleaseChoose =>
-      'Ingen bøder er tildelt. Vælg venligst mindst én spiller.';
-
-  @override
-  String get uiPolls => 'Afstemninger';
-
-  @override
   String get uiCouldNotFetchPolls => 'Kunne ikke hente afstemninger.';
-
-  @override
-  String get uiNoPollsFound => 'Ingen afstemninger fundet.';
-
-  @override
-  String uiVotes2(Object a) {
-    return '$a stemmer';
-  }
-
-  @override
-  String get uiUnknownMatch => 'Ukendt kamp';
-
-  @override
-  String get uiTeamStats => 'Holdets stats';
 
   @override
   String get uiWon => 'Vundne';
@@ -2340,9 +1692,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiLost => 'Tabte';
-
-  @override
-  String get uiGoalDifference => 'Målforskel';
 
   @override
   String get uiCouldNotCreateThePoll => 'Kunne ikke oprette afstemningen.';
@@ -2378,9 +1727,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get uiFinished => 'Færdig';
-
-  @override
   String get uiBringYourTeamNtogether => 'Saml dit hold\nét sted';
 
   @override
@@ -2393,9 +1739,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get uiShowFullTable => 'VIS FULD TABEL';
 
   @override
-  String get uiTotalFines => 'Samlet bøder';
-
-  @override
   String get uiNoRanking => 'Ingen placering';
 
   @override
@@ -2405,9 +1748,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get uiSomethingWentWrongDuringRegistrationTry =>
       'Der skete en fejl under registering. Prøv igen.';
-
-  @override
-  String get uiAddNewPlayer => 'Tilføj ny spiller';
 
   @override
   String get uiCouldNotFetchSeasons => 'Kunne ikke hente sæsoner';
@@ -2442,7 +1782,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiLoginFailedPleaseCheckYourCredentials =>
-      'Login mislykkedes. Tjek dine oplysninger.';
+      'Forkert e-mail eller adgangskode';
 
   @override
   String get uiRegistrationFailedPleaseTryAgain =>
@@ -2481,16 +1821,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get uiShield7 => 'Skjold 7';
-
-  @override
   String uiTeamLeaderNames(Object a) {
     return 'Holdleder: $a';
   }
 
   @override
   String get uiLandingIntro =>
-      'Få fuldt overblik over dine kampe, holdopstillinger, bødekasse og kommunikation på holdet.';
+      'Kampe, holdopstilling og bødekasse. Din plads er klar.';
 
   @override
   String get uiNewSeasonBody =>
@@ -2509,16 +1846,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String uiManyEvents(Object a) {
     return '$a hændelser';
-  }
-
-  @override
-  String uiOneMatch(Object a) {
-    return '$a kamp';
-  }
-
-  @override
-  String uiManyMatches(Object a) {
-    return '$a kampe';
   }
 
   @override
@@ -2577,9 +1904,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get uiPositionShortDefender => 'F';
-
-  @override
-  String get uiPositionShortWing => 'K';
 
   @override
   String get uiPositionShortForward => 'A';
@@ -2672,18 +1996,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get resultLetterLoss => 'T';
 
   @override
-  String get statisticsInFormTitle => 'In-form';
-
-  @override
   String get statisticsAssists => 'Assists';
 
   @override
   String get statisticsFormTitle => 'Form';
-
-  @override
-  String statisticsFormHint(int count) {
-    return 'Seneste $count · nyeste til højre';
-  }
 
   @override
   String get statisticsNoFormYet => 'Ingen spillede kampe endnu.';
@@ -2744,7 +2060,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get inFormPointsSystemIntro =>
-      'Dine point afhænger af den position, du spillede. Forsvarsspillere får mest for clean sheets, angribere for mål og assists.';
+      'Dine point afhænger af den position, du spillede.';
 
   @override
   String get inFormPointsSystemExtras =>
@@ -2752,9 +2068,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get inFormMatches => 'Kampe';
-
-  @override
-  String get inFormBonuses => 'Bonusser';
 
   @override
   String get inFormHome => 'Hjemme';
@@ -3261,13 +2574,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Bøden kunne ikke markeres som betalt. Prøv igen.';
 
   @override
-  String get fineBoxHeroSeePlayers => 'Se alle spilleres bøder';
-
-  @override
-  String get fineBoxPodiumNoFines =>
-      'Ingen bøder endnu. Bødetoppen fyldes op, når de første bøder bliver givet.';
-
-  @override
   String get fineDetailPlayer => 'Spiller';
 
   @override
@@ -3290,9 +2596,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get fineDetailClose => 'Luk';
-
-  @override
-  String get fineAssignMatchLabel => 'Kamp';
 
   @override
   String get fineAssignNoMatch => 'Ingen kamp';
@@ -3417,10 +2720,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchSquadAvailableTitle => 'Du er til rådighed';
 
   @override
-  String get matchSquadAvailableBody =>
-      'Træneren udtager holdet. Kan du ikke, så meld afbud.';
-
-  @override
   String get matchSquadSelectedStatus => 'Udtaget';
 
   @override
@@ -3428,22 +2727,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchSquadWithdraw => 'Meld afbud';
-
-  @override
-  String get matchSquadUndoWithdraw => 'Jeg kan alligevel';
-
-  @override
-  String get matchSquadPick => 'Udtag';
-
-  @override
-  String get matchSquadUnpick => 'Fjern fra holdet';
-
-  @override
-  String get matchSquadNoneSelected => 'Ingen er udtaget endnu.';
-
-  @override
-  String get matchSquadSelectFailed =>
-      'Spilleren kunne ikke udtages. Prøv igen.';
 
   @override
   String get settingsMeetingTimeSection => 'Mødetid';
@@ -3549,11 +2832,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String settingsSignupLimitSummary(int count) {
     return 'maks $count';
-  }
-
-  @override
-  String matchWaitlistPosition(int position) {
-    return 'Venteliste #$position';
   }
 
   @override
@@ -3793,9 +3071,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get externalPlayerSmsFailed => 'Sms-appen kunne ikke åbnes.';
 
   @override
-  String get matchTasksYours => 'Din opgave';
-
-  @override
   String get matchTasksHandOverHint =>
       'Tryk på en spiller for at give opgaven videre. Køen rykker af sig selv, når kampen er spillet. Tog en anden opgaven, så vælg dem her: de rykker bagerst, og den, der skulle have haft den, står forrest næste gang.';
 
@@ -3803,32 +3078,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get matchRsvpYouAreSelected => 'Du er udtaget';
 
   @override
-  String get matchRsvpYouAreNotSelected => 'Du er ikke udtaget';
-
-  @override
   String get matchRsvpAvailabilityQuestion => 'Kan du spille?';
-
-  @override
-  String get matchRsvpAvailabilityHint =>
-      'Træneren udtager holdet blandt dem, der er til rådighed.';
-
-  @override
-  String get matchRsvpAvailableAccept => 'Ja, til rådighed';
-
-  @override
-  String get matchRsvpAvailableOption => 'Jeg er til rådighed';
-
-  @override
-  String get homeSignupsSelected => 'udtaget';
-
-  @override
-  String get homeSignupsAvailable => 'til rådighed';
-
-  @override
-  String get matchSquadTabLabel => 'Trup';
-
-  @override
-  String get matchInfoYourStatus => 'Din status';
 
   @override
   String matchSelectedCount(int count) {
@@ -3842,4 +3092,1512 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get matchSelectAll => 'Udtag alle';
+
+  @override
+  String get matchFactMeet => 'Mød';
+
+  @override
+  String get matchFactKickOff => 'Kampstart';
+
+  @override
+  String get matchFactTrainingStart => 'Træning starter';
+
+  @override
+  String get matchFactPlace => 'Sted';
+
+  @override
+  String matchFactOpenMap(String place) {
+    return '$place, åbn kort';
+  }
+
+  @override
+  String get matchAnswerComing => 'Jeg kommer';
+
+  @override
+  String get matchAnswerCanPlay => 'Jeg kan spille';
+
+  @override
+  String get matchAnswerWaitlist => 'Venteliste';
+
+  @override
+  String get matchAnswerIn => 'Du er med';
+
+  @override
+  String get matchAnswerOut => 'Afbud';
+
+  @override
+  String get matchAnswerNotSelected => 'Ikke udtaget';
+
+  @override
+  String get matchAnswerLeaveTitle => 'Vil du melde afbud?';
+
+  @override
+  String get matchAnswerLeaveBody =>
+      'Du mister din plads, og den kan gå til en anden.';
+
+  @override
+  String matchAnswerSeeWho(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count er med, se hvem',
+      one: '1 er med, se hvem',
+      zero: 'Ingen er med endnu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String amountKroner(int amount) {
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString kr.';
+  }
+
+  @override
+  String get fineBoxInBox => 'I kassen';
+
+  @override
+  String get fineBoxWhenAllPaid => 'Når alt er betalt';
+
+  @override
+  String get seeMore => 'Se mere';
+
+  @override
+  String get statisticsTabPersonal => 'Personlig';
+
+  @override
+  String get statisticsTabTeam => 'Holdet';
+
+  @override
+  String get statisticsTabPlayers => 'Spillere';
+
+  @override
+  String get statisticsTabInForm => 'I form';
+
+  @override
+  String get statisticsYourSeason => 'Din sæson';
+
+  @override
+  String get statisticsCompare => 'Sammenlign';
+
+  @override
+  String statisticsCompareWith(String name) {
+    return 'Sammenlign med $name';
+  }
+
+  @override
+  String statisticsCompareRow(String label, int own, String name, int other) {
+    return '$label: du har $own, $name har $other';
+  }
+
+  @override
+  String get statisticsYou => 'Dig';
+
+  @override
+  String statisticsRank(int rank) {
+    return 'Nr. $rank';
+  }
+
+  @override
+  String statisticsRankShared(int rank) {
+    return 'Delt nr. $rank';
+  }
+
+  @override
+  String statisticsOnTheTeam(String rank) {
+    return '$rank på holdet';
+  }
+
+  @override
+  String get statisticsNobodyYet => 'Ingen på holdet endnu';
+
+  @override
+  String statisticsOutOf(int count) {
+    return 'Ud af $count';
+  }
+
+  @override
+  String statisticsYellowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gule',
+      one: '1 gult',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statisticsRedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count røde',
+      one: '1 rødt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsYourMatches => 'Dine kampe';
+
+  @override
+  String get statisticsLegendPlayed => 'Deltog';
+
+  @override
+  String get statisticsLegendAssist => 'Assist';
+
+  @override
+  String get statisticsLegendAbsent => 'Ikke med';
+
+  @override
+  String get statisticsYouWereAbsent => 'Du var ikke med';
+
+  @override
+  String get statisticsYouPlayed => 'Du deltog';
+
+  @override
+  String statisticsGoalCount(int count) {
+    return '$count mål';
+  }
+
+  @override
+  String statisticsAssistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assists',
+      one: '1 assist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsWasPlayerOfTheMatch => 'kampens spiller';
+
+  @override
+  String get statisticsFilterAll => 'Alle kampe';
+
+  @override
+  String get statisticsFilterWithYou => 'Med dig';
+
+  @override
+  String get statisticsFilterWithoutYou => 'Uden dig';
+
+  @override
+  String statisticsInMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kampe',
+      one: '1 kamp',
+    );
+    return 'i $_temp0';
+  }
+
+  @override
+  String get statisticsPoints => 'point';
+
+  @override
+  String get statisticsWon => 'vundet';
+
+  @override
+  String get statisticsDrawn => 'uafgjort';
+
+  @override
+  String get statisticsLost => 'tabt';
+
+  @override
+  String get statisticsGoalDifference => 'Målforskel';
+
+  @override
+  String get statisticsCleanSheets => 'Clean sheets';
+
+  @override
+  String get statisticsScoredAverage => 'Scoret i snit';
+
+  @override
+  String get statisticsConcededAverage => 'Lukket ind i snit';
+
+  @override
+  String get statisticsGoalsByMatch => 'Mål, kamp for kamp';
+
+  @override
+  String statisticsMatchesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kampe',
+      one: 'kamp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statisticsScored => 'scoret';
+
+  @override
+  String get statisticsConceded => 'lukket ind';
+
+  @override
+  String statisticsChartRange(int from, int to, int total) {
+    return 'Kamp $from–$to af $total';
+  }
+
+  @override
+  String get statisticsChartOlder => 'Ældre kampe';
+
+  @override
+  String get statisticsChartNewer => 'Nyere kampe';
+
+  @override
+  String get statisticsPlayedAll => 'Du har været med i alle kampe.';
+
+  @override
+  String get statisticsPlayedNone => 'Du har ikke været med i en kamp endnu.';
+
+  @override
+  String get statisticsEmptyHint =>
+      'Tallene kommer, når det første resultat er tastet ind.';
+
+  @override
+  String get statisticsNoneInSeason => 'Ingen endnu';
+
+  @override
+  String inFormUpTo(String points, int rank) {
+    return '$points op til nr. $rank';
+  }
+
+  @override
+  String inFormDownTo(String points, int rank) {
+    return '$points ned til nr. $rank';
+  }
+
+  @override
+  String inFormLevelWith(int rank) {
+    return 'Lige med nr. $rank';
+  }
+
+  @override
+  String get inFormYourLatestMatch => 'Din seneste kamp';
+
+  @override
+  String get inFormFilter => 'Filtrér ranglisten';
+
+  @override
+  String get inFormLatest => 'Seneste';
+
+  @override
+  String get inFormUpToFirst => 'Op til nr. 1';
+
+  @override
+  String get inFormFirstPlace => 'Førsteplads';
+
+  @override
+  String inFormRowLabel(String name, int rank, String points) {
+    return '$name, nr. $rank, $points point. Se kampene';
+  }
+
+  @override
+  String homeTwoMonths(String first, String second) {
+    return '$first og $second';
+  }
+
+  @override
+  String homeWeekLabel(String from, String to) {
+    return '$from til $to';
+  }
+
+  @override
+  String get homeEventStarted => 'I gang nu';
+
+  @override
+  String get homeCountdownDaysUnit => 'd';
+
+  @override
+  String get homeCountdownMinutesUnit => 'm';
+
+  @override
+  String homeCountdownLabel(int days, int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dage',
+      one: '1 dag',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours timer',
+      one: '1 time',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutter',
+      one: '1 minut',
+    );
+    return 'Om $_temp0, $_temp1 og $_temp2';
+  }
+
+  @override
+  String homeOpenEvent(String event, String date) {
+    return '$event, $date. Se mere';
+  }
+
+  @override
+  String matchVersus(String home, String away) {
+    return '$home mod $away';
+  }
+
+  @override
+  String get homeTasksTitle => 'Mangler fra dig';
+
+  @override
+  String homeTaskResult(String opponent) {
+    return 'Resultat mod $opponent';
+  }
+
+  @override
+  String homeTaskDebt(String amount) {
+    return 'Du skylder $amount';
+  }
+
+  @override
+  String homeTaskFines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bøder',
+      one: '1 bøde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTaskPay => 'Betal';
+
+  @override
+  String homeTaskJoin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spillere vil med på holdet',
+      one: '1 spiller vil med på holdet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTaskJoinHint => 'Venter på godkendelse';
+
+  @override
+  String get homeTaskReply => 'Svar';
+
+  @override
+  String get homePersonalStats => 'Personlig statistik';
+
+  @override
+  String homeVotesOf(int votes, int total) {
+    return '$votes af $total stemmer';
+  }
+
+  @override
+  String get homeStatGoals => 'Mål';
+
+  @override
+  String get homeStatAssists => 'Assists';
+
+  @override
+  String get homeStatForm => 'I form';
+
+  @override
+  String get homeStatRank => 'Placering';
+
+  @override
+  String get homeStatMatches => 'Kampe';
+
+  @override
+  String get homeStatVotes => 'Stemmer';
+
+  @override
+  String homeStatVoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stemmer',
+      one: 'Stemme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStatCards => 'Kort';
+
+  @override
+  String homeRank(int rank) {
+    return 'Nr. $rank på holdet';
+  }
+
+  @override
+  String homeRankShared(int rank) {
+    return 'Delt nr. $rank på holdet';
+  }
+
+  @override
+  String get homeYourStatistics => 'Din statistik';
+
+  @override
+  String homeUnitGoals(int count) {
+    return 'mål';
+  }
+
+  @override
+  String homeUnitAssists(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'assists',
+      one: 'assist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kampe',
+      one: 'kamp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'stemmer',
+      one: 'stemme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitCards(int count) {
+    return 'kort';
+  }
+
+  @override
+  String homeUnitYellowCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gule kort',
+      one: 'gult kort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUnitRedCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'røde kort',
+      one: 'rødt kort',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNoRedCards => 'Ingen røde';
+
+  @override
+  String get homeNoYellowCards => 'Ingen gule';
+
+  @override
+  String get homeNoCards => 'Hverken gule eller røde';
+
+  @override
+  String homeCardsSplit(int yellow, int red) {
+    String _temp0 = intl.Intl.pluralLogic(
+      yellow,
+      locale: localeName,
+      other: '$yellow gule',
+      one: '1 gult',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      red,
+      locale: localeName,
+      other: '$red røde',
+      one: '1 rødt',
+    );
+    return '$_temp0 og $_temp1';
+  }
+
+  @override
+  String get homeFormSeason => 'I form i sæsonen';
+
+  @override
+  String homeRankNumber(int rank) {
+    return '$rank.';
+  }
+
+  @override
+  String get homeRankUnit => 'plads';
+
+  @override
+  String homeMatchesOfTeam(int total) {
+    return 'Ud af holdets $total';
+  }
+
+  @override
+  String homePlayerOfTheMatchTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gange kampens spiller',
+      one: '1 gang kampens spiller',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFineBox => 'Bødekassen';
+
+  @override
+  String matchListToday(String date) {
+    return 'I dag, $date';
+  }
+
+  @override
+  String matchListTomorrow(String date) {
+    return 'I morgen, $date';
+  }
+
+  @override
+  String get matchListResult => 'Resultat';
+
+  @override
+  String matchListMeet(String time) {
+    return 'mød $time';
+  }
+
+  @override
+  String matchAnswerDoneMeet(String time, String place) {
+    return 'Mød kl. $time, $place';
+  }
+
+  @override
+  String matchAnswerDoneStart(String time, String place) {
+    return 'Vi starter kl. $time, $place';
+  }
+
+  @override
+  String get matchAnswerDoneAvailable => 'Du får besked, når holdet er udtaget';
+
+  @override
+  String get matchAnswerDoneOut => 'Holdlederen kan se det nu';
+
+  @override
+  String get matchAnswerDoneWaitlist => 'Du er på ventelisten';
+
+  @override
+  String matchAnswerDoneWaitlistPlace(int position) {
+    return 'Du er nr. $position og rykker op, hvis nogen melder afbud';
+  }
+
+  @override
+  String get matchAnswerSaveFailed => 'Dit svar kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get matchAnswerYesCanPlay => 'Ja, jeg kan spille';
+
+  @override
+  String get afterMatchScoreTitle => 'Hvordan gik det?';
+
+  @override
+  String afterMatchScoreMatch(String home, String away, String date) {
+    return '$home mod $away, $date';
+  }
+
+  @override
+  String afterMatchMoreGoals(String team) {
+    return 'Flere mål til $team';
+  }
+
+  @override
+  String afterMatchFewerGoals(String team) {
+    return 'Færre mål til $team';
+  }
+
+  @override
+  String afterMatchSaveScore(String score) {
+    return 'Gem $score';
+  }
+
+  @override
+  String afterMatchProgress(int step) {
+    return 'Trin $step af 3';
+  }
+
+  @override
+  String get afterMatchScorerTitle => 'Hvem scorede?';
+
+  @override
+  String get afterMatchScorerHint => 'Vælg målscoreren, ét mål ad gangen.';
+
+  @override
+  String get afterMatchAssistTitle => 'Hvem lagde op?';
+
+  @override
+  String afterMatchAssistHint(String name) {
+    return '$name scorede. Tryk på den, der lagde op.';
+  }
+
+  @override
+  String afterMatchGoalOf(int number, int total) {
+    return 'Mål $number af $total';
+  }
+
+  @override
+  String afterMatchGoalsGiven(int given, int total) {
+    return '$given af $total mål';
+  }
+
+  @override
+  String afterMatchGoalWithAssist(String scorer, String assist) {
+    return '$scorer, assist $assist';
+  }
+
+  @override
+  String afterMatchGoalNoAssist(String scorer) {
+    return '$scorer, ingen assist';
+  }
+
+  @override
+  String afterMatchBallGiven(int number, String goal) {
+    return 'Mål $number: $goal. Ret målet';
+  }
+
+  @override
+  String afterMatchBallEmpty(int number) {
+    return 'Mål $number mangler målscorer';
+  }
+
+  @override
+  String afterMatchTooManyGoals(int given, int total, int extra) {
+    String _temp0 = intl.Intl.pluralLogic(
+      extra,
+      locale: localeName,
+      other: '$extra',
+      one: 'ét',
+    );
+    return '$given mål har en målscorer, men I scorede $total. Tag $_temp0 væk.';
+  }
+
+  @override
+  String get afterMatchUndo => 'Fortryd';
+
+  @override
+  String get afterMatchLaterHint => 'Minut og kort kan tilføjes bagefter.';
+
+  @override
+  String get afterMatchContinue => 'Fortsæt';
+
+  @override
+  String afterMatchContinueUnnamed(int count) {
+    return 'Fortsæt, $count mål uden navn';
+  }
+
+  @override
+  String get afterMatchNoAssist => 'Ingen assist';
+
+  @override
+  String get afterMatchSkipAssists => 'Spring over for resten af målene';
+
+  @override
+  String get afterMatchAskAssists => 'Spørg om assists igen';
+
+  @override
+  String get afterMatchRemoveGoal => 'Fjern målet';
+
+  @override
+  String get afterMatchVoteTitle => 'Kampens spiller?';
+
+  @override
+  String get afterMatchVoteHint =>
+      'Tag runden i omklædningsrummet. Ét tryk er én stemme.';
+
+  @override
+  String get afterMatchSkip => 'Spring over';
+
+  @override
+  String afterMatchCrown(String name) {
+    return 'Kår $name';
+  }
+
+  @override
+  String afterMatchCrownMany(int count) {
+    return 'Kår $count spillere';
+  }
+
+  @override
+  String get afterMatchPickPlayer => 'Vælg en spiller';
+
+  @override
+  String afterMatchAnd(String first, String second) {
+    return '$first og $second';
+  }
+
+  @override
+  String afterMatchWin(String opponent) {
+    return 'Sejr mod $opponent';
+  }
+
+  @override
+  String afterMatchLoss(String opponent) {
+    return 'Nederlag mod $opponent';
+  }
+
+  @override
+  String afterMatchDraw(String opponent) {
+    return 'Uafgjort mod $opponent';
+  }
+
+  @override
+  String afterMatchWinners(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kampens spillere',
+      one: 'Kampens spiller',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get afterMatchGoals => 'Mål';
+
+  @override
+  String get afterMatchAssists => 'Assist';
+
+  @override
+  String get afterMatchGiveFines => 'Giv bøder';
+
+  @override
+  String get afterMatchDone => 'Færdig';
+
+  @override
+  String get afterMatchPlayersFailed =>
+      'Resultatet er gemt, men spillerne kunne ikke hentes. Prøv igen.';
+
+  @override
+  String get afterMatchGoalsFailed => 'Målene kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get afterMatchGoalsFromOthers =>
+      'En anden har også tilføjet mål til kampen. Se dem igennem.';
+
+  @override
+  String get afterMatchVoteFailed => 'Stemmerne kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get afterMatchVoteFromOthers =>
+      'En anden har allerede gemt stemmer. Du ser dem her og kan rette dem.';
+
+  @override
+  String get afterMatchLeaveTitle => 'Luk uden at gemme?';
+
+  @override
+  String get afterMatchLeaveBody => 'Det, du ikke har gemt endnu, går tabt.';
+
+  @override
+  String get afterMatchStay => 'Bliv her';
+
+  @override
+  String get afterMatchLeave => 'Luk';
+
+  @override
+  String matchVotesOf(int votes, int total) {
+    return '$votes af $total stemmer';
+  }
+
+  @override
+  String get matchTeamTitle => 'Holdet';
+
+  @override
+  String get matchTimelineEdit => 'Rediger';
+
+  @override
+  String get matchTimelineEditDone => 'Færdig';
+
+  @override
+  String matchTimelineAssist(String name) {
+    return 'Assist: $name';
+  }
+
+  @override
+  String get matchTeamEmpty => 'Ingen er registreret på kampen.';
+
+  @override
+  String get fineYou => 'Dig';
+
+  @override
+  String get fineToday => 'i dag';
+
+  @override
+  String get fineYesterday => 'i går';
+
+  @override
+  String fineOwe(String amount) {
+    return 'Du skylder $amount';
+  }
+
+  @override
+  String fineUnpaidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ubetalte bøder',
+      one: '1 ubetalt bøde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finePayWithMobilePay => 'Betal med MobilePay';
+
+  @override
+  String get finePayTitle => 'Betal bøder';
+
+  @override
+  String get fineUnpaid => 'Mangler';
+
+  @override
+  String get fineTeamBox => 'Holdets kasse';
+
+  @override
+  String get fineYours => 'Dine bøder';
+
+  @override
+  String get fineOthers => 'Andres bøder';
+
+  @override
+  String get fineOthersOwing => 'Andre der mangler at betale';
+
+  @override
+  String get fineOthersPaid => 'Alle andre har betalt';
+
+  @override
+  String get fineRecent => 'Seneste bøder';
+
+  @override
+  String get fineRemind => 'Påmind';
+
+  @override
+  String get fineReminded => 'Sendt';
+
+  @override
+  String fineRemindPlayer(String name) {
+    return 'Påmind $name';
+  }
+
+  @override
+  String get fineRemindFailed => 'Påmindelsen kunne ikke sendes. Prøv igen.';
+
+  @override
+  String get fineMarkPaidShort => 'Marker betalt';
+
+  @override
+  String get fineShowFewer => 'Vis færre';
+
+  @override
+  String get fineAdministration => 'Administration';
+
+  @override
+  String get fineLinkTitle => 'MobilePay-link';
+
+  @override
+  String get fineLinkSubtitle => 'Hvor bøderne betales';
+
+  @override
+  String get fineLinkIntro =>
+      'Spillerne kommer hertil, når de trykker på Betal.';
+
+  @override
+  String get fineLinkLabel => 'Holdets link';
+
+  @override
+  String get fineLinkHint => 'Indsæt linket fra MobilePay';
+
+  @override
+  String get fineLinkHelp => 'Find det i MobilePay under holdets Box';
+
+  @override
+  String get fineLinkWrongHost => 'Linket skal være fra mobilepay.dk';
+
+  @override
+  String get fineLinkSave => 'Gem link';
+
+  @override
+  String get fineLinkSaveFailed => 'Linket kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get fineLinkSaved => 'Linket er gemt';
+
+  @override
+  String get fineLinkSavedBody => 'Nye betalinger går hertil';
+
+  @override
+  String get fineLinkBack => 'Tilbage til Bødekassen';
+
+  @override
+  String get fineTypesTitle => 'Bødetyper';
+
+  @override
+  String get fineTypesIntro =>
+      'Tryk på en bøde for at ændre prisen. Det gælder kun nye bøder.';
+
+  @override
+  String fineTypesCount(int count, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count typer',
+      one: '1 type',
+    );
+    return '$_temp0, $price';
+  }
+
+  @override
+  String fineTypesPriceRange(int min, int max) {
+    return '$min til $max kr.';
+  }
+
+  @override
+  String get fineTypesNone => 'Ingen endnu';
+
+  @override
+  String get fineTypeNew => 'Ny bødetype';
+
+  @override
+  String get fineTypeNameLabel => 'Hvad er bøden for?';
+
+  @override
+  String get fineTypeNameHint => 'F.eks. glemt bold';
+
+  @override
+  String get fineTypeAdd => 'Tilføj';
+
+  @override
+  String get fineTypePrice => 'Pris i kroner';
+
+  @override
+  String get finePriceLess => '5 kroner mindre';
+
+  @override
+  String get finePriceMore => '5 kroner mere';
+
+  @override
+  String fineTypeDeleted(String title) {
+    return '$title er slettet';
+  }
+
+  @override
+  String get fineTypePriceFailed => 'Prisen kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get fineTypeCreateFailed =>
+      'Bødetypen kunne ikke oprettes. Prøv igen.';
+
+  @override
+  String get fineTypeExists => 'Den bødetype findes allerede.';
+
+  @override
+  String get fineUndo => 'Fortryd';
+
+  @override
+  String get fineAdminsTitle => 'Bødeadmins';
+
+  @override
+  String get fineAdminsIntro =>
+      'De kan give bøder, markere dem som betalt og ændre MobilePay-linket.';
+
+  @override
+  String get fineAdminBadge => 'Bødeadmin';
+
+  @override
+  String get fineAdminsSaveFailed => 'Ændringen kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String fineNamesTwo(String first, String last) {
+    return '$first og $last';
+  }
+
+  @override
+  String fineNamesMore(String names, int count) {
+    return '$names og $count andre';
+  }
+
+  @override
+  String get fineDepositSubtitle => 'Læg penge i kassen';
+
+  @override
+  String get fineWithdrawSubtitle => 'Når I bruger af kassen';
+
+  @override
+  String get fineSpendingTitle => 'Udgifter';
+
+  @override
+  String get fineSpendingSubtitle => 'Hvad pengene er gået til';
+
+  @override
+  String get fineSpendingEmpty => 'I har ikke brugt af kassen endnu.';
+
+  @override
+  String get fineGiveTitle => 'Giv bøder';
+
+  @override
+  String get fineGivePickFine => 'Vælg en bøde';
+
+  @override
+  String get fineGivePickPlayers => 'Vælg spillere';
+
+  @override
+  String get fineGiveWho => 'Hvem får den?';
+
+  @override
+  String fineGiveButton(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bøder',
+      one: '1 bøde',
+    );
+    return 'Giv $_temp0, $amount';
+  }
+
+  @override
+  String get fineGiveAddNote => 'Tilføj note';
+
+  @override
+  String get fineGiveFailed => 'Bøderne kunne ikke gives. Prøv igen.';
+
+  @override
+  String fineGivePartlyFailed(String fines) {
+    return '$fines blev ikke givet. Resten er givet. Prøv igen.';
+  }
+
+  @override
+  String fineGivenTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bøder er givet',
+      one: '1 bøde er givet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fineGivenBody(String amount) {
+    return '$amount i alt. Spillerne får besked om lidt.';
+  }
+
+  @override
+  String get fineGiveUndoFailed =>
+      'Nogle af bøderne kunne ikke fortrydes. Prøv igen.';
+
+  @override
+  String get fineDone => 'Færdig';
+
+  @override
+  String get fineAdminsSubtitle => 'Hvem der må give bøder';
+
+  @override
+  String get squadEditPlayer => 'Rediger';
+
+  @override
+  String get startProgress => 'Fremgang';
+
+  @override
+  String get startShowPassword => 'Vis adgangskode';
+
+  @override
+  String get startHidePassword => 'Skjul adgangskode';
+
+  @override
+  String startInvitedTitle(String team) {
+    return '$team har en plads til dig';
+  }
+
+  @override
+  String get startInvitedText =>
+      'Opret en konto, så er du på holdet med det samme.';
+
+  @override
+  String get startTakePlace => 'Tag pladsen';
+
+  @override
+  String get startHaveAccount => 'Jeg har allerede en konto';
+
+  @override
+  String get startLoginTitle => 'Velkommen tilbage';
+
+  @override
+  String get startNewHere => 'Ny i Kopa? Opret konto';
+
+  @override
+  String get startEmailHint => 'navn@eksempel.dk';
+
+  @override
+  String get startNameTitle => 'Hvad hedder du?';
+
+  @override
+  String get startNameHint => 'Fornavn og efternavn';
+
+  @override
+  String startAccountTitle(String name) {
+    return 'Hej $name. Lav dit login';
+  }
+
+  @override
+  String get startPasswordRule => 'Mindst 6 tegn';
+
+  @override
+  String get startChooseTitle => 'Har du allerede et hold?';
+
+  @override
+  String get startSearchTitle => 'Find dit hold';
+
+  @override
+  String get startSearchHint => 'Holdets navn';
+
+  @override
+  String startTeamPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spillere',
+      one: '1 spiller',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startTeamLeaderName(String name) {
+    return 'Holdleder $name';
+  }
+
+  @override
+  String get startPositionTitle => 'Hvor spiller du?';
+
+  @override
+  String get startPositionHint => 'Tryk på din plads';
+
+  @override
+  String get startSendRequest => 'Send anmodning';
+
+  @override
+  String get startCreateTeam => 'Opret holdet';
+
+  @override
+  String get startEnterTeam => 'Gå ind på holdet';
+
+  @override
+  String get startTeamTitle => 'Hvad hedder holdet?';
+
+  @override
+  String get startTeamHint => 'Skriv holdets navn';
+
+  @override
+  String get startTeamFormat => 'Spillere på banen';
+
+  @override
+  String get startDbuTitle => 'Hent holdet fra DBU';
+
+  @override
+  String get startDbuText => 'Log ind hos DBU, så henter vi holdets data.';
+
+  @override
+  String get startLogoTitle => 'Giv holdet et mærke';
+
+  @override
+  String get teamColorGreen => 'Grøn';
+
+  @override
+  String get teamColorBlue => 'Blå';
+
+  @override
+  String get teamColorRed => 'Rød';
+
+  @override
+  String get teamColorOrange => 'Orange';
+
+  @override
+  String get teamColorYellow => 'Gul';
+
+  @override
+  String get teamColorBlack => 'Sort';
+
+  @override
+  String get teamColorCurrent => 'Nuværende farve';
+
+  @override
+  String get teamShapeCircle => 'Cirkel';
+
+  @override
+  String get teamShapeSquare => 'Firkant';
+
+  @override
+  String get teamShapeShield => 'Skjold';
+
+  @override
+  String get teamShapeRounded => 'Rundet';
+
+  @override
+  String get teamPatternSolid => 'Ensfarvet';
+
+  @override
+  String get teamPatternVertical => 'Lodret';
+
+  @override
+  String get teamPatternHorizontal => 'Vandret';
+
+  @override
+  String get teamPatternGradient => 'Toning';
+
+  @override
+  String get startWaitTitle => 'Du er næsten på holdet';
+
+  @override
+  String startWaitText(String leader, String team) {
+    return '$leader fra $team skal lige sige ja. Du får besked, så snart det sker.';
+  }
+
+  @override
+  String startWaitTextTeam(String team) {
+    return 'Holdlederen for $team skal lige sige ja. Du får besked, så snart det sker.';
+  }
+
+  @override
+  String get startUndoRequest => 'Fortryd anmodning';
+
+  @override
+  String get startRequestGone =>
+      'Din anmodning blev ikke godkendt. Find dit hold igen, eller spørg holdlederen om et link.';
+
+  @override
+  String startJoinedTitle(String name) {
+    return 'Velkommen på holdet, $name';
+  }
+
+  @override
+  String startFirstMatch(String day, String opponent, String time) {
+    return 'Din første kamp er $day mod $opponent. Mød kl. $time.';
+  }
+
+  @override
+  String startFirstMatchKickOff(String day, String opponent, String time) {
+    return 'Din første kamp er $day mod $opponent. Kampstart kl. $time.';
+  }
+
+  @override
+  String get startNoMatchYet =>
+      'Holdets kampe dukker op i Kopa, så snart de er lagt ind.';
+
+  @override
+  String get startGoToTeam => 'Gå til holdet';
+
+  @override
+  String get startShareTitle => 'Din trøje hænger klar';
+
+  @override
+  String startShareText(String team) {
+    return 'Del linket, så fylder $team resten af knagerne.';
+  }
+
+  @override
+  String get matchTeamYou => 'Dig';
+
+  @override
+  String get matchTeamFull => 'Fyldt';
+
+  @override
+  String get matchTeamLeadersOnly => 'Kun ledere ser det';
+
+  @override
+  String matchTeamSignedUpCount(int count) {
+    return '$count tilmeldt';
+  }
+
+  @override
+  String matchTeamPlaces(int count, int max) {
+    return '$count af $max pladser';
+  }
+
+  @override
+  String get matchTeamPick => 'Udtag hold';
+
+  @override
+  String get matchTeamEdit => 'Ret hold';
+
+  @override
+  String get matchTeamShow => 'Vis for alle';
+
+  @override
+  String get matchTeamNobodyYet => 'Ingen er med endnu.';
+
+  @override
+  String get matchTeamNudge => 'Skub';
+
+  @override
+  String get matchTeamNudgeLabel => 'Skub til dem, der mangler svar';
+
+  @override
+  String get matchTeamNudged => 'Sendt';
+
+  @override
+  String get matchTeamNudgeFailed => 'Skubbet kunne ikke sendes. Prøv igen.';
+
+  @override
+  String matchTeamRowNames(String label, String names) {
+    return '$label: $names';
+  }
+
+  @override
+  String get pickTeamSelected => 'udtaget';
+
+  @override
+  String pickTeamOf(int count) {
+    return 'af $count til rådighed';
+  }
+
+  @override
+  String get pickTeamClear => 'Fjern alle';
+
+  @override
+  String pickTeamCannot(String names) {
+    return 'Kan ikke vælges: $names';
+  }
+
+  @override
+  String pickTeamNoAnswer(String name) {
+    return '$name (mangler svar)';
+  }
+
+  @override
+  String pickTeamDeclined(String name) {
+    return '$name (afbud)';
+  }
+
+  @override
+  String get pickTeamOtherLine => 'Uden position';
+
+  @override
+  String pickTeamAdd(String name) {
+    return 'Udtag $name';
+  }
+
+  @override
+  String pickTeamRemove(String name) {
+    return 'Fjern $name';
+  }
+
+  @override
+  String get pickTeamShow => 'Vis holdet for alle';
+
+  @override
+  String get pickTeamShowOn => 'Alle får besked, når du gemmer';
+
+  @override
+  String get pickTeamShowAlready => 'Alle kan se holdet';
+
+  @override
+  String get pickTeamShowOff => 'Kun ledere kan se hele holdet';
+
+  @override
+  String pickTeamSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gem $count spillere',
+      one: 'Gem 1 spiller',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickTeamSaveNone => 'Vælg mindst én';
+
+  @override
+  String get pickTeamNobody => 'Ingen er til rådighed endnu.';
+
+  @override
+  String get pickTeamFailed => 'Holdet kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get pickTeamUnsaved => 'Du har ikke gemt holdet';
+
+  @override
+  String get matchTasksWhenPicked => 'Når holdet er udtaget';
+
+  @override
+  String get matchLineupTitle => 'Opstilling';
+
+  @override
+  String get matchLineupPickFirst => 'Udtag holdet først';
+
+  @override
+  String get matchLineupWaitingTeam => 'Venter på holdet';
+
+  @override
+  String get matchLineupNone => 'Ingen opstilling endnu';
+
+  @override
+  String matchLineupBench(String names) {
+    return 'På bænken: $names';
+  }
+
+  @override
+  String get matchMenuEditLineup => 'Ret opstilling';
+
+  @override
+  String get matchMenuShowLineup => 'Vis opstilling for alle';
+
+  @override
+  String get matchMenuHideLineup => 'Skjul opstilling';
+
+  @override
+  String get matchMenuHideTeam => 'Skjul hold';
+
+  @override
+  String get matchMenuClose => 'Luk menuen';
+
+  @override
+  String get uiYellowCards => 'Gule kort';
+
+  @override
+  String get uiRedCards => 'Røde kort';
+
+  @override
+  String get matchEnterResult => 'Indtast';
+
+  @override
+  String get matchRegisterResult => 'Registrer kampens resultat';
+
+  @override
+  String pickTeamWithdrew(String names) {
+    return '$names har meldt afbud og er ikke på holdet.';
+  }
+
+  @override
+  String get fineBoxDepositFailed => 'Beløbet blev ikke indbetalt. Prøv igen.';
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/in_form.dart';
-import 'package:kopa/page/in_form/in_form_ui.dart';
+import 'package:kopa/model/player_line.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
@@ -15,7 +15,7 @@ Future<String?> showEditPositionSheet(
   final colors = AppColors.of(context);
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: colors.offWhite,
+    backgroundColor: colors.background,
     showDragHandle: true,
     builder: (context) {
       final styles =
@@ -40,9 +40,9 @@ Future<String?> showEditPositionSheet(
                 runSpacing: Spacing.sm,
                 children: [
                   for (final position in inFormPositions)
-                    InFormPill(
+                    _PositionPill(
                       key: ValueKey('edit-position-$position'),
-                      label: inFormPositionLabel(position),
+                      position: position,
                       selected: current == position,
                       onTap: () => Navigator.pop(context, position),
                     ),
@@ -54,4 +54,43 @@ Future<String?> showEditPositionSheet(
       );
     },
   );
+}
+
+/// A position; the chosen one has the colour of its line on the pitch.
+class _PositionPill extends StatelessWidget {
+  final String position;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _PositionPill({
+    super.key,
+    required this.position,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final (fill, text) = selected
+        ? colors.playerLine(PlayerLine.of(position))
+        : (colors.surface, colors.dirt);
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          backgroundColor: fill,
+          foregroundColor: text,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          shape: const StadiumBorder(),
+          textStyle: styles.button.copyWith(fontSize: 16),
+        ),
+        child: Text(inFormPositionLabel(position)),
+      ),
+    );
+  }
 }

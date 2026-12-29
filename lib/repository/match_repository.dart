@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'package:kopa/helpers/api_config.dart';
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/model/create_match_comand.dart';
 import 'package:kopa/model/create_match_event_command.dart';
 import 'package:kopa/model/event_type.dart';
 import 'package:kopa/model/external_player_details.dart';
 import 'package:kopa/model/register_for_unregister_from_match_command.dart';
 import 'package:kopa/model/match_details.dart';
+import 'package:kopa/model/reminder_result.dart';
 import 'package:kopa/model/update_match_score_command.dart';
 import 'package:kopa/services/api_client.dart';
 import 'package:kopa/state/app_data_changes.dart';
@@ -408,6 +410,10 @@ class MatchRepository {
 
     if (response.statusCode == 401) {
       throw Exception('Unauthorized. Please log in again.');
+    } else if (response.statusCode == 409 ||
+        (response.statusCode == 404 &&
+            response.body.contains('Attendance not found'))) {
+      throw const PlayerWithdrewException();
     } else if (response.statusCode != 200) {
       throw Exception('Failed to update attendance selection');
     }
@@ -580,4 +586,26 @@ class MatchRepository {
   }
 
   static int _toInt(dynamic v) => v is int ? v : int.parse(v.toString());
+
+  /// "Skub": reminds the players who have not answered. Leaders only.
+  static Future<ReminderResult> nudgePlayers(int matchId) async {
+    final response = await _apiClient.postJson(
+      Uri.parse('${ApiConfig.baseUrl}/match/$matchId/nudge'),
+    );
+    // 409: one was sent a moment ago, and the answer says when.
+    if (response.statusCode != 200 && response.statusCode != 409) {
+      throw Exception('Failed to send the reminder');
+    }
+    final sentAt = jsonDecode(response.body)['nudged_at'] as String;
+    _changed(const [AppDataChange.events]);
+    return ReminderResult(
+      sentAt: DateHelper.parseServerTimestamp(sentAt),
+      wasSent: response.statusCode == 200,
+    );
+  }
+}
+
+/// The player withdrew after the team was opened for picking.
+class PlayerWithdrewException implements Exception {
+  const PlayerWithdrewException();
 }

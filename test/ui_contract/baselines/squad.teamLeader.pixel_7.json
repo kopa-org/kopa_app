@@ -4,111 +4,111 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "JK Jonas Kasserer Målmand · Spiller · Bødeansvarlig",
+      "label": "Jonas Kasserer, Bødeansvarlig",
       "rect": [
         16.0,
-        128.0,
-        380.0,
-        76.0
+        143.0,
+        121.5,
+        155.0
       ]
     },
     {
-      "label": "SH Sofie Holdleder Stopper · Holdleder",
+      "label": "Sofie Holdleder, Holdleder",
       "rect": [
         16.0,
-        249.0,
-        380.0,
-        77.0
+        354.0,
+        121.5,
+        155.0
       ]
     },
     {
-      "label": "LL Lise Libero Back / wingback · Spiller",
+      "label": "Lise Libero, Back",
       "rect": [
-        16.0,
-        326.0,
-        380.0,
-        76.0
+        145.5,
+        354.0,
+        121.5,
+        155.0
       ]
     },
     {
-      "label": "MT Mads Testesen Midtbane · Holdleder",
+      "label": "Mads Testesen, Holdleder",
       "rect": [
         16.0,
-        447.0,
-        380.0,
-        77.0
+        565.5,
+        121.5,
+        155.0
       ]
     },
     {
-      "label": "PP Peter Playmaker Offensiv midtbane · Spiller",
+      "label": "Peter Playmaker, Offensiv midtbane",
       "rect": [
-        16.0,
-        524.0,
-        380.0,
-        76.0
+        145.5,
+        565.5,
+        121.5,
+        155.0
       ]
     },
     {
-      "label": "AA Ahmed Angriber Angriber · Spiller",
+      "label": "Ahmed Angriber, Angriber",
       "rect": [
         16.0,
-        645.0,
-        380.0,
-        76.0
+        776.5,
+        121.5,
+        138.5
       ]
     },
     {
       "label": "Inviter spillere",
       "rect": [
-        229.0,
-        755.0,
-        167.0,
+        229.5,
+        739.0,
+        166.5,
         56.0
       ]
     },
     {
       "label": "Hjem",
       "rect": [
-        8.0,
-        835.0,
-        48.0,
-        48.0
+        20.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Kampe",
       "rect": [
-        77.5,
-        835.0,
-        48.0,
-        48.0
+        94.5,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Statistik",
       "rect": [
-        147.0,
-        835.0,
-        48.0,
-        48.0
+        169.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Bødekasse",
       "rect": [
-        216.5,
-        835.0,
-        48.0,
-        48.0
+        243.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
-      "label": "Truppen Truppen",
+      "label": "Truppen",
       "rect": [
-        286.0,
-        835.0,
-        118.0,
-        48.0
+        317.5,
+        823.0,
+        74.5,
+        56.0
       ]
     }
   ]

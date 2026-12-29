@@ -1,2198 +1,965 @@
-import 'package:kopa/component/adaptive/platform.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:kopa/component/adaptive/app_spinner.dart';
-import 'package:kopa/component/adaptive/app_dialog.dart';
-import 'dart:convert';
-
-import 'package:kopa/utils/app_analytics.dart';
-import 'package:kopa/l10n/current_l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:kopa/component/adaptive/platform.dart';
 import 'package:kopa/component/avatar/team_avatar.dart';
-import 'package:kopa/component/button/button.dart';
-import 'package:kopa/component/chip/status_chip.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:kopa/component/football_pitch.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/player/player_grid.dart';
 import 'package:kopa/component/team_logo_design_editor.dart';
-import 'package:go_router/go_router.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/onboarding_cubit.dart';
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/app_localizations.dart';
-import 'package:kopa/model/user_details.dart';
+import 'package:kopa/model/match_details.dart';
 import 'package:kopa/model/team_logo_design.dart';
+import 'package:kopa/model/user_details.dart';
 import 'package:kopa/navigation/app_router.dart';
-import 'package:kopa/pages/onboarding/onboarding_team_choice_view.dart';
-import 'package:kopa/repository/team_dbu_repository.dart';
+import 'package:kopa/pages/start/start_controls.dart';
+import 'package:kopa/pages/start/start_dbu_import.dart';
+import 'package:kopa/pages/start/start_position.dart';
+import 'package:kopa/pages/start/start_scaffold.dart';
+import 'package:kopa/pages/start/start_stage.dart';
+import 'package:kopa/pages/start/start_step.dart';
+import 'package:kopa/repository/match_repository.dart';
 import 'package:kopa/repository/users_repository.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_text_styles.dart';
+import 'package:kopa/utils/app_analytics.dart';
 import 'package:share_plus/share_plus.dart';
 
-enum _OnboardingMode { create, join }
-
+/// From a new account to a team.
+///
+/// Create: choose, team, logo, position, share. Join: choose, search,
+/// position, waiting, joined. An invitation link: position, joined.
 class OnboardingPage extends StatefulWidget {
   final Future<UserDetails> Function(String position)? updatePosition;
 
-  const OnboardingPage({super.key, this.updatePosition});
+  /// The team's matches, for the first one on the welcome screen.
+  final Future<List<MatchDetails>> Function()? loadMatches;
+
+  const OnboardingPage({super.key, this.updatePosition, this.loadMatches});
+
+  /// How often the waiting screen asks whether the leader has answered.
+  static const checkEvery = Duration(seconds: 15);
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends State<OnboardingPage> {
+class _OnboardingPageState extends State<OnboardingPage>
+    with WidgetsBindingObserver {
   final _teamNameController = TextEditingController();
   final _searchController = TextEditingController();
-  bool _hasSelectedMode = false;
-  _OnboardingMode _mode = _OnboardingMode.create;
-  int _createStep = 0;
-  int _joinStep = 0;
-  Map<String, dynamic>? _dbuData;
-  _PositionChoice _selectedPosition = _positionChoices[6];
-  bool _usesElevenAside = true;
-  TeamLogoDesign _teamLogoDesign = TeamLogoDesign.defaultDesign;
-  bool _savingPosition = false;
-  bool _creatingTeam = false;
-  bool _hasDismissedDbuRecommendation = false;
-  Map<String, dynamic>? _pendingJoinTeam;
-  int? _createdTeamId;
-  Uri? _createdTeamInviteUri;
-  String? _createdTeamTitle;
 
-  bool get _isInviteJoinFlow {
-    final state = context.read<OnboardingCubit>().state;
-    return _mode == _OnboardingMode.join &&
-        state.inviteToken != null &&
-        state.teamId != null;
-  }
+  StartStep _step = StartStep.choose;
+  bool _creating = false;
+  StartPosition? _position;
+  bool _busy = false;
+
+  // Creating a team.
+  bool _elevenAside = true;
+  TeamLogoDesign _logo = TeamLogoDesign.defaultDesign;
+  Map<String, dynamic>? _dbuData;
+  int? _createdTeamId;
+  String? _createdTeamTitle;
+  Uri? _inviteUri;
+
+  // Joining one.
+  Map<String, dynamic>? _team;
+  Timer? _pickTimer;
+  Timer? _checkTimer;
+  Future<void>? _checking;
+
+  /// The server says a request is waiting, but its details are not here yet.
+  bool _restoring = false;
+
+  // On the team: nothing the cubit reports can lead away from here.
+  bool _joined = false;
+  MatchDetails? _nextMatch;
+  bool _matchesLoaded = false;
+
+  UserDetails? get _user => context.read<AuthCubit>().state.user;
+  OnboardingCubit get _onboarding => context.read<OnboardingCubit>();
+
+  bool _isInvited(OnboardingState state) =>
+      state.inviteToken != null && state.teamId != null;
+
+  bool _isWaiting(OnboardingState state) =>
+      _restoring ||
+      state.status == OnboardingStatus.waitingApproval ||
+      state.pendingJoinRequestId != null;
 
   @override
   void initState() {
     super.initState();
-    final onboardingState = context.read<OnboardingCubit>().state;
-    _applyInviteContext(onboardingState);
-    if (onboardingState.status == OnboardingStatus.waitingApproval) {
-      _applyPendingJoinContext(onboardingState);
+    WidgetsBinding.instance.addObserver(this);
+    final state = _onboarding.state;
+    _applyState(state);
+    final userState = _user?.onboardingState;
+    if (userState?.isWaitingApproval == true && !_isWaiting(state)) {
+      _restoring = true;
+      final request = userState?.joinRequest;
+      if (request != null) {
+        _team = {
+          'id': request.teamId,
+          'title': request.teamTitle ?? '',
+          'leader_name': request.leaderName,
+        };
+      }
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => unawaited(_checkRequest()));
     }
-    final userOnboardingState =
-        context.read<AuthCubit>().state.user?.onboardingState;
-    if (userOnboardingState?.isWaitingApproval == true &&
-        onboardingState.status != OnboardingStatus.waitingApproval) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        context.read<OnboardingCubit>().restorePendingJoinRequest();
-      });
-    }
+    _checkTimer = Timer.periodic(
+      OnboardingPage.checkEvery,
+      (_) => unawaited(_checkRequest()),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_checkRequest());
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pickTimer?.cancel();
+    _checkTimer?.cancel();
     _teamNameController.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _applyInviteContext(OnboardingState state) {
-    if (state.inviteToken == null || state.teamId == null) return;
-
-    _hasSelectedMode = true;
-    _mode = _OnboardingMode.join;
-    _joinStep = 0;
-    _usesElevenAside = state.teamPlayerCount != 7;
-    _applyPendingJoinContext(state);
-  }
-
-  void _applyPendingJoinContext(OnboardingState state) {
-    if (state.teamId == null) return;
-
-    _pendingJoinTeam = {
+  /// Follows an invitation link or a waiting request, which can arrive while
+  /// the page is open.
+  void _applyState(OnboardingState state) {
+    if (_joined || state.teamId == null) return;
+    final waiting = state.status == OnboardingStatus.waitingApproval;
+    if (!_isInvited(state) && !waiting) return;
+    if (_isInvited(state)) {
+      _creating = false;
+      _step = StartStep.position;
+    }
+    if (waiting) _restoring = false;
+    _team = {
       'id': state.teamId,
-      'title': state.teamTitle ?? '',
-      'player_count': state.teamPlayerCount ?? 7,
-      if (state.teamLeaderName?.trim().isNotEmpty == true)
-        'leader_name': state.teamLeaderName,
+      'title': state.teamTitle ?? _team?['title'] ?? '',
+      'player_count': state.teamPlayerCount ?? _team?['player_count'] ?? 7,
+      'leader_name': state.teamLeaderName ?? _team?['leader_name'],
     };
   }
 
-  Future<void> _openDbu() async {
-    final result = await context.push<String>(AppRouter.dbuWebview);
-    if (result == null) return;
+  /// Asks whether the leader has answered. Keeps waiting while there is no
+  /// connection.
+  Future<void> _checkRequest() {
+    final running = _checking;
+    if (running != null) return running;
+    if (!mounted ||
+        _busy ||
+        _joined ||
+        !_isWaiting(_onboarding.state) ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return Future.value();
+    }
+    return _checking = _askForAnswer().whenComplete(() => _checking = null);
+  }
 
-    final decoded = jsonDecode(result) as Map<String, dynamic>;
-    final dbuData = await _resolvePublicDbuFallback(decoded);
+  Future<void> _askForAnswer() async {
+    final onboarding = _onboarding;
+    final auth = context.read<AuthCubit>();
+    final pending = await onboarding.restorePendingJoinRequest();
+    if (!mounted || pending || onboarding.state.errorMessage != null) return;
+
+    // The request is gone: we are on the team, or the leader said no.
+    await auth.init();
     if (!mounted) return;
+    final user = auth.state.user;
+    if (user == null) return;
+    final joined = user.teamDetails != null;
+    if (joined) {
+      _welcome();
+    } else {
+      _backToSearch();
+    }
+    onboarding.settleJoinRequest(joined: joined);
+    if (!joined) {
+      AppMessenger.of(context)
+          .show(AppLocalizations.of(context)!.startRequestGone);
+    }
+  }
 
-    final suggestedTeamName = _suggestedTeamName(dbuData);
+  void _backToSearch() {
+    _searchController.clear();
     setState(() {
-      _dbuData = dbuData;
-      _teamNameController.text = suggestedTeamName.isNotEmpty
-          ? suggestedTeamName
-          : _teamNameController.text;
-      _createStep = 0;
+      _restoring = false;
+      _creating = false;
+      _team = null;
+      _position = null;
+      _step = StartStep.search;
     });
   }
 
-  Future<Map<String, dynamic>> _resolvePublicDbuFallback(
-    Map<String, dynamic> data,
-  ) async {
-    if (data['publicFallback'] != true ||
-        (data['dbuTeamId'] != null && data['dbuPoolId'] != null)) {
-      return data;
-    }
+  /// Shows the welcome and finds the first match to look forward to.
+  void _welcome() {
+    setState(() {
+      _joined = true;
+      _restoring = false;
+    });
+    unawaited(_loadNextMatch());
+  }
 
-    final clubName = data['publicClubName']?.toString().trim() ?? '';
-    final teamLabel = data['publicTeamLabel']?.toString().trim() ?? '';
-    final leaderLabel = data['publicLeaderLabel']?.toString().trim() ?? '';
-    if (clubName.isEmpty || teamLabel.isEmpty) {
-      return data;
-    }
-
+  Future<void> _loadNextMatch() async {
+    MatchDetails? next;
     try {
-      final resolved = await TeamDbuRepository.resolvePublicTeam(
-        clubName: clubName,
-        teamLabel: teamLabel,
-        leaderLabel: leaderLabel,
-      );
-      _logPublicDbuMatches(
-        clubName: clubName,
-        teamLabel: teamLabel,
-        leaderLabel: leaderLabel,
-        teams: resolved.teams,
-      );
-      if (!mounted) {
-        return data;
+      final load = widget.loadMatches ??
+          () => MatchRepository.getMatchSummaries(forceRefresh: true);
+      final now = DateTime.now();
+      for (final match in await load()) {
+        if (!match.isMatch || match.date.isBefore(now)) continue;
+        if (next == null || match.date.isBefore(next.date)) next = match;
       }
-
-      final leaderMatches = resolved.teams
-          .where((team) => team.leaderMatchScore > 0)
-          .toList(growable: false);
-      final candidates = leaderMatches.isNotEmpty
-          ? leaderMatches
-          : resolved.teams
-              .where((team) => team.matchScore > 0)
-              .toList(growable: false);
-      if (candidates.isEmpty) {
-        return data;
-      }
-
-      final selected = candidates.length == 1
-          ? candidates.first
-          : await _choosePublicDbuCandidate(candidates, teamLabel: teamLabel);
-      if (selected == null) {
-        return data;
-      }
-
-      return {
-        ...data,
-        'clubName': clubName,
-        'dbuTeamId': selected.dbuTeamId,
-        'dbuPoolId': selected.dbuPoolId,
-        'dbuTeamLabel': selected.seriesName,
-        'seriesName': selected.seriesName,
-        'poolLabel': selected.poolLabel,
-        'suggestedTeamName': data['suggestedTeamName'] ?? teamLabel,
-        'publicResolvedFromPlayerFallback': true,
-        'publicLeaderNames': selected.leaderNames,
-      };
     } catch (error) {
-      debugPrint('DBU public fallback resolution failed: $error');
-      return data;
+      debugPrint('Loading the first match failed: $error');
     }
+    if (!mounted) return;
+    setState(() {
+      _nextMatch = next;
+      _matchesLoaded = true;
+    });
   }
 
-  void _logPublicDbuMatches({
-    required String clubName,
-    required String teamLabel,
-    required String leaderLabel,
-    required List<DbuPublicClubTeam> teams,
-  }) {
-    debugPrint(
-      jsonEncode({
-        'operation': 'dbu_public_matches',
-        'clubName': clubName,
-        'teamLabel': teamLabel,
-        'leaderLabel': leaderLabel,
-        'count': teams.length,
-        'teams': teams
-            .map(
-              (team) => {
-                'dbuTeamId': team.dbuTeamId,
-                'dbuPoolId': team.dbuPoolId,
-                'seriesName': team.seriesName,
-                'poolLabel': team.poolLabel,
-                'matchScore': team.matchScore,
-                'leaderMatchScore': team.leaderMatchScore,
-                'combinedScore': team.combinedScore,
-                'leaderNames': team.leaderNames,
-                'url': team.url,
-              },
-            )
-            .toList(growable: false),
-      }),
-    );
+  Future<void> _openDbu() async {
+    final data = await importTeamFromDbu(context);
+    if (data == null || !mounted) return;
+    final name = suggestedDbuTeamName(data);
+    setState(() {
+      _dbuData = data;
+      if (name.isNotEmpty) _teamNameController.text = name;
+    });
   }
 
-  Future<DbuPublicClubTeam?> _choosePublicDbuCandidate(
-      List<DbuPublicClubTeam> candidates,
-      {required String teamLabel}) {
-    final l10n = AppLocalizations.of(context)!;
-    return showAppChoiceDialog<DbuPublicClubTeam>(
-      context: context,
-      title: l10n.uiChooseDbuTeam,
-      cancelLabel: l10n.fineBoxDeleteCancel,
-      choices: [
-        for (final candidate in candidates)
-          AppDialogChoice(
-            value: candidate,
-            title: teamLabel,
-            subtitle: [
-              if (candidate.leaderNames.isNotEmpty)
-                l10n.uiTeamLeaderNames(candidate.leaderNames.join(', ')),
-              _seasonRowLabel(candidate),
-            ].join('\n'),
-          ),
-      ],
-    );
-  }
-
-  String _seasonRowLabel(DbuPublicClubTeam team) {
-    if (team.poolLabel.isEmpty) return team.seriesName;
-    return '${team.seriesName} · ${team.poolLabel}';
-  }
-
-  Future<void> _createTeam() async {
-    if (_creatingTeam) return;
-
-    final title = _teamNameController.text.trim();
-    if (title.isEmpty) return;
-
-    final onboardingCubit = context.read<OnboardingCubit>();
-    setState(() => _creatingTeam = true);
-
-    try {
-      var teamId = _createdTeamId;
-      var teamTitle = _createdTeamTitle ?? title;
-
-      if (teamId == null) {
-        final success = await onboardingCubit.createTeam(
-          title: title,
-          playerCount: _usesElevenAside ? 11 : 7,
-          logoDesign: _teamLogoDesign,
-          dbuContext: _dbuData,
-          standings: (_dbuData?['standings'] as List<dynamic>? ?? [])
-              .cast<Map<String, dynamic>>(),
-        );
-
-        if (!success || !mounted) return;
-
-        final state = onboardingCubit.state;
-        teamId = state.teamId;
-        teamTitle = state.teamTitle ?? title;
-
-        if (teamId == null) {
-          AppMessenger.of(context).show(
-              AppLocalizations.of(context)!.onboardingFailure,
-              tone: AppMessageTone.error);
-          return;
+  void _pickTeam(Map<String, dynamic> team) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _pickTimer?.cancel();
+    setState(() {
+      if (_team?['id'] != team['id']) _position = null;
+      _team = team;
+    });
+    // Leave time to see the team's badge on the shirt.
+    _pickTimer = Timer(
+      StartStage.motion(context, 1150),
+      () {
+        if (mounted && _step == StartStep.search) {
+          setState(() => _step = StartStep.position);
         }
+      },
+    );
+  }
 
-        _createdTeamId = teamId;
-        _createdTeamTitle = teamTitle;
-      } else {
-        final updated = await onboardingCubit.updateTeamLogo(
-          teamId: teamId,
-          logoDesign: _teamLogoDesign,
-        );
-        if (!updated || !mounted) return;
-      }
-
-      final createdTeamId = teamId;
-
-      // Keep the create step visible while both the team and its link are
-      // being prepared. The invite step is only shown after this completes.
-      final token = await onboardingCubit.fetchTeamJoinToken(createdTeamId);
-      if (!mounted) return;
-
-      if (token == null) {
+  /// The button under the pitch: saves the position, then creates the team,
+  /// asks to join it or uses the invitation.
+  Future<void> _confirmPosition() async {
+    final position = _position;
+    if (position == null || _busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    final onboarding = _onboarding;
+    final auth = context.read<AuthCubit>();
+    setState(() => _busy = true);
+    try {
+      try {
+        final update = widget.updatePosition ?? UsersRepository.updatePosition;
+        auth.updateUser(await update(position.value));
+      } catch (_) {
+        if (!mounted) return;
         AppMessenger.of(context).show(
-            AppLocalizations.of(context)!.uiCouldNotFetchTheInviteLink,
-            tone: AppMessageTone.error);
+          l10n.uiCouldNotSaveThePositionTry,
+          tone: AppMessageTone.error,
+        );
         return;
       }
+      if (!mounted) return;
 
-      setState(() {
-        _createdTeamInviteUri = Uri.https(
-          'kopa.dk',
-          '/join',
-          {
-            'team_token': token,
-            'team_id': createdTeamId.toString(),
-            'team_title': teamTitle,
-          },
+      if (_creating) {
+        await _createTeam();
+      } else if (onboarding.state.inviteToken != null) {
+        if (!await onboarding.joinTeamWithToken()) return;
+        // The router keeps this page while the cubit knows the team.
+        await auth.init();
+        if (mounted) _welcome();
+      } else if (_team case final team?) {
+        await onboarding.requestToJoinTeam(
+          team['id'] as int,
+          teamName: team['title']?.toString(),
         );
-        _createdTeamTitle = teamTitle;
-        _createStep = 3;
-      });
+      }
     } finally {
-      if (mounted) setState(() => _creatingTeam = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _finishOnboarding() async {
-    await context.read<AuthCubit>().init();
+  /// Creates the team and its invitation link. A second try, after an error
+  /// or a step back, reuses the team that was made.
+  Future<void> _createTeam() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = AppMessenger.of(context);
+    final onboarding = _onboarding;
+    final title = _teamNameController.text.trim();
+    var teamId = _createdTeamId;
+
+    if (teamId == null) {
+      final created = await onboarding.createTeam(
+        title: title,
+        playerCount: _elevenAside ? 11 : 7,
+        logoDesign: _logo,
+        dbuContext: _dbuData,
+        standings: (_dbuData?['standings'] as List<dynamic>? ?? [])
+            .cast<Map<String, dynamic>>(),
+      );
+      if (!created || !mounted) return;
+      teamId = onboarding.state.teamId;
+      if (teamId == null) {
+        messenger.show(l10n.onboardingFailure, tone: AppMessageTone.error);
+        return;
+      }
+      _createdTeamId = teamId;
+      _createdTeamTitle = onboarding.state.teamTitle ?? title;
+    } else {
+      final updated = await onboarding.updateTeamLogo(
+        teamId: teamId,
+        logoDesign: _logo,
+      );
+      if (!updated || !mounted) return;
+    }
+
+    final token = await onboarding.fetchTeamJoinToken(teamId);
     if (!mounted) return;
-    context.read<OnboardingCubit>().clearOnboarding();
-    context.go(AppRouter.home);
-  }
-
-  Future<void> _copyCreatedTeamInvite() async {
-    final inviteUri = _createdTeamInviteUri;
-    if (inviteUri == null) return;
-
-    await Clipboard.setData(ClipboardData(text: inviteUri.toString()));
-    AppAnalytics.logEvent('team_invite_copied', parameters: {
-      'source': 'onboarding',
+    if (token == null) {
+      messenger.show(
+        l10n.uiCouldNotFetchTheInviteLink,
+        tone: AppMessageTone.error,
+      );
+      return;
+    }
+    setState(() {
+      _inviteUri = Uri.https('kopa.dk', '/join', {
+        'team_token': token,
+        'team_id': '$teamId',
+        'team_title': _createdTeamTitle ?? title,
+      });
+      _step = StartStep.share;
     });
-    if (!mounted) return;
-    AppMessenger.of(context).show(AppLocalizations.of(context)!.uiLinkCopied);
   }
 
-  Future<void> _shareCreatedTeamInvite() async {
-    final inviteUri = _createdTeamInviteUri;
-    if (inviteUri == null) return;
-
-    final teamTitle = _createdTeamTitle ?? _teamNameController.text.trim();
-    final shareResult = await SharePlus.instance.share(
+  Future<void> _shareInvite(BuildContext buttonContext) async {
+    final uri = _inviteUri;
+    if (uri == null) return;
+    final result = await SharePlus.instance.share(
       ShareParams(
-        text: AppLocalizations.of(context)!.uiJoinOnKopa(teamTitle, inviteUri),
-        sharePositionOrigin: shareOriginOf(context),
+        text: AppLocalizations.of(context)!
+            .uiJoinOnKopa(_createdTeamTitle ?? '', uri),
+        sharePositionOrigin: shareOriginOf(buttonContext),
       ),
     );
     AppAnalytics.logEvent('team_invite_shared', parameters: {
       'source': 'onboarding',
-      'status': shareResult.status.name,
+      'status': result.status.name,
     });
   }
 
-  Future<void> _requestJoin(Map<String, dynamic> team) async {
-    setState(() => _pendingJoinTeam = team);
-    await context.read<OnboardingCubit>().requestToJoinTeam(
-          team['id'] as int,
-          teamName: team['title']?.toString(),
-        );
-  }
-
-  Future<void> _saveSelectedPosition() async {
-    setState(() => _savingPosition = true);
+  Future<void> _cancelRequest() async {
+    if (_busy) return;
+    final onboarding = _onboarding;
+    final auth = context.read<AuthCubit>();
+    setState(() => _busy = true);
     try {
-      final updatePosition =
-          widget.updatePosition ?? UsersRepository.updatePosition;
-      final user = await updatePosition(_selectedPosition.value);
-      if (mounted) context.read<AuthCubit>().updateUser(user);
-    } catch (_) {
-      if (!mounted) return;
-      AppMessenger.of(context).show(
-          AppLocalizations.of(context)!.uiCouldNotSaveThePositionTry,
-          tone: AppMessageTone.error);
-      rethrow;
+      // An answer on its way must not bring the request back.
+      await _checking;
+      if (!mounted || _joined) return;
+      await onboarding.cancelPendingJoinRequest();
+      if (!mounted || onboarding.state.pendingJoinRequestId != null) return;
+      _backToSearch();
+      // The user still says "waiting", which locks the router to this page.
+      if (auth.state.user?.onboardingState?.isWaitingApproval == true) {
+        await auth.init();
+      }
     } finally {
-      if (mounted) setState(() => _savingPosition = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _showDbuRecommendation() async {
-    final l10n = AppLocalizations.of(context)!;
-    await showAdaptiveDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog.adaptive(
-        content: Text(l10n.onboardingDbuRecommendation),
-        actions: [
-          AppDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.commonOk),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _handlePrimaryAction() async {
-    if (_mode == _OnboardingMode.join) {
-      if (_isInviteJoinFlow || _joinStep == 1) {
-        final onboardingState = context.read<OnboardingCubit>().state;
-        final isInviteFlow = onboardingState.inviteToken != null;
-        if (isInviteFlow) {
-          _usesElevenAside = onboardingState.teamPlayerCount != 7;
-        }
-        final onboardingCubit = context.read<OnboardingCubit>();
-        final authCubit = context.read<AuthCubit>();
-        try {
-          await _saveSelectedPosition();
-        } catch (_) {
-          return;
-        }
-
-        if (isInviteFlow) {
-          final joined = await onboardingCubit.joinTeamWithToken();
-          if (!joined) return;
-
-          await authCubit.init();
-          if (!mounted) return;
-          onboardingCubit.clearOnboarding();
-          context.go(AppRouter.home);
-          return;
-        }
-
-        if (mounted && _pendingJoinTeam != null) {
-          await _requestJoin(_pendingJoinTeam!);
-        }
-      }
-      return;
-    }
-
-    if (_createStep == 0) {
-      if (_dbuData == null &&
-          _teamNameController.text.trim().isNotEmpty &&
-          !_hasDismissedDbuRecommendation) {
-        _hasDismissedDbuRecommendation = true;
-        await _showDbuRecommendation();
-        return;
-      }
-
-      setState(() => _createStep = 1);
-      return;
-    }
-
-    if (_createStep == 1) {
-      try {
-        await _saveSelectedPosition();
-      } catch (_) {
-        return;
-      }
-      if (mounted) setState(() => _createStep = 2);
-      return;
-    }
-
-    if (_createStep == 2) {
-      await _createTeam();
-      return;
-    }
-
-    if (_createStep == 3) {
-      await _finishOnboarding();
-      return;
+  Future<void> _goToTeam() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final onboarding = _onboarding;
+      // After an invitation or approval the team is already loaded.
+      if (!_joined) await context.read<AuthCubit>().init();
+      if (!mounted) return;
+      onboarding.clearOnboarding();
+      context.go(AppRouter.home);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  void _handleBack() {
-    if (_mode == _OnboardingMode.join) {
-      if (_joinStep > 0) {
-        setState(() => _joinStep -= 1);
-      } else if (_isInviteJoinFlow) {
-        _leaveOnboarding();
-      } else {
-        setState(() => _hasSelectedMode = false);
-      }
+  void _back() {
+    if (_busy) return;
+    final state = _onboarding.state;
+    if (_joined) {
+      unawaited(_goToTeam());
       return;
     }
-
-    if (_createStep == 3) {
-      setState(() => _createStep = 2);
+    if (_isWaiting(state)) {
+      unawaited(_leave());
       return;
     }
-
-    if (_createStep > 0) {
-      setState(() => _createStep -= 1);
-    } else {
-      setState(() => _hasSelectedMode = false);
+    final previous = switch (_step) {
+      StartStep.position when _isInvited(state) => null,
+      StartStep.position => _creating ? StartStep.logo : StartStep.search,
+      StartStep.share => StartStep.position,
+      StartStep.logo => StartStep.team,
+      StartStep.team || StartStep.search => StartStep.choose,
+      _ => null,
+    };
+    if (previous == null) {
+      unawaited(_leave());
+      return;
     }
+    _pickTimer?.cancel();
+    setState(() {
+      // The badge comes off again when another team can be chosen.
+      if (previous == StartStep.search) _team = null;
+      _step = previous;
+    });
   }
 
-  Future<void> _leaveOnboarding() async {
-    if (_savingPosition ||
-        _creatingTeam ||
-        context.read<OnboardingCubit>().state.status ==
-            OnboardingStatus.loading) {
-      return;
-    }
-    final onboarding = context.read<OnboardingCubit>();
+  /// Logs out; there is nothing to use in the app without a team.
+  Future<void> _leave() async {
+    if (_busy || _onboarding.state.status == OnboardingStatus.loading) return;
+    final onboarding = _onboarding;
+    setState(() => _busy = true);
     await context.read<AuthCubit>().logout();
     onboarding.clearOnboarding();
     if (mounted) context.go(AppRouter.login);
   }
 
-  String _suggestedTeamName(Map<String, dynamic> dbuData) {
-    for (final key in [
-      'clubName',
-      'publicClubName',
-      'suggestedTeamName',
-      'teamName',
-      'teamLabel',
-      'publicTeamLabel',
-      'dbuTeamLabel',
-    ]) {
-      final value = dbuData[key] as String?;
-      if (value != null && value.trim().isNotEmpty) {
-        return value.trim();
-      }
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: BlocConsumer<OnboardingCubit, OnboardingState>(
+        listener: (context, state) {
+          setState(() => _applyState(state));
+          if (state.status == OnboardingStatus.failure &&
+              state.errorMessage != null &&
+              ModalRoute.of(context)?.isCurrent != false) {
+            AppMessenger.of(context)
+                .show(state.errorMessage!, tone: AppMessageTone.error);
+          }
+        },
+        builder: (context, state) {
+          final name = context
+              .select((AuthCubit auth) => auth.state.user?.name ?? '')
+              .trim();
+          final savedPosition = context
+              .select((AuthCubit auth) => auth.state.user?.position?.trim());
+          final step = _joined
+              ? StartStep.joined
+              : _isWaiting(state)
+                  ? StartStep.waiting
+                  : _step;
+          final colored = switch (step) {
+            StartStep.position => _position?.value,
+            StartStep.waiting ||
+            StartStep.joined ||
+            StartStep.share =>
+              _position?.value ?? savedPosition,
+            _ => null,
+          };
+          final shirt = StartShirt(name: name, position: colored);
+
+          return switch (step) {
+            StartStep.search => _search(l10n, state, name),
+            StartStep.team => _teamName(l10n, name),
+            StartStep.logo => _teamLogo(l10n, name),
+            StartStep.position => _choosePosition(l10n, state, shirt),
+            StartStep.share => _share(l10n, shirt),
+            StartStep.waiting => _waiting(l10n, shirt),
+            StartStep.joined => _welcomed(l10n, shirt, name),
+            _ => _choose(l10n, shirt),
+          };
+        },
+      ),
+    );
+  }
+
+  Widget _choose(AppLocalizations l10n, StartShirt shirt) {
+    return StartScaffold(
+      step: StartStep.choose,
+      shirt: shirt,
+      title: l10n.startChooseTitle,
+      progress: _creating ? .42 : .55,
+      onBack: _back,
+      backLabel: l10n.onboardingExit,
+      actions: const [_LinkHint()],
+      children: [
+        Column(
+          spacing: 10,
+          children: [
+            StartCard(
+              key: const ValueKey('onboarding-join-team'),
+              large: true,
+              title: l10n.onboardingJoinTeamCardTitle,
+              text: l10n.onboardingJoinTeamCardBody,
+              onTap: () => setState(() {
+                _creating = false;
+                _team = null;
+                _step = StartStep.search;
+              }),
+            ),
+            StartCard(
+              key: const ValueKey('onboarding-create-team'),
+              large: true,
+              title: l10n.onboardingCreateTeamCardTitle,
+              text: l10n.onboardingCreateTeamCardBody,
+              onTap: () => setState(() {
+                _creating = true;
+                _step = StartStep.team;
+              }),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _search(AppLocalizations l10n, OnboardingState state, String name) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final picked = _team;
+    final searching = state.status == OnboardingStatus.loading;
+    final nothing = !searching &&
+        state.status != OnboardingStatus.failure &&
+        _searchController.text.trim().length >= 2 &&
+        state.searchResults.isEmpty;
+
+    return StartScaffold(
+      step: StartStep.search,
+      shirt: StartShirt(
+        name: name,
+        team: picked?['title']?.toString(),
+        teamId: picked?['id'] as int?,
+      ),
+      title: l10n.startSearchTitle,
+      progress: .70,
+      onBack: _back,
+      children: [
+        StartField(
+          key: const ValueKey('onboarding-team-search'),
+          label: l10n.startSearchHint,
+          hideLabel: true,
+          controller: _searchController,
+          hint: l10n.startSearchHint,
+          textInputAction: TextInputAction.search,
+          autocorrect: false,
+          prefix: KopaIcon(
+            KopaIcons.search,
+            size: 22,
+            color: colors.textSecondary,
+          ),
+          suffix: searching ? const AppSpinner(radius: 9) : null,
+          onChanged: _onboarding.searchTeams,
+        ),
+        if (nothing)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+            child: Text(
+              l10n.onboardingNoResults,
+              style: styles.body.copyWith(
+                height: 1.45,
+                letterSpacing: 0,
+                color: colors.textSecondary,
+              ),
+            ),
+          )
+        else if (state.searchResults.isNotEmpty)
+          Column(
+            spacing: 8,
+            children: [
+              for (final team in state.searchResults)
+                _TeamResult(
+                  team: team,
+                  selected: picked?['id'] == team['id'],
+                  onTap: () => _pickTeam(team),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _teamName(AppLocalizations l10n, String name) {
+    final title = _teamNameController.text.trim();
+    void next() {
+      if (title.isNotEmpty) setState(() => _step = StartStep.logo);
     }
 
-    return '';
+    final imported = _dbuData != null;
+    return StartScaffold(
+      step: StartStep.team,
+      shirt: StartShirt(name: name, team: title, teamDesign: _logo),
+      title: l10n.startTeamTitle,
+      progress: .56,
+      onBack: _back,
+      actions: [
+        StartButton(
+          label: l10n.onboardingContinue,
+          onPressed: title.isEmpty ? null : next,
+        ),
+      ],
+      children: [
+        StartField(
+          key: const ValueKey('onboarding-team-name'),
+          label: l10n.onboardingTeamName,
+          controller: _teamNameController,
+          hint: l10n.startTeamHint,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.organizationName],
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => next(),
+        ),
+        StartCard(
+          key: const ValueKey('onboarding-dbu'),
+          leading: const KopaIcon(KopaIcons.globe, size: 26),
+          title: imported ? l10n.uiDbuConnected : l10n.startDbuTitle,
+          text: imported ? l10n.uiTeamDataHasBeenImported : l10n.startDbuText,
+          trailing: imported
+              ? KopaIcon(
+                  KopaIcons.check,
+                  size: 24,
+                  strokeWidth: 3,
+                  color: AppColors.of(context).grass,
+                )
+              : const KopaIcon(KopaIcons.chevronRight, size: 20),
+          onTap: _openDbu,
+        ),
+        _FormatToggle(
+          elevenAside: _elevenAside,
+          onChanged: (value) => setState(() {
+            _elevenAside = value;
+            _position = null;
+          }),
+        ),
+      ],
+    );
   }
+
+  Widget _teamLogo(AppLocalizations l10n, String name) {
+    return StartScaffold(
+      step: StartStep.logo,
+      shirt: StartShirt(
+        name: name,
+        team: _teamNameController.text.trim(),
+        teamDesign: _logo,
+      ),
+      title: l10n.startLogoTitle,
+      progress: .70,
+      onBack: _back,
+      actions: [
+        StartButton(
+          label: l10n.onboardingContinue,
+          onPressed: () => setState(() => _step = StartStep.position),
+        ),
+      ],
+      children: [
+        TeamLogoDesignEditor(
+          keyPrefix: 'onboarding-logo',
+          design: _logo,
+          onChanged: (design) => setState(() => _logo = design),
+        ),
+      ],
+    );
+  }
+
+  Widget _choosePosition(
+    AppLocalizations l10n,
+    OnboardingState state,
+    StartShirt shirt,
+  ) {
+    final invited = _isInvited(state) || state.inviteToken != null;
+    return StartScaffold(
+      step: StartStep.position,
+      shirt: shirt,
+      title: l10n.startPositionTitle,
+      progress: _creating ? .85 : .88,
+      onBack: _back,
+      backLabel: invited ? l10n.onboardingExit : null,
+      actions: [
+        StartButton(
+          label: _creating
+              ? l10n.startCreateTeam
+              : invited
+                  ? l10n.startEnterTeam
+                  : l10n.startSendRequest,
+          loading: _busy,
+          onPressed: _position == null ? null : _confirmPosition,
+        ),
+      ],
+      children: [
+        StartPitch(
+          // A team that exists has already chosen its format.
+          elevenAside: _creating ? _elevenAside : _team?['player_count'] == 11,
+          selected: _position,
+          onChanged: (position) {
+            if (!_busy) setState(() => _position = position);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _share(AppLocalizations l10n, StartShirt shirt) {
+    return StartScaffold(
+      step: StartStep.share,
+      shirt: shirt,
+      title: l10n.startShareTitle,
+      text: l10n.startShareText(_createdTeamTitle ?? ''),
+      actions: [
+        Builder(
+          builder: (buttonContext) => StartButton(
+            label: l10n.uiShareLink,
+            icon: KopaIcons.share,
+            onPressed: () => _shareInvite(buttonContext),
+          ),
+        ),
+        StartButton(
+          label: l10n.uiContinueToKopa,
+          kind: StartButtonKind.secondary,
+          loading: _busy,
+          onPressed: _goToTeam,
+        ),
+      ],
+    );
+  }
+
+  Widget _waiting(AppLocalizations l10n, StartShirt shirt) {
+    final team = _team?['title']?.toString() ?? '';
+    final leader = _team?['leader_name']?.toString().trim() ?? '';
+    return StartScaffold(
+      step: StartStep.waiting,
+      shirt: shirt,
+      title: l10n.startWaitTitle,
+      text: leader.isEmpty
+          ? l10n.startWaitTextTeam(team)
+          : l10n.startWaitText(firstNameOf(leader), team),
+      actions: [
+        StartButton(
+          label: l10n.startUndoRequest,
+          kind: StartButtonKind.secondary,
+          loading: _busy,
+          onPressed: _restoring ? null : _cancelRequest,
+        ),
+        StartButton(
+          label: l10n.uiLogOut,
+          kind: StartButtonKind.plain,
+          onPressed: _busy ? null : _leave,
+        ),
+      ],
+    );
+  }
+
+  Widget _welcomed(AppLocalizations l10n, StartShirt shirt, String name) {
+    final match = _nextMatch;
+    final ownTeam = _user?.teamDetails?.title;
+    final String text;
+    if (match != null) {
+      final day = DateHelper.getUpcomingDay(match.date);
+      final opponent = match.opponentName(ownTeam) ?? '';
+      text = match.meetingTime != null
+          ? l10n.startFirstMatch(
+              day,
+              opponent,
+              DateHelper.getFormattedTime(match.meetingTime),
+            )
+          : l10n.startFirstMatchKickOff(
+              day,
+              opponent,
+              DateHelper.getFormattedTime(match.date),
+            );
+    } else {
+      text = _matchesLoaded ? l10n.startNoMatchYet : '';
+    }
+    return StartScaffold(
+      step: StartStep.joined,
+      shirt: shirt,
+      title: l10n.startJoinedTitle(firstNameOf(name)),
+      text: text,
+      actions: [
+        StartButton(
+          label: l10n.startGoToTeam,
+          loading: _busy,
+          onPressed: _goToTeam,
+        ),
+      ],
+    );
+  }
+}
+
+/// At the bottom of the choice: the third way in.
+class _LinkHint extends StatelessWidget {
+  const _LinkHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        KopaIcon(KopaIcons.link, size: 20, color: colors.textSecondary),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context)!.onboardingInviteLinkHint,
+            style: styles.body.copyWith(
+              fontSize: 14,
+              height: 1.45,
+              letterSpacing: 0,
+              color: colors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TeamResult extends StatelessWidget {
+  final Map<String, dynamic> team;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TeamResult({
+    required this.team,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final textStyles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (!_hasSelectedMode ||
-            context.read<OnboardingCubit>().state.status ==
-                OnboardingStatus.waitingApproval) {
-          _leaveOnboarding();
-        } else {
-          _handleBack();
-        }
-      },
-      child: BlocConsumer<OnboardingCubit, OnboardingState>(
-        listener: (context, state) {
-          if (state.inviteToken != null && state.teamId != null) {
-            setState(() => _applyInviteContext(state));
-          }
-          if (state.status == OnboardingStatus.waitingApproval &&
-              state.teamId != null) {
-            setState(() => _applyPendingJoinContext(state));
-          }
-          if (state.status == OnboardingStatus.failure &&
-              state.errorMessage != null) {
-            AppMessenger.of(context).show(
-                state.errorMessage ?? l10n.onboardingFailure,
-                tone: AppMessageTone.error);
-          }
-        },
-        builder: (context, state) {
-          if (state.status == OnboardingStatus.waitingApproval ||
-              state.pendingJoinRequestId != null) {
-            return _WaitingView(
-              team: _pendingJoinTeam,
-              cancelLabel: l10n.onboardingCancel,
-              loading: state.status == OnboardingStatus.loading,
-              onExit: _leaveOnboarding,
-              onCancel: () async {
-                final cubit = context.read<OnboardingCubit>();
-                await cubit.cancelPendingJoinRequest();
-                if (mounted && cubit.state.pendingJoinRequestId == null) {
-                  setState(() {
-                    _pendingJoinTeam = null;
-                    _joinStep = 0;
-                  });
-                }
-              },
-            );
-          }
-
-          if (!_hasSelectedMode) {
-            return OnboardingTeamChoiceView(
-              onExit: _leaveOnboarding,
-              onCreateTeam: () => setState(() {
-                _mode = _OnboardingMode.create;
-                _hasSelectedMode = true;
-              }),
-              onJoinTeam: () => setState(() {
-                _mode = _OnboardingMode.join;
-                _hasSelectedMode = true;
-              }),
-            );
-          }
-
-          final loading = state.status == OnboardingStatus.loading;
-          final actionLoading = loading || _savingPosition || _creatingTeam;
-          final showingJoinPosition = _isInviteJoinFlow || _joinStep == 1;
-          final fixedJoinPlayerCount = _isInviteJoinFlow
-              ? (state.teamPlayerCount == 11 ? 11 : 7)
-              : (_pendingJoinTeam?['player_count'] == 11 ? 11 : 7);
-          // Create: name, position, logo, invite. Join: search, position,
-          // waiting for approval. An invite link only asks for the position.
-          final step = _mode == _OnboardingMode.create
-              ? _createStep
-              : (!_isInviteJoinFlow && showingJoinPosition ? 1 : 0);
-          final totalSteps = _mode == _OnboardingMode.create
-              ? _createTotalSteps
-              : (_isInviteJoinFlow ? 1 : _joinTotalSteps);
-          final title = _mode == _OnboardingMode.join
-              ? (showingJoinPosition
-                  ? l10n.onboardingPositionTitle
-                  : l10n.onboardingJoinTeam)
-              : switch (_createStep) {
-                  0 => l10n.onboardingTitle,
-                  1 => AppLocalizations.of(context)!.onboardingPositionTitle,
-                  2 => l10n.teamLogoDesignTitle,
-                  3 => AppLocalizations.of(context)!.uiInviteYourTeam,
-                  _ => AppLocalizations.of(context)!.uiInviteYourTeam,
-                };
-          final subtitle = _mode == _OnboardingMode.join
-              ? (showingJoinPosition
-                  ? l10n.onboardingPositionDescription
-                  : l10n.onboardingSearchDescription)
-              : switch (_createStep) {
-                  0 => AppLocalizations.of(context)!
-                      .uiCreateYourFootballTeamAndKeep,
-                  1 =>
-                    AppLocalizations.of(context)!.onboardingPositionDescription,
-                  2 => l10n.teamLogoDesignSubtitle,
-                  3 =>
-                    AppLocalizations.of(context)!.uiShareTheLinkWithThePlayers,
-                  _ =>
-                    AppLocalizations.of(context)!.uiShareTheLinkWithThePlayers,
-                };
-          final canAdvance = _mode == _OnboardingMode.create &&
-              (_createStep == 3 ||
-                  _teamNameController.text.trim().isNotEmpty) &&
-              !actionLoading;
-          final primaryLabel = _mode == _OnboardingMode.create
-              ? switch (_createStep) {
-                  3 => AppLocalizations.of(context)!.uiContinueToKopa,
-                  _ => l10n.onboardingContinue,
-                }
-              : l10n.onboardingContinue;
-          final showBottomAction =
-              _mode == _OnboardingMode.create || showingJoinPosition;
-
-          return Scaffold(
-            backgroundColor: colors.background,
-            bottomNavigationBar: showBottomAction
-                ? _BottomActionBar(
-                    colors: colors,
-                    textStyles: textStyles,
-                    label: primaryLabel,
-                    isPositionStep: _mode == _OnboardingMode.create
-                        ? _createStep == 1
-                        : showingJoinPosition,
-                    loading: actionLoading,
-                    icon: null,
-                    onPressed: _mode == _OnboardingMode.create
-                        ? (canAdvance ? _handlePrimaryAction : null)
-                        : (actionLoading ? null : _handlePrimaryAction),
-                  )
-                : null,
-            body: SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                      child: _KopaHeader(
-                        colors: colors,
-                        onExit: actionLoading ? null : _leaveOnboarding,
-                        showBack: true,
-                        onBack: _creatingTeam ? null : _handleBack,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                      child: _OnboardingTitle(
-                        colors: colors,
-                        textStyles: textStyles,
-                        step: step,
-                        totalSteps: totalSteps,
-                        title: title,
-                        subtitle: subtitle,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                      child: _mode == _OnboardingMode.create
-                          ? _CreateTeamView(
-                              l10n: l10n,
-                              colors: colors,
-                              textStyles: textStyles,
-                              step: _createStep,
-                              teamNameController: _teamNameController,
-                              dbuData: _dbuData,
-                              selectedPosition: _selectedPosition,
-                              usesElevenAside: _usesElevenAside,
-                              teamLogoDesign: _teamLogoDesign,
-                              loading: loading,
-                              onOpenDbu: _openDbu,
-                              onTextChanged: () => setState(() {}),
-                              onFormationChanged: (value) =>
-                                  setState(() => _usesElevenAside = value),
-                              onPositionChanged: (value) =>
-                                  setState(() => _selectedPosition = value),
-                              onLogoDesignChanged: (value) =>
-                                  setState(() => _teamLogoDesign = value),
-                              inviteUri: _createdTeamInviteUri,
-                              teamTitle: _createdTeamTitle ??
-                                  _teamNameController.text.trim(),
-                              onCopyInvite: _copyCreatedTeamInvite,
-                              onShareInvite: _shareCreatedTeamInvite,
-                            )
-                          : showingJoinPosition
-                              ? _PositionStep(
-                                  colors: colors,
-                                  textStyles: textStyles,
-                                  selectedPosition: _selectedPosition,
-                                  usesElevenAside: fixedJoinPlayerCount == 11,
-                                  fixedPlayerCount: fixedJoinPlayerCount,
-                                  onFormationChanged: (value) =>
-                                      setState(() => _usesElevenAside = value),
-                                  onPositionChanged: (value) =>
-                                      setState(() => _selectedPosition = value),
-                                )
-                              : _JoinTeamView(
-                                  l10n: l10n,
-                                  colors: colors,
-                                  textStyles: textStyles,
-                                  controller: _searchController,
-                                  results: state.searchResults,
-                                  loading: loading,
-                                  onSearch: context
-                                      .read<OnboardingCubit>()
-                                      .searchTeams,
-                                  onRequestJoin: (team) => setState(() {
-                                    _pendingJoinTeam = team;
-                                    _usesElevenAside =
-                                        team['player_count'] == 11;
-                                    _joinStep = 1;
-                                  }),
-                                ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+    final id = team['id'] as int;
+    final title = team['title']?.toString() ?? '';
+    final leader = team['leader_name']?.toString().trim() ?? '';
+    final members = team['member_count'];
+    return StartCard(
+      key: ValueKey('team-result-$id'),
+      titleSize: 18,
+      selected: selected,
+      leading: ExcludeSemantics(
+        child: TeamAvatar(teamName: title, teamId: id),
       ),
+      title: title,
+      text: [
+        if (leader.isNotEmpty) l10n.startTeamLeaderName(firstNameOf(leader)),
+        if (members is int && members > 0) l10n.startTeamPlayers(members),
+      ].join(', '),
+      trailing: selected
+          ? KopaIcon(
+              KopaIcons.check,
+              size: 26,
+              strokeWidth: 3,
+              color: AppColors.of(context).grass,
+            )
+          : null,
+      onTap: onTap,
     );
   }
 }
 
-const _createTotalSteps = 4;
-const _joinTotalSteps = 3;
-
-class _CreateTeamView extends StatelessWidget {
-  final AppLocalizations l10n;
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final int step;
-  final TextEditingController teamNameController;
-  final Map<String, dynamic>? dbuData;
-  final _PositionChoice selectedPosition;
-  final bool usesElevenAside;
-  final TeamLogoDesign teamLogoDesign;
-  final bool loading;
-  final VoidCallback onOpenDbu;
-  final VoidCallback onTextChanged;
-  final ValueChanged<bool> onFormationChanged;
-  final ValueChanged<_PositionChoice> onPositionChanged;
-  final ValueChanged<TeamLogoDesign> onLogoDesignChanged;
-  final Uri? inviteUri;
-  final String teamTitle;
-  final VoidCallback onCopyInvite;
-  final VoidCallback onShareInvite;
-
-  const _CreateTeamView({
-    required this.l10n,
-    required this.colors,
-    required this.textStyles,
-    required this.step,
-    required this.teamNameController,
-    required this.dbuData,
-    required this.selectedPosition,
-    required this.usesElevenAside,
-    required this.teamLogoDesign,
-    required this.loading,
-    required this.onOpenDbu,
-    required this.onTextChanged,
-    required this.onFormationChanged,
-    required this.onPositionChanged,
-    required this.onLogoDesignChanged,
-    required this.inviteUri,
-    required this.teamTitle,
-    required this.onCopyInvite,
-    required this.onShareInvite,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return switch (step) {
-      0 => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _FieldLabel(
-                text: AppLocalizations.of(context)!.uiAssociation,
-                colors: colors,
-                textStyles: textStyles),
-            const SizedBox(height: 8),
-            _DbuCard(
-              colors: colors,
-              textStyles: textStyles,
-              hasData: dbuData != null,
-              onPressed: loading ? null : onOpenDbu,
-            ),
-            const SizedBox(height: 20),
-            _FieldLabel(
-              text: l10n.onboardingTeamName,
-              colors: colors,
-              textStyles: textStyles,
-            ),
-            const SizedBox(height: 8),
-            _TextInput(
-              colors: colors,
-              textStyles: textStyles,
-              controller: teamNameController,
-              hintText: AppLocalizations.of(context)!.uiYourTeamName,
-              onChanged: (_) => onTextChanged(),
-            ),
-          ],
-        ),
-      1 => _PositionStep(
-          colors: colors,
-          textStyles: textStyles,
-          selectedPosition: selectedPosition,
-          usesElevenAside: usesElevenAside,
-          onFormationChanged: onFormationChanged,
-          onPositionChanged: onPositionChanged,
-        ),
-      2 => TeamLogoDesignEditor(
-          teamName: teamNameController.text.trim(),
-          design: teamLogoDesign,
-          keyPrefix: 'onboarding-logo',
-          onChanged: onLogoDesignChanged,
-        ),
-      _ => _InviteTeamStep(
-          colors: colors,
-          textStyles: textStyles,
-          inviteUri: inviteUri,
-          teamTitle: teamTitle,
-          onCopyInvite: onCopyInvite,
-          onShareInvite: onShareInvite,
-        ),
-    };
-  }
-}
-
-class _PositionStep extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final _PositionChoice selectedPosition;
-  final bool usesElevenAside;
-  final int? fixedPlayerCount;
-  final ValueChanged<bool> onFormationChanged;
-  final ValueChanged<_PositionChoice> onPositionChanged;
-
-  const _PositionStep({
-    required this.colors,
-    required this.textStyles,
-    required this.selectedPosition,
-    required this.usesElevenAside,
-    this.fixedPlayerCount,
-    required this.onFormationChanged,
-    required this.onPositionChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (fixedPlayerCount == null) ...[
-            _SegmentedToggle(
-              colors: colors,
-              textStyles: textStyles,
-              usesElevenAside: usesElevenAside,
-              onChanged: onFormationChanged,
-            ),
-            const SizedBox(height: 18),
-          ],
-          _PitchPicker(
-            colors: colors,
-            textStyles: textStyles,
-            selectedPosition: selectedPosition,
-            usesElevenAside: usesElevenAside,
-            onPositionChanged: onPositionChanged,
-          ),
-          const SizedBox(height: 18),
-          Text(
-            AppLocalizations.of(context)!.uiYouChose(
-                selectedPosition.label, selectedPosition.shortLabel),
-            textAlign: TextAlign.center,
-            style: textStyles.body3.copyWith(
-              color: colors.textSecondary,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SegmentedToggle extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final bool usesElevenAside;
+/// 7 or 11 players: the server needs it to create the team.
+class _FormatToggle extends StatelessWidget {
+  final bool elevenAside;
   final ValueChanged<bool> onChanged;
 
-  const _SegmentedToggle({
-    required this.colors,
-    required this.textStyles,
-    required this.usesElevenAside,
-    required this.onChanged,
-  });
+  const _FormatToggle({required this.elevenAside, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('onboarding-formation-toggle'),
-      height: 40,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).divider,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          _SegmentedOption(
-            colors: colors,
-            textStyles: textStyles,
-            label: AppLocalizations.of(context)!.ui7ASide,
-            selected: !usesElevenAside,
-            onTap: () => onChanged(false),
-          ),
-          const SizedBox(width: 2),
-          _SegmentedOption(
-            colors: colors,
-            textStyles: textStyles,
-            label: AppLocalizations.of(context)!.ui11ASide,
-            selected: usesElevenAside,
-            onTap: () => onChanged(true),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SegmentedOption extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SegmentedOption({
-    required this.colors,
-    required this.textStyles,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(17);
-
-    return Expanded(
-      child: DecoratedBox(
-        key: ValueKey('onboarding-formation-option-$label'),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.of(context).white : AppColors.transparent,
-          borderRadius: borderRadius,
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.of(context).black.withValues(alpha: 0.06),
-                    offset: const Offset(0, 2),
-                    blurRadius: 2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: borderRadius,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: borderRadius,
-            child: Center(
-              child: Text(
-                label,
-                style: textStyles.caption2.copyWith(
-                  color: selected ? colors.dirt : colors.grey5,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w600,
-                  height: 1.2,
-                  letterSpacing: 0,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PitchPicker extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final _PositionChoice selectedPosition;
-  final bool usesElevenAside;
-  final ValueChanged<_PositionChoice> onPositionChanged;
-
-  const _PitchPicker({
-    required this.colors,
-    required this.textStyles,
-    required this.selectedPosition,
-    required this.usesElevenAside,
-    required this.onPositionChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final choices = usesElevenAside ? _positionChoices : _sevenAsideChoices;
-
-    return AspectRatio(
-      aspectRatio: 342 / 350,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final height = constraints.maxHeight;
-
-          return FootballPitch(
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.of(context).black.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
-            child: Stack(
-              children: [
-                for (final choice in choices)
-                  Positioned(
-                    left: choice.x * width - 17,
-                    top: choice.y * height - 17,
-                    width: 34,
-                    height: 34,
-                    child: _PositionButton(
-                      colors: colors,
-                      textStyles: textStyles,
-                      choice: choice,
-                      selected: choice.id == selectedPosition.id,
-                      onTap: () => onPositionChanged(choice),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _PositionButton extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final _PositionChoice choice;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _PositionButton({
-    required this.colors,
-    required this.textStyles,
-    required this.choice,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? colors.primary : colors.white.withValues(alpha: 0.15),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: colors.white.withValues(alpha: selected ? 1 : 0.45),
-              width: selected ? 2 : 1,
-            ),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.4),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            choice.shortLabel,
-            style: textStyles.caption2.copyWith(
-              color: colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 11,
-              letterSpacing: 0,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _JoinTeamView extends StatelessWidget {
-  final AppLocalizations l10n;
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final TextEditingController controller;
-  final List<Map<String, dynamic>> results;
-  final bool loading;
-  final ValueChanged<String> onSearch;
-  final ValueChanged<Map<String, dynamic>> onRequestJoin;
-
-  const _JoinTeamView({
-    required this.l10n,
-    required this.colors,
-    required this.textStyles,
-    required this.controller,
-    required this.results,
-    required this.loading,
-    required this.onSearch,
-    required this.onRequestJoin,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SearchInput(
-          colors: colors,
-          textStyles: textStyles,
-          controller: controller,
-          hintText: l10n.onboardingSearchHint,
-          onChanged: onSearch,
-        ),
-        const SizedBox(height: 18),
-        if (loading) ...[
-          LinearProgressIndicator(color: colors.primary),
-          const SizedBox(height: 12),
-        ],
-        Text(
-          AppLocalizations.of(context)!.uiSearchResults,
-          style: textStyles.caption2.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0,
-          ),
-        ),
-        if (!loading && controller.text.length >= 2 && results.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 20),
-            child: Text(
-              l10n.onboardingNoResults,
-              textAlign: TextAlign.center,
-              style: textStyles.body3.copyWith(color: colors.textSecondary),
-            ),
-          ),
-        const SizedBox(height: 12),
-        ...results.map((team) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _TeamSearchCard(
-              colors: colors,
-              textStyles: textStyles,
-              team: team,
-              actionLabel: l10n.onboardingSelectTeam,
-              onPressed: () => onRequestJoin(team),
-            ),
-          );
-        }),
-      ],
-    );
-  }
-}
-
-class _TeamSearchCard extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final Map<String, dynamic> team;
-  final String actionLabel;
-  final VoidCallback? onPressed;
-  final Widget? trailing;
-
-  const _TeamSearchCard({
-    required this.colors,
-    required this.textStyles,
-    required this.team,
-    required this.actionLabel,
-    this.onPressed,
-    this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final title =
-        team['title'] as String? ?? team['teamTitle'] as String? ?? '';
-    final memberCount = team['member_count'] ?? team['memberCount'];
-    final leaderName =
-        team['leader_name'] as String? ?? team['leaderName'] as String? ?? '';
-    final subtitle = leaderName.trim().isNotEmpty
-        ? AppLocalizations.of(context)!.uiTeamLeader(leaderName.trim())
-        : memberCount == null
-            ? AppLocalizations.of(context)!.uiTeamLeaderPending
-            : AppLocalizations.of(context)!.uiMembers(memberCount);
-    final series =
-        team['series_name'] as String? ?? team['seriesName'] as String? ?? '';
-
-    return _OnboardingCard(
-      colors: colors,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          _Avatar(
-            colors: colors,
-            initials: _initials(title),
-            backgroundColor: _teamAccentColor(title, colors),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyles.subtitle2.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyles.caption1.copyWith(
-                    color: colors.textSecondary,
-                    fontSize: 13,
-                    letterSpacing: 0,
-                  ),
-                ),
-                if (series.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    series,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textStyles.caption2.copyWith(
-                      color: colors.successForeground,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          trailing ??
-              OutlinedButton(
-                onPressed: onPressed,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(74, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  foregroundColor: colors.primary,
-                  side: BorderSide(color: colors.primary, width: 1.5),
-                  textStyle: textStyles.caption2.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-                child: Text(actionLabel),
-              ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InviteTeamStep extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final Uri? inviteUri;
-  final String teamTitle;
-  final VoidCallback onCopyInvite;
-  final VoidCallback onShareInvite;
-
-  const _InviteTeamStep({
-    required this.colors,
-    required this.textStyles,
-    required this.inviteUri,
-    required this.teamTitle,
-    required this.onCopyInvite,
-    required this.onShareInvite,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final inviteText = inviteUri?.toString();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _OnboardingCard(
-          colors: colors,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                teamTitle,
-                style: textStyles.body1.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                decoration: BoxDecoration(
-                  color: colors.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.of(context).divider,
-                    width: 0.8,
-                  ),
-                ),
-                child: inviteText == null
-                    ? Text(
-                        AppLocalizations.of(context)!.uiTheInviteLinkCouldNotBe,
-                        style: textStyles.body3.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: SelectableText(
-                              inviteText,
-                              style: textStyles.body3.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            onPressed: onCopyInvite,
-                            icon: const Icon(Icons.copy_rounded, size: 20),
-                            color: colors.primary,
-                            tooltip: AppLocalizations.of(context)!.uiCopyLink,
-                          ),
-                        ],
-                      ),
-              ),
-              const SizedBox(height: 16),
-              Button(
-                buttonText: AppLocalizations.of(context)!.uiShareLink,
-                icon: Icons.adaptive.share,
-                width: double.infinity,
-                enabled: inviteUri != null,
-                onPressed: onShareInvite,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _KopaHeader extends StatelessWidget {
-  final AppColors colors;
-  final bool showBack;
-  final VoidCallback? onBack;
-  final VoidCallback? onExit;
-
-  const _KopaHeader({
-    required this.colors,
-    this.showBack = false,
-    this.onBack,
-    this.onExit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        if (showBack)
-          IconButton(
-            key: const ValueKey('onboarding-back-button'),
-            onPressed: onBack,
-            icon: Icon(Icons.adaptive.arrow_back),
-            color: colors.textPrimary,
-            tooltip: AppLocalizations.of(context)!.uiBack,
-          ),
-        SvgPicture.asset(
-          'assets/logos/Logo.svg',
-          key: const ValueKey('onboarding-header-logo'),
-          height: 36,
-          colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
-        ),
-        const Spacer(),
-        if (onExit != null) _OnboardingExitButton(onPressed: onExit),
-      ],
-    );
-  }
-}
-
-class _OnboardingTitle extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final int step;
-  final int totalSteps;
-  final String title;
-  final String subtitle;
-
-  const _OnboardingTitle({
-    required this.colors,
-    required this.textStyles,
-    required this.step,
-    required this.totalSteps,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (totalSteps > 1) ...[
-          Row(
-            children: [
-              _StepDots(colors: colors, step: step, count: totalSteps),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.uiStepOf(step + 1, totalSteps),
-                style: textStyles.caption2.copyWith(
-                  color: colors.textSecondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
-        Text(
-          title,
-          style: textStyles.h4.copyWith(
-            color: colors.textPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          subtitle,
-          style: textStyles.body3.copyWith(
-            color: colors.textSecondary,
-            letterSpacing: 0,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StepDots extends StatelessWidget {
-  final AppColors colors;
-  final int step;
-  final int count;
-
-  const _StepDots({
-    required this.colors,
-    required this.step,
-    this.count = 5,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < count; i++) ...[
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: i == step ? 16 : 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: i == step ? colors.primary : AppColors.of(context).divider,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-          if (i != count - 1) const SizedBox(width: 4),
-        ],
-      ],
-    );
-  }
-}
-
-class _DbuCard extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final bool hasData;
-  final VoidCallback? onPressed;
-
-  const _DbuCard({
-    required this.colors,
-    required this.textStyles,
-    required this.hasData,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return _OnboardingCard(
-      colors: colors,
-      onTap: onPressed,
-      child: Row(
-        children: [
-          Icon(Icons.public, color: colors.primary, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hasData
-                      ? AppLocalizations.of(context)!.uiDbuConnected
-                      : 'DBU',
-                  style: textStyles.subtitle2.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  hasData
-                      ? AppLocalizations.of(context)!.uiTeamDataHasBeenImported
-                      : AppLocalizations.of(context)!.uiLogInThroughDbuToImport,
-                  style: textStyles.caption2.copyWith(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: colors.grey2,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(
-              hasData ? Icons.check : Icons.open_in_new,
-              color: colors.primary,
-              size: 20,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TextInput extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final TextEditingController controller;
-  final String hintText;
-  final ValueChanged<String> onChanged;
-
-  const _TextInput({
-    required this.colors,
-    required this.textStyles,
-    required this.controller,
-    required this.hintText,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      style: textStyles.body3.copyWith(
-        color: colors.textPrimary,
-        fontWeight: FontWeight.w500,
-      ),
-      decoration: InputDecoration(
-        hintText: hintText,
-        filled: true,
-        fillColor: AppColors.of(context).white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colors.primary, width: 2),
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchInput extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final TextEditingController controller;
-  final String hintText;
-  final ValueChanged<String> onChanged;
-
-  const _SearchInput({
-    required this.colors,
-    required this.textStyles,
-    required this.controller,
-    required this.hintText,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      style: textStyles.body3.copyWith(color: colors.textPrimary),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: textStyles.body3.copyWith(color: colors.textSecondary),
-        prefixIcon: Icon(Icons.search, color: colors.textSecondary, size: 20),
-        prefixIconConstraints:
-            const BoxConstraints(minWidth: 38, minHeight: 37),
-        filled: true,
-        fillColor: AppColors.of(context).white,
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colors.primary),
-        ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  final String text;
-  final AppColors colors;
-  final AppTextStyles textStyles;
-
-  const _FieldLabel({
-    required this.text,
-    required this.colors,
-    required this.textStyles,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: textStyles.caption2.copyWith(
-        color: colors.textPrimary,
-        fontWeight: FontWeight.w800,
-      ),
-    );
-  }
-}
-
-class _OnboardingCard extends StatelessWidget {
-  final AppColors colors;
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-
-  const _OnboardingCard({
-    required this.colors,
-    required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: double.infinity,
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  final AppColors colors;
-  final String initials;
-  final Color? backgroundColor;
-
-  const _Avatar({
-    required this.colors,
-    required this.initials,
-    this.backgroundColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? colors.lightGrass65,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        initials,
-        style: TextStyle(
-          color: backgroundColor == null ? colors.primary : colors.textPrimary,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomActionBar extends StatelessWidget {
-  final AppColors colors;
-  final AppTextStyles textStyles;
-  final String label;
-  final bool loading;
-  final bool isPositionStep;
-  final IconData? icon;
-  final VoidCallback? onPressed;
-
-  const _BottomActionBar({
-    required this.colors,
-    required this.textStyles,
-    required this.label,
-    required this.loading,
-    required this.isPositionStep,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        color: colors.background,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        child: icon != null || loading
-            ? FilledButton.icon(
-                onPressed: loading ? null : onPressed,
-                icon: loading
-                    ? SizedBox.square(
-                        dimension: 18,
-                        child: AppSpinner(radius: 9, color: colors.dirt),
-                      )
-                    : Icon(icon, size: 18),
-                label: Text(label),
-                style: _buttonStyle,
-              )
-            : FilledButton(
-                onPressed: onPressed,
-                style: _buttonStyle,
-                child: Text(label),
-              ),
-      ),
-    );
-  }
-
-  ButtonStyle get _buttonStyle {
-    return FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(48),
-      backgroundColor: colors.grass,
-      foregroundColor: colors.white,
-      disabledBackgroundColor: colors.disabledFill,
-      disabledForegroundColor: colors.textSecondary,
-      textStyle: textStyles.button,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-    );
-  }
-}
-
-class _WaitingView extends StatelessWidget {
-  final Map<String, dynamic>? team;
-  final String cancelLabel;
-  final bool loading;
-  final VoidCallback onCancel;
-  final VoidCallback onExit;
-
-  const _WaitingView({
-    required this.team,
-    required this.cancelLabel,
-    required this.loading,
-    required this.onCancel,
-    required this.onExit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final textStyles =
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final styles =
         Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final title =
-        team?['title'] as String? ?? AppLocalizations.of(context)!.uiYourTeam;
-    final displayTeam = team ??
-        <String, dynamic>{'title': AppLocalizations.of(context)!.uiYourTeam2};
+    final label = styles.bodyBold.copyWith(
+      fontSize: 14,
+      height: 1.2,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+      color: colors.dirt,
+    );
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          color: colors.background,
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
-          child: Button(
-            buttonText: cancelLabel,
-            variant: ButtonVariant.destructive,
-            width: double.infinity,
-            loading: loading,
-            onPressed: onCancel,
+    Widget option(String text, bool value) {
+      final selected = value == elevenAside;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: text,
+          onTap: () => onChanged(value),
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: ValueKey('onboarding-formation-option-$text'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onChanged(value),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              foregroundDecoration: selected
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: colors.dirt, width: 3),
+                    )
+                  : null,
+              child: Text(text, style: label.copyWith(fontSize: 16)),
+            ),
           ),
         ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _KopaHeader(colors: colors, onExit: onExit),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _StepDots(
-                    colors: colors,
-                    step: _joinTotalSteps - 1,
-                    count: _joinTotalSteps,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context)!
-                        .uiStepOf(_joinTotalSteps, _joinTotalSteps),
-                    style: textStyles.caption2.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 52),
-              Center(
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colors.grey2,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colors.primary),
-                  ),
-                  child: Icon(
-                    Icons.schedule,
-                    color: colors.primary,
-                    size: 44,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                AppLocalizations.of(context)!.uiWaitingForApproval,
-                textAlign: TextAlign.center,
-                style: textStyles.h5.copyWith(
-                  color: colors.textPrimary,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                AppLocalizations.of(context)!.uiYouHaveAskedToJoinYou(title),
-                textAlign: TextAlign.center,
-                style: textStyles.body3.copyWith(
-                  color: colors.textSecondary,
-                  fontSize: 14,
-                  height: 1.5,
-                  letterSpacing: 0,
-                ),
-              ),
-              const SizedBox(height: 26),
-              _TeamSearchCard(
-                colors: colors,
-                textStyles: textStyles,
-                team: displayTeam,
-                actionLabel: '',
-                trailing: StatusChip(
-                  label: AppLocalizations.of(context)!.uiPending,
-                  status: ChipStatus.warning,
-                ),
-              ),
-            ],
-          ),
+      );
+    }
+
+    return Column(
+      key: const ValueKey('onboarding-formation-toggle'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(l10n.startTeamFormat, style: label),
         ),
-      ),
+        Row(
+          spacing: 8,
+          children: [
+            option(l10n.ui11ASide, true),
+            option(l10n.ui7ASide, false),
+          ],
+        ),
+      ],
     );
   }
-}
-
-class _PositionChoice {
-  final String id;
-  final String shortLabel;
-  final String label;
-  final String value;
-  final double x;
-  final double y;
-
-  _PositionChoice({
-    required this.id,
-    required this.shortLabel,
-    required this.label,
-    required this.value,
-    required this.x,
-    required this.y,
-  });
-}
-
-final _positionChoices = <_PositionChoice>[
-  _PositionChoice(
-    id: 'mv',
-    shortLabel: currentL10n.uiPositionShortGoalkeeper,
-    label: currentL10n.uiGoalkeeper,
-    value: 'goalkeeper',
-    x: 0.50,
-    y: 0.90,
-  ),
-  _PositionChoice(
-    id: 'vb',
-    shortLabel: currentL10n.uiPositionShortLeftBack,
-    label: currentL10n.uiPositionLeftBack,
-    value: 'back_wingback',
-    x: 0.13,
-    y: 0.70,
-  ),
-  _PositionChoice(
-    id: 'cb-left',
-    shortLabel: 'CB',
-    label: currentL10n.uiPositionCentreBack,
-    value: 'centre_back',
-    x: 0.35,
-    y: 0.73,
-  ),
-  _PositionChoice(
-    id: 'cb-right',
-    shortLabel: 'CB',
-    label: currentL10n.uiPositionCentreBack,
-    value: 'centre_back',
-    x: 0.65,
-    y: 0.73,
-  ),
-  _PositionChoice(
-    id: 'hb',
-    shortLabel: currentL10n.uiPositionShortRightBack,
-    label: currentL10n.uiPositionRightBack,
-    value: 'back_wingback',
-    x: 0.87,
-    y: 0.70,
-  ),
-  _PositionChoice(
-    id: 'vm',
-    shortLabel: currentL10n.uiPositionShortLeftMidfield,
-    label: currentL10n.uiPositionLeftMidfield,
-    value: 'midfield',
-    x: 0.20,
-    y: 0.50,
-  ),
-  _PositionChoice(
-    id: 'cm',
-    shortLabel: 'CM',
-    label: currentL10n.uiPositionCentralMidfield,
-    value: 'midfield',
-    x: 0.50,
-    y: 0.50,
-  ),
-  _PositionChoice(
-    id: 'hm',
-    shortLabel: currentL10n.uiPositionShortRightMidfield,
-    label: currentL10n.uiPositionRightMidfield,
-    value: 'midfield',
-    x: 0.80,
-    y: 0.50,
-  ),
-  _PositionChoice(
-    id: 'vw',
-    shortLabel: currentL10n.uiPositionShortLeftWing,
-    label: currentL10n.uiPositionLeftWing,
-    value: 'wing',
-    x: 0.17,
-    y: 0.25,
-  ),
-  _PositionChoice(
-    id: 'st',
-    shortLabel: 'ST',
-    label: currentL10n.uiStriker,
-    value: 'striker',
-    x: 0.50,
-    y: 0.21,
-  ),
-  _PositionChoice(
-    id: 'hw',
-    shortLabel: currentL10n.uiPositionShortRightWing,
-    label: currentL10n.uiPositionRightWing,
-    value: 'wing',
-    x: 0.83,
-    y: 0.25,
-  ),
-];
-
-final _sevenAsideChoices = <_PositionChoice>[
-  _PositionChoice(
-    id: 'mv',
-    shortLabel: currentL10n.uiPositionShortGoalkeeper,
-    label: currentL10n.uiGoalkeeper,
-    value: 'goalkeeper',
-    x: 0.50,
-    y: 0.88,
-  ),
-  _PositionChoice(
-    id: 'vb',
-    shortLabel: currentL10n.uiPositionShortLeftBack,
-    label: currentL10n.uiPositionLeftBack,
-    value: 'back_wingback',
-    x: 0.24,
-    y: 0.66,
-  ),
-  _PositionChoice(
-    id: 'hb',
-    shortLabel: currentL10n.uiPositionShortRightBack,
-    label: currentL10n.uiPositionRightBack,
-    value: 'back_wingback',
-    x: 0.76,
-    y: 0.66,
-  ),
-  _PositionChoice(
-    id: 'cm',
-    shortLabel: 'CM',
-    label: currentL10n.uiPositionCentralMidfield,
-    value: 'midfield',
-    x: 0.50,
-    y: 0.49,
-  ),
-  _PositionChoice(
-    id: 'vw',
-    shortLabel: currentL10n.uiPositionShortLeftWing,
-    label: currentL10n.uiPositionLeftWing,
-    value: 'wing',
-    x: 0.25,
-    y: 0.28,
-  ),
-  _PositionChoice(
-    id: 'st',
-    shortLabel: 'ST',
-    label: currentL10n.uiStriker,
-    value: 'striker',
-    x: 0.50,
-    y: 0.20,
-  ),
-  _PositionChoice(
-    id: 'hw',
-    shortLabel: currentL10n.uiPositionShortRightWing,
-    label: currentL10n.uiPositionRightWing,
-    value: 'wing',
-    x: 0.75,
-    y: 0.28,
-  ),
-];
-
-/// Same initials as the team badges ("Skjold (7)" -> "S7"), or "?" when the
-/// name has no letters or digits yet.
-String _initials(String name) {
-  final initials = teamInitials(name);
-  return initials.isEmpty ? '?' : initials;
-}
-
-Color _teamAccentColor(String seed, AppColors appColors) {
-  final colors = appColors.onboardingTeamPalette;
-  if (seed.trim().isEmpty) return colors.first;
-  final index =
-      seed.codeUnits.fold<int>(0, (sum, code) => sum + code) % colors.length;
-  return colors[index];
-}
-
-class _OnboardingExitButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  const _OnboardingExitButton({required this.onPressed});
-  @override
-  Widget build(BuildContext context) => IconButton(
-        key: const ValueKey('onboarding-exit-button'),
-        onPressed: onPressed,
-        tooltip: AppLocalizations.of(context)!.onboardingExit,
-        icon: const Icon(Icons.close),
-        color: AppColors.of(context).grass,
-      );
 }

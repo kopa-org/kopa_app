@@ -111,8 +111,6 @@ class _TeamTasksPageState extends State<TeamTasksPage> {
               key: const ValueKey('team-tasks-create'),
               heroTag: 'team-tasks-create',
               tooltip: l10n.teamTasksCreate,
-              backgroundColor: AppColors.matchDetailsHeader,
-              foregroundColor: colors.white,
               onPressed: _isBusy ? null : _create,
               child: const Icon(Icons.add),
             ),

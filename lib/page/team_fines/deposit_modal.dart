@@ -1,4 +1,6 @@
 import 'package:kopa/l10n/app_localizations.dart';
+import 'package:kopa/utils/crash_reporting.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kopa/component/adaptive/app_dialog.dart';
@@ -29,6 +31,7 @@ class DepositModal extends StatefulWidget {
 
 class _DepositModalState extends State<DepositModal> {
   late TextEditingController _depositController;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -62,12 +65,7 @@ class _DepositModalState extends State<DepositModal> {
       trailing: [
         CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: () async {
-            var depositedAmount = await depositAmountToFineBox();
-            if (depositedAmount != null && context.mounted) {
-              Navigator.pop(context, depositedAmount);
-            }
-          },
+          onPressed: _isSaving ? null : _save,
           child: Text(
             AppLocalizations.of(context)!.matchTasksSave,
             style: appTextStyles.bodyBold.copyWith(color: appColors.primary),
@@ -160,6 +158,23 @@ class _DepositModalState extends State<DepositModal> {
         ),
       ),
     );
+  }
+
+  Future<void> _save() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final amount = await depositAmountToFineBox();
+      if (amount != null && mounted) Navigator.pop(context, amount);
+    } catch (error, stack) {
+      CrashReporting.logWebError(error, stack);
+      if (mounted) {
+        AppMessenger.of(context)
+            .show(AppLocalizations.of(context)!.fineBoxDepositFailed);
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   Future<String?> depositAmountToFineBox() async {

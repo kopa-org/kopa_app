@@ -4,55 +4,73 @@
   "device": "pixel_7",
   "tappables": [
     {
-      "label": "Sæson Efterår ####. Skift sæson",
+      "label": "Sæson Efterår #. Skift sæson",
       "rect": [
-        20.0,
-        73.0,
-        191.5,
+        243.0,
+        32.0,
+        149.0,
         44.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK <day> ##. <month> Tilmeldt Sejr Kopa FC # Frederiksberg BK #",
+      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK Kopa FC Frederiksberg BK # # <day> #. <month> Sejr",
       "rect": [
         16.0,
-        133.0,
+        92.0,
         380.0,
-        113.0
+        100.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs Vanløse IF <day> ##. <month> Tilmeldt ##:## Kopa FC Vanløse IF",
+      "label": "Åbn kamp: Kopa FC vs Vanløse IF Kopa FC Vanløse IF <day> #. <month>",
       "rect": [
         16.0,
-        254.0,
+        200.0,
         380.0,
-        113.0
+        100.0
       ]
     },
     {
-      "label": "Åbn træning <day> ##. <month> ##:## Træning Fælledparken, bane #",
+      "label": "Indtast kampens resultat",
       "rect": [
-        16.0,
-        375.0,
-        380.0,
-        97.0
+        297.0,
+        238.0,
+        83.0,
+        48.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs B.## <day> ##. <month> Tilmeldt ##:## Kopa FC B.##",
+      "label": "Åbn træning",
       "rect": [
         16.0,
-        480.0,
+        339.0,
         380.0,
-        113.0
+        100.0
+      ]
+    },
+    {
+      "label": "Kommer du?",
+      "rect": [
+        263.0,
+        339.0,
+        125.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs B.# Kopa FC B.# #:# mød #:# <day> #. <month> Tilmeldt",
+      "rect": [
+        16.0,
+        447.0,
+        380.0,
+        100.0
       ]
     },
     {
       "label": "Opret begivenhed",
       "rect": [
         340.0,
-        755.0,
+        739.0,
         56.0,
         56.0
       ]
@@ -60,46 +78,46 @@
     {
       "label": "Hjem",
       "rect": [
-        8.0,
-        835.0,
-        48.0,
-        48.0
+        20.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
-      "label": "Kampe Kampe",
+      "label": "Kampe",
       "rect": [
-        79.5,
-        835.0,
-        109.0,
-        48.0
+        94.5,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Statistik",
       "rect": [
-        212.5,
-        835.0,
-        48.0,
-        48.0
+        169.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Bødekasse",
       "rect": [
-        284.5,
-        835.0,
-        48.0,
-        48.0
+        243.0,
+        823.0,
+        74.5,
+        56.0
       ]
     },
     {
       "label": "Truppen",
       "rect": [
-        356.0,
-        835.0,
-        48.0,
-        48.0
+        317.5,
+        823.0,
+        74.5,
+        56.0
       ]
     }
   ]

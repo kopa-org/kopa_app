@@ -1,12 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:kopa/component/button/nav_bar_add_button.dart';
 import 'package:kopa/component/button/tab_bar_add_button.dart';
 import 'package:kopa/config/app_feature_flags.dart';
 import 'package:kopa/l10n/app_localizations.dart';
+import 'package:kopa/navigation/android_tab_bar.dart';
 import 'package:kopa/navigation/app_router.dart';
+import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_theme.dart';
 
 /// A tab shell in miniature: a page that declares create actions, and the
@@ -161,6 +162,16 @@ void main() {
     await tester.pumpWidget(_shell(TargetPlatform.android, actions: const []));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<GNav>(find.byType(GNav)).backgroundColor.a, 1);
+    final fill = tester
+        .widgetList<DecoratedBox>(find.descendant(
+          of: find.byType(AndroidTabBar),
+          matching: find.byType(DecoratedBox),
+        ))
+        .map((box) => box.decoration)
+        .whereType<ShapeDecoration>()
+        .first
+        .color!;
+    expect(fill, AppColors.light.surface);
+    expect(fill.a, 1);
   });
 }

@@ -1,0 +1,43 @@
+{
+  "screen": "after_match_goals",
+  "role": "admin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        59.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Sofie Holdleder",
+      "rect": [
+        16.0,
+        332.0,
+        90.5,
+        89.0
+      ]
+    },
+    {
+      "label": "Jonas Kasserer",
+      "rect": [
+        106.5,
+        332.0,
+        90.5,
+        89.0
+      ]
+    },
+    {
+      "label": "Fortsæt, # mål uden navn",
+      "rect": [
+        16.0,
+        762.0,
+        361.0,
+        56.0
+      ]
+    }
+  ]
+}

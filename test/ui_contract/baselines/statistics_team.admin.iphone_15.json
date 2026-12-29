@@ -1,0 +1,88 @@
+{
+  "screen": "statistics_team",
+  "role": "admin",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "Sæson Efterår #. Skift sæson",
+      "rect": [
+        224.0,
+        69.0,
+        149.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Personlig",
+      "rect": [
+        16.0,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Holdet",
+      "rect": [
+        106.5,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Spillere",
+      "rect": [
+        196.5,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "I form",
+      "rect": [
+        287.0,
+        131.0,
+        90.5,
+        52.0
+      ]
+    },
+    {
+      "label": "Alle kampe",
+      "rect": [
+        16.0,
+        207.0,
+        107.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Med dig",
+      "rect": [
+        127.0,
+        207.0,
+        86.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Uden dig",
+      "rect": [
+        217.0,
+        207.0,
+        92.0,
+        44.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        768.0,
+        361.0,
+        64.0
+      ]
+    }
+  ]
+}

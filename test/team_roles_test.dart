@@ -202,7 +202,7 @@ void main() {
     addTearDown(auth.close);
     await cubit.load();
     await _pump(tester, auth, cubit);
-    expect(find.text('Spiller · Bødeansvarlig'), findsOneWidget);
+    expect(find.text('Bødeansvarlig'), findsOneWidget);
     await _openProfile(tester, 1);
     expect(find.byTooltip('Skift rolle på holdet'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());

@@ -1,0 +1,43 @@
+{
+  "screen": "fine_pay",
+  "role": "fineAdmin",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "For sent til træning <day> # kr.",
+      "rect": [
+        16.0,
+        630.0,
+        380.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Tilføj Box-link",
+      "rect": [
+        16.0,
+        775.0,
+        380.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Eller markér som kontant betalt",
+      "rect": [
+        16.0,
+        827.0,
+        380.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Luk",
+      "rect": [
+        0.0,
+        0.0,
+        412.0,
+        915.0
+      ]
+    }
+  ]
+}

@@ -1,15 +1,16 @@
-import 'package:kopa/component/adaptive/app_message.dart';
-import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/auth_state.dart';
-import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/navigation/app_router.dart';
+import 'package:kopa/pages/start/start_controls.dart';
+import 'package:kopa/pages/start/start_scaffold.dart';
+import 'package:kopa/pages/start/start_stage.dart';
+import 'package:kopa/pages/start/start_step.dart';
+import 'package:kopa/theme/app_colors.dart';
+import 'package:kopa/theme/app_text_styles.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -23,6 +24,10 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  /// Why the last attempt failed, until something is typed.
+  String? _error;
+  int _failures = 0;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -30,63 +35,71 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _onLoginPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
-      context.read<AuthCubit>().login(
-            _emailController.text.trim(),
-            _passwordController.text.trim(),
-          );
-    }
+  void _logIn() {
+    if (context.read<AuthCubit>().state.status == AuthStatus.loading) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _error = null);
+    context.read<AuthCubit>().login(
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+        );
+  }
+
+  void _clearError(String _) {
+    if (_error != null) setState(() => _error = null);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppColors>() ?? AppColors.light;
-    final appTextStyles =
-        theme.extension<AppTextStyles>() ?? AppTextStyles.light;
+    final colors = AppColors.of(context);
+    final styles =
+        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final small = styles.bodyBold.copyWith(
+      fontSize: 14,
+      height: 1.3,
+      letterSpacing: 0,
+    );
 
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
+        if (ModalRoute.of(context)?.isCurrent != true) return;
         if (state.status == AuthStatus.failure) {
-          AppMessenger.of(context).show(
-            state.errorMessage ?? AppLocalizations.of(context)!.uiLoginFailed,
-            tone: AppMessageTone.error,
+          setState(() {
+            _error = state.errorMessage ?? l10n.uiLoginFailed;
+            _failures++;
+          });
+        } else if (state.status == AuthStatus.authenticated) {
+          // On top of an invitation link the router has nothing to redirect.
+          context.go(
+            state.user?.teamDetails == null
+                ? AppRouter.onboarding
+                : AppRouter.home,
           );
         }
       },
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: appColors.background,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(32),
-              child: AutofillGroup(
-                child: Form(
-                    key: _formKey,
+      builder: (context, state) => StartScaffold(
+        step: StartStep.login,
+        shirt: const StartShirt.vacant(),
+        title: l10n.startLoginTitle,
+        onBack: context.canPop() ? context.pop : null,
+        children: [
+          AutofillGroup(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Shake(
+                    count: _failures,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
                       children: [
-                        const SizedBox(height: 48),
-                        SvgPicture.asset(
-                          'assets/logos/Logo.svg',
-                          height: 80,
-                        ),
-                        const SizedBox(height: 48),
-                        Text(
-                          AppLocalizations.of(context)!.uiLogIn,
-                          style: appTextStyles.sectionHeader,
-                        ),
-                        const SizedBox(height: 24),
-                        TextFormField(
+                        StartField(
+                          key: const ValueKey('login-email'),
+                          label: l10n.forgotPasswordEmail,
                           controller: _emailController,
-                          decoration: InputDecoration(
-                            labelText: 'Email',
-                            border: const OutlineInputBorder(),
-                            prefixIcon:
-                                Icon(Icons.email, color: appColors.grass),
-                          ),
+                          hint: l10n.startEmailHint,
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
@@ -94,90 +107,83 @@ class _LoginPageState extends State<LoginPage> {
                             AutofillHints.username,
                             AutofillHints.email,
                           ],
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppLocalizations.of(context)!
-                                  .uiPleaseEnterYourEmail;
-                            }
-                            return null;
-                          },
+                          onChanged: _clearError,
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                                  ? l10n.uiPleaseEnterYourEmail
+                                  : null,
                         ),
-                        const SizedBox(height: 16),
-                        TextFormField(
+                        StartPasswordField(
+                          key: const ValueKey('login-password'),
+                          label: l10n.uiPassword,
                           controller: _passwordController,
-                          decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context)!.uiPassword,
-                            border: const OutlineInputBorder(),
-                            prefixIcon:
-                                Icon(Icons.lock, color: appColors.grass),
-                          ),
-                          obscureText: true,
-                          textInputAction: TextInputAction.done,
                           autofillHints: const [AutofillHints.password],
-                          onFieldSubmitted: (_) => _onLoginPressed(),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return AppLocalizations.of(context)!
-                                  .uiPleaseEnterYourPassword;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 24),
-                        ElevatedButton(
-                          onPressed: state.status == AuthStatus.loading
-                              ? null
-                              : _onLoginPressed,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: appColors.primary,
-                            foregroundColor: AppColors.of(context).white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            textStyle: appTextStyles.button,
-                          ),
-                          child: state.status == AuthStatus.loading
-                              ? AppSpinner(color: AppColors.of(context).white)
-                              : Text(AppLocalizations.of(context)!.uiLogIn2),
-                        ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: () {
-                            context.push('/register');
-                          },
-                          child: Text(
-                            AppLocalizations.of(context)!
-                                .uiDonTHaveAnAccountSign,
-                            style: appTextStyles.body.copyWith(
-                              color: appColors.primary,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () {
-                            context.push(
-                              AppRouter.forgotPassword,
-                              extra: _emailController.text.trim(),
-                            );
-                          },
-                          child: Text(
-                            l10n.loginForgotPassword,
-                            style: appTextStyles.body.copyWith(
-                              color: appColors.primary,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
+                          onChanged: _clearError,
+                          onSubmitted: (_) => _logIn(),
+                          validator: (value) => value == null || value.isEmpty
+                              ? l10n.uiPleaseEnterYourPassword
+                              : null,
                         ),
                       ],
-                    )),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _error ?? '',
+                              style:
+                                  small.copyWith(color: colors.errorForeground),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => context.push(
+                              AppRouter.forgotPassword,
+                              extra: _emailController.text.trim(),
+                            ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.successForeground,
+                              minimumSize: const Size(48, 48),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              textStyle:
+                                  small.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            child: Text(l10n.loginForgotPassword),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-        );
-      },
+        ],
+        actions: [
+          StartButton(
+            label: l10n.uiLogIn,
+            loading: state.status == AuthStatus.loading,
+            onPressed: _logIn,
+          ),
+          StartButton(
+            label: l10n.startNewHere,
+            kind: StartButtonKind.plain,
+            onPressed: () => context.push(AppRouter.register),
+          ),
+        ],
+      ),
     );
   }
 }

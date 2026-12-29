@@ -1,0 +1,34 @@
+{
+  "screen": "fine_pay",
+  "role": "player",
+  "device": "iphone_15",
+  "tappables": [
+    {
+      "label": "For sent til træning <day> # kr.",
+      "rect": [
+        16.0,
+        592.0,
+        361.0,
+        60.0
+      ]
+    },
+    {
+      "label": "Eller markér som kontant betalt",
+      "rect": [
+        16.0,
+        754.0,
+        361.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Luk",
+      "rect": [
+        0.0,
+        0.0,
+        393.0,
+        852.0
+      ]
+    }
+  ]
+}

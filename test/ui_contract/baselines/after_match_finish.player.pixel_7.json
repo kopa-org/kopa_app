@@ -1,0 +1,25 @@
+{
+  "screen": "after_match_finish",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        24.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Færdig",
+      "rect": [
+        16.0,
+        835.0,
+        380.0,
+        56.0
+      ]
+    }
+  ]
+}

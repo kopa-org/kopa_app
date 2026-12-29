@@ -1,0 +1,61 @@
+{
+  "screen": "after_match_vote",
+  "role": "player",
+  "device": "pixel_7",
+  "tappables": [
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        24.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fortryd",
+      "rect": [
+        284.0,
+        217.0,
+        96.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Sofie Holdleder, #",
+      "rect": [
+        16.0,
+        301.0,
+        95.0,
+        89.0
+      ]
+    },
+    {
+      "label": "Jonas Kasserer",
+      "rect": [
+        111.0,
+        301.0,
+        95.0,
+        89.0
+      ]
+    },
+    {
+      "label": "Spring over",
+      "rect": [
+        16.0,
+        835.0,
+        143.0,
+        56.0
+      ]
+    },
+    {
+      "label": "Kår Sofie",
+      "rect": [
+        167.0,
+        835.0,
+        229.0,
+        56.0
+      ]
+    }
+  ]
+}

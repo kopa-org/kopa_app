@@ -1,221 +1,271 @@
-import 'package:kopa/component/adaptive/app_spinner.dart';
-import 'package:kopa/l10n/current_l10n.dart';
-import 'package:kopa/l10n/app_localizations.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:kopa/component/adaptive/app_message.dart';
+import 'package:kopa/component/card/kopa_card.dart';
+import 'package:kopa/component/chip/filter_chips.dart';
+import 'package:kopa/component/error_message.dart';
+import 'package:kopa/component/icon/kopa_icon.dart';
+import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
-import 'package:kopa/component/season/season_selector.dart';
-import 'package:kopa/component/segment/expanding_segmented_control.dart';
+import 'package:kopa/component/section_header/section_header.dart';
 import 'package:kopa/cubits/auth_cubit.dart';
 import 'package:kopa/cubits/in_form_cubit.dart';
 import 'package:kopa/cubits/in_form_state.dart';
+import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/model/in_form.dart';
+import 'package:kopa/model/season_details.dart';
+import 'package:kopa/model/season_stats.dart';
 import 'package:kopa/page/in_form/in_form_player_page.dart';
 import 'package:kopa/page/in_form/in_form_points_system_page.dart';
 import 'package:kopa/page/in_form/in_form_ui.dart';
+import 'package:kopa/page/statistics/stat_widgets.dart';
 import 'package:kopa/repository/users_repository.dart';
-import 'package:kopa/theme/app_colors.dart';
-import 'package:kopa/theme/app_text_styles.dart';
 import 'package:kopa/theme/spacing.dart';
 
+/// "I form" as a page of its own, for links from outside the statistics tab.
 class InFormPage extends StatelessWidget {
   const InFormPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final user = context.read<AuthCubit>().state.user;
     final teamId = user?.teamDetails?.id;
 
-    return BlocProvider(
-      create: (_) => InFormCubit()..load(teamId ?? 0),
-      child: _InFormView(
-        teamId: teamId,
-        currentUserId: user?.id,
-        initialPosition: user?.position,
-      ),
+    return PageScaffold(
+      title: l10n.statisticsTabInForm,
+      showTopBar: false,
+      useBottomSafeArea: false,
+      body: teamId == null
+          ? Center(child: Text(l10n.uiNoTeamSelected))
+          : BlocProvider(
+              create: (_) => InFormCubit(ownUserId: user?.id)..load(teamId),
+              child: Builder(
+                builder: (context) => RefreshIndicator.adaptive(
+                  color: context.colors.grass,
+                  onRefresh: context.read<InFormCubit>().refresh,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.only(
+                      top: Spacing.sm,
+                      bottom: Spacing.lg + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    children: [
+                      Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: Spacing.md),
+                        child:
+                            StatSubpageHeader(title: l10n.statisticsTabInForm),
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      const InFormSection(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
 
-class _InFormView extends StatefulWidget {
-  final int? teamId;
-  final int? currentUserId;
-  final String? initialPosition;
+/// The user's place, and the table. Reads the [InFormCubit] above it, and
+/// lies in a scroll view that runs to the screen's edges.
+class InFormSection extends StatefulWidget {
+  /// Shows a season; by default only here. The statistics tab passes its own,
+  /// so all its tabs change together. Null is the active season.
+  final ValueChanged<SeasonDetails?>? onSeasonSelected;
 
-  const _InFormView({
-    required this.teamId,
-    required this.currentUserId,
-    required this.initialPosition,
-  });
+  const InFormSection({super.key, this.onSeasonSelected});
 
   @override
-  State<_InFormView> createState() => _InFormViewState();
+  State<InFormSection> createState() => _InFormSectionState();
 }
 
-class _InFormViewState extends State<_InFormView> {
-  String? _profilePosition;
+class _InFormSectionState extends State<InFormSection> {
   bool _savingPosition = false;
 
   @override
-  void initState() {
-    super.initState();
-    _profilePosition = widget.initialPosition;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+    final l10n = AppLocalizations.of(context)!;
+    final user = context.select((AuthCubit cubit) => cubit.state.user);
+    const gutter = EdgeInsets.symmetric(horizontal: Spacing.md);
 
-    return PageScaffold(
-      title: 'In-form',
-      showBackButton: true,
-      body: BlocBuilder<InFormCubit, InFormState>(
-        builder: (context, state) {
-          if (widget.teamId == null) {
-            return Center(
-                child: Text(AppLocalizations.of(context)!.uiNoTeamSelected));
-          }
+    return BlocBuilder<InFormCubit, InFormState>(
+      builder: (context, state) {
+        final cubit = context.read<InFormCubit>();
+        final rows = state.leaderboard?.rows ?? const <InFormLeaderboardRow>[];
+        final season = state.selectedSeason;
 
-          final rows = state.leaderboard?.rows ?? const [];
-          final currentPlayer = rows.cast<InFormLeaderboardRow?>().firstWhere(
-                (row) => row?.userId == widget.currentUserId,
-                orElse: () => null,
-              );
-
-          return RefreshIndicator.adaptive(
-            color: colors.grass,
-            onRefresh: () => context.read<InFormCubit>().load(widget.teamId!),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Spacing.md,
-                    Spacing.sm,
-                    Spacing.md,
-                    0,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _LeaderboardHero(currentPlayer: currentPlayer),
-                        if (_profilePosition == null) ...[
-                          const SizedBox(height: Spacing.md),
-                          _PositionPrompt(
-                            saving: _savingPosition,
-                            onSelected: _savePosition,
-                          ),
-                        ],
-                        const SizedBox(height: Spacing.md),
-                        InFormSectionTitle(
-                          title: AppLocalizations.of(context)!.uiTable,
-                          action: AppLocalizations.of(context)!
-                              .inFormSeeHowPointsWork,
-                          onAction: _openPointsSystem,
-                        ),
-                        const SizedBox(height: Spacing.sm),
-                        _FilterBar(
-                          period: state.period,
-                          position: state.position,
-                          onPeriodChanged:
-                              context.read<InFormCubit>().selectPeriod,
-                          onPositionChanged:
-                              context.read<InFormCubit>().selectPosition,
-                        ),
-                        if (state.period == InFormPeriod.currentSeason &&
-                            state.selectedSeason != null) ...[
-                          const SizedBox(height: Spacing.sm),
-                          SeasonSelectorButton(
-                            key: const ValueKey('in-form-season-selector'),
-                            season: state.selectedSeason!,
-                            onTap: state.seasons.length > 1
-                                ? () => _pickSeason(context)
-                                : null,
-                          ),
-                        ],
-                        if (state.isViewingPastSeason) ...[
-                          const SizedBox(height: Spacing.md),
-                          PastSeasonBanner(
-                            season: state.selectedSeason!,
-                            onBackToCurrent: () =>
-                                context.read<InFormCubit>().showActiveSeason(),
-                          ),
-                        ],
-                        const SizedBox(height: Spacing.lg),
-                      ],
-                    ),
-                  ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: gutter,
+              child: RiseIn(
+                child: _OwnPlace(
+                  rows: rows,
+                  userId: user?.id,
+                  latest: state.ownLatestMatch,
                 ),
-                if (state.status == InFormStatus.loading ||
-                    state.status == InFormStatus.initial)
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: Spacing.md),
-                    sliver: SliverToBoxAdapter(child: _LoadingPanel()),
-                  )
-                else if (state.status == InFormStatus.failure)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-                    sliver: SliverToBoxAdapter(
-                      child: _MessagePanel(
-                        text: state.errorMessage ??
-                            AppLocalizations.of(context)!.uiSomethingWentWrong,
-                        color: colors.lightSky,
-                        mascot: 'assets/illustrations/kopa_heart.svg',
-                      ),
-                    ),
-                  )
-                else if (state.status == InFormStatus.empty)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-                    sliver: SliverToBoxAdapter(
-                      child: _MessagePanel(
-                        text: AppLocalizations.of(context)!
-                            .uiNoPointsYetRecordMatchData,
-                        color: colors.lightGrass,
-                        mascot: 'assets/illustrations/kopa_flag.svg',
-                      ),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-                    sliver: SliverToBoxAdapter(
-                      child: InFormLeagueTable(
-                        rows: rows,
-                        currentUserId: widget.currentUserId,
-                        onPlayerTap: _openPlayer,
-                      ),
-                    ),
-                  ),
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: Spacing.xxl),
-                ),
-              ],
+              ),
             ),
-          );
-        },
-      ),
+            if (user != null && user.position == null) ...[
+              const SizedBox(height: Spacing.itemGap),
+              Padding(
+                padding: gutter,
+                child: _PositionPrompt(
+                  saving: _savingPosition,
+                  onSelected: _savePosition,
+                ),
+              ),
+            ],
+            const SizedBox(height: Spacing.md),
+            Padding(
+              padding: gutter,
+              child: SectionHeader(
+                title: l10n.uiTable,
+                trailing: _PointsLink(onPressed: _openPointsSystem),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: Spacing.md),
+              child: Row(
+                spacing: Spacing.sm,
+                children: [
+                  Expanded(
+                    child: FilterChips(
+                      padding: const EdgeInsets.only(left: Spacing.md),
+                      labels: [
+                        for (final period in InFormPeriod.values) period.label,
+                      ],
+                      selectedIndex: state.period.index,
+                      onSelected: (i) =>
+                          cubit.selectPeriod(InFormPeriod.values[i]),
+                    ),
+                  ),
+                  _FilterButton(
+                    active: state.position != null || state.isViewingPastSeason,
+                    onPressed: () => _openFilters(state),
+                  ),
+                ],
+              ),
+            ),
+            if (state.position != null || state.isViewingPastSeason) ...[
+              const SizedBox(height: Spacing.xs),
+              Padding(
+                padding: gutter,
+                child: Wrap(
+                  spacing: Spacing.sm,
+                  runSpacing: Spacing.xs,
+                  children: [
+                    if (state.position case final position?)
+                      _ActiveFilter(
+                        label: inFormPositionLabel(position),
+                        onRemoved: () => cubit.selectPosition(null),
+                      ),
+                    if (state.isViewingPastSeason && season != null)
+                      _ActiveFilter(
+                        label: season.name,
+                        onRemoved: () => _showSeason(null),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: Spacing.sm),
+            Padding(padding: gutter, child: _table(context, state, user?.id)),
+          ],
+        );
+      },
     );
   }
 
-  Future<void> _pickSeason(BuildContext context) async {
+  Widget _table(BuildContext context, InFormState state, int? userId) {
+    final l10n = AppLocalizations.of(context)!;
+    final rows = state.leaderboard?.rows ?? const <InFormLeaderboardRow>[];
+
+    switch (state.status) {
+      case InFormStatus.failure:
+        return ErrorMessage(
+          message: state.errorMessage ?? l10n.uiCouldNotFetchInForm,
+          onRetry: () => context.read<InFormCubit>().load(state.teamId!),
+        );
+      case InFormStatus.empty:
+        return KopaCard(
+          padding: const EdgeInsets.all(Spacing.lg),
+          child: Text(
+            state.position == null
+                ? l10n.uiNoPointsYetRecordMatchData
+                : l10n.uiNoPointsInTheSelectedPeriod,
+            textAlign: TextAlign.center,
+            style: context.text(16, height: 1.4),
+          ),
+        );
+      case InFormStatus.initial || InFormStatus.loading when rows.isEmpty:
+        return const LoadingIndicator();
+      case InFormStatus.initial || InFormStatus.loading || InFormStatus.loaded:
+        final loading = state.status != InFormStatus.loaded;
+        // The old table stays, faded, until the new filter's is in.
+        return IgnorePointer(
+          ignoring: loading,
+          child: AnimatedOpacity(
+            duration: context.motion(200),
+            opacity: loading ? .45 : 1,
+            child: InFormLeagueTable(
+              rows: rows,
+              currentUserId: userId,
+              onPlayerTap: _openPlayer,
+            ),
+          ),
+        );
+    }
+  }
+
+  void _showSeason(SeasonDetails? season) {
+    final onSeasonSelected = widget.onSeasonSelected;
+    if (onSeasonSelected != null) {
+      onSeasonSelected(season);
+      return;
+    }
     final cubit = context.read<InFormCubit>();
-    final picked = await showSeasonPicker(
-      context,
-      seasons: cubit.state.seasons,
-      selected: cubit.state.selectedSeason,
+    unawaited(
+        season == null ? cubit.showActiveSeason() : cubit.selectSeason(season));
+  }
+
+  Future<void> _openFilters(InFormState state) async {
+    final cubit = context.read<InFormCubit>();
+    final choice = await showModalBottomSheet<_FilterChoice>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.colors.background,
+      builder: (_) => _FilterSheet(state: state),
     );
-    if (picked != null) await cubit.selectSeason(picked);
+    if (choice == null || !mounted) return;
+
+    final season = choice.season;
+    if (season == null) {
+      await cubit.selectPosition(choice.position);
+      return;
+    }
+    // A season only means something for the season's table.
+    _showSeason(season);
+    await cubit.selectPeriod(InFormPeriod.currentSeason);
   }
 
   void _openPlayer(InFormLeaderboardRow row) {
     final cubit = context.read<InFormCubit>();
     final state = cubit.state;
     final season = state.selectedSeason;
-    Navigator.of(context).push(
+    // Over the tab bar: the player's matches are a page to go back from.
+    Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder: (_) => InFormPlayerPage(
-          teamId: widget.teamId!,
+          teamId: state.teamId!,
           row: row,
           period: state.period,
           seasonId: state.requestSeasonId,
@@ -224,7 +274,7 @@ class _InFormViewState extends State<_InFormView> {
                   ? season.name
                   : null,
           // Match edits change everyone's totals, so refresh the table.
-          onScoresChanged: () => cubit.load(widget.teamId!),
+          onScoresChanged: cubit.refresh,
         ),
       ),
     );
@@ -234,232 +284,399 @@ class _InFormViewState extends State<_InFormView> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => InFormPointsSystemPage(
-          initialPosition: _profilePosition,
+          initialPosition: context.read<AuthCubit>().state.user?.position,
         ),
       ),
     );
   }
 
   Future<void> _savePosition(String position) async {
+    final auth = context.read<AuthCubit>();
+    final messenger = AppMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _savingPosition = true);
     try {
-      final user = await UsersRepository.updatePosition(position);
-      if (!mounted) return;
-      context.read<AuthCubit>().updateUser(user);
-      setState(() => _profilePosition = user.position);
+      auth.updateUser(await UsersRepository.updatePosition(position));
+    } catch (_) {
+      messenger.show(l10n.uiCouldNotSaveThePositionTry);
     } finally {
       if (mounted) setState(() => _savingPosition = false);
     }
   }
 }
 
-/// Compact intro above the table: the table is what the page is about.
-class _LeaderboardHero extends StatelessWidget {
-  final InFormLeaderboardRow? currentPlayer;
+/// "Hvem er i form?": the user's own place and points, and what their latest
+/// match gave.
+class _OwnPlace extends StatefulWidget {
+  final List<InFormLeaderboardRow> rows;
+  final int? userId;
+  final InFormMatchBreakdown? latest;
 
-  const _LeaderboardHero({required this.currentPlayer});
+  const _OwnPlace({
+    required this.rows,
+    required this.userId,
+    required this.latest,
+  });
+
+  @override
+  State<_OwnPlace> createState() => _OwnPlaceState();
+}
+
+class _OwnPlaceState extends State<_OwnPlace> {
+  bool _open = false;
+
+  /// "4,5 op til nr. 3", or the lead down to number two.
+  String? _gap(AppLocalizations l10n, int index) {
+    final rows = widget.rows;
+    if (rows.length < 2) return null;
+    final own = rows[index];
+    final other = index == 0 ? rows[1] : rows[index - 1];
+    final gap = (other.total - own.total).abs();
+    if (gap == 0) return l10n.inFormLevelWith(other.rank);
+    return index == 0
+        ? l10n.inFormDownTo(inFormNumber(gap), other.rank)
+        : l10n.inFormUpTo(inFormNumber(gap), other.rank);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
+    final colors = context.colors;
     final l10n = AppLocalizations.of(context)!;
+    final index = widget.rows.indexWhere((row) => row.userId == widget.userId);
+    final own = index < 0 ? null : widget.rows[index];
+    final gap = own == null ? null : _gap(l10n, index);
+    final latest = own == null ? null : widget.latest;
+    // The hand gives way when the text needs the room.
+    final roomForHand = MediaQuery.textScalerOf(context).scale(1) < 1.3;
 
-    return InFormPanel(
+    return KopaCard(
       key: const ValueKey('in-form-hero'),
-      color: colors.surface,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.md,
-        vertical: Spacing.itemGap,
-      ),
-      child: Row(
+      borderRadius: 20,
+      padding: EdgeInsets.zero,
+      clip: true,
+      boxShadow: [
+        BoxShadow(
+          color: colors.floatingShadow,
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InFormMascot(
-            asset: 'assets/illustrations/kopa_flag.svg',
-            size: 44,
-            color: colors.grass,
-          ),
-          const SizedBox(width: Spacing.itemGap),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Container(
+            color: colors.lightGrass,
+            constraints: const BoxConstraints(minHeight: 141),
+            child: Stack(
               children: [
-                Text(
-                  l10n.uiWhoIsNinForm,
-                  style: styles.bodyBold.copyWith(
-                    color: colors.dirt,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                if (roomForHand)
+                  Positioned(
+                    right: 4,
+                    bottom: 0,
+                    child: ExcludeSemantics(
+                      child: SvgPicture.asset(
+                        'assets/illustrations/kopa_stat_votes.svg',
+                        height: 124,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  currentPlayer == null
-                      ? l10n.uiMatchDataStreaksAndBonusesIn
-                      : l10n.uiYouAreNoWith(
-                          currentPlayer!.rank, _points(currentPlayer!.total)),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: styles.caption.copyWith(color: colors.textSecondary),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    14,
+                    roomForHand ? 112 : 16,
+                    18,
+                  ),
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.uiWhoIsNinForm,
+                          style: context.text(
+                            16,
+                            weight: FontWeight.w700,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (own == null)
+                          Text(
+                            l10n.uiMatchDataStreaksAndBonusesIn,
+                            style: context.text(16, height: 1.4),
+                          )
+                        else
+                          Row(
+                            spacing: 14,
+                            children: [
+                              Flexible(
+                                  child: BigNumber('${own.rank}.', size: 80)),
+                              Expanded(
+                                flex: 2,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.uiPoints(inFormNumber(own.total)),
+                                      style: context.text(
+                                        20,
+                                        weight: FontWeight.w700,
+                                        height: 1.2,
+                                        spacing: -.6,
+                                      ),
+                                    ),
+                                    if (gap != null)
+                                      Text(
+                                        gap,
+                                        style: context.text(14, height: 1.4),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
+          if (latest != null) ...[
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                expanded: _open,
+                child: InkWell(
+                  key: const ValueKey('in-form-latest'),
+                  onTap: () => setState(() => _open = !_open),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.inFormYourLatestMatch,
+                            style: context.text(16, weight: FontWeight.w600),
+                          ),
+                        ),
+                        InFormPointsPill(latest.total),
+                        AnimatedRotation(
+                          turns: _open ? .5 : 0,
+                          duration: context.motion(200),
+                          child:
+                              const KopaIcon(KopaIcons.chevronDown, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: context.motion(200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: !_open
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: Column(
+                        children: [
+                          for (final entry in latest.entries) ...[
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: colors.background,
+                            ),
+                            InFormScoreLine(
+                              label: entry.description,
+                              value: entry.value,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _FilterBar extends StatelessWidget {
-  final InFormPeriod period;
-  final String? position;
-  final ValueChanged<InFormPeriod> onPeriodChanged;
-  final ValueChanged<String?> onPositionChanged;
+/// "Sådan får du point ›"
+class _PointsLink extends StatelessWidget {
+  final VoidCallback onPressed;
 
-  const _FilterBar({
-    required this.period,
-    required this.position,
-    required this.onPeriodChanged,
-    required this.onPositionChanged,
-  });
+  const _PointsLink({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final l10n = AppLocalizations.of(context)!;
-    final filtered = position != null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    final color = context.colors.successForeground;
+    return ConstrainedBox(
+      constraints:
+          BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .55),
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: color,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
-            Expanded(
-              // Same tab menu as match details and the fine box.
-              child: ExpandingSegmentedControl<InFormPeriod>(
-                key: const ValueKey('in-form-period-control'),
-                segments: [
-                  // Season first, then the shorter and longer views.
-                  for (final item in const [
-                    InFormPeriod.currentSeason,
-                    InFormPeriod.rollingThreeMonths,
-                    InFormPeriod.allTime,
-                  ])
-                    ExpandingSegment(
-                      value: item,
-                      label: item.label,
-                      icon: _periodIcon(item),
-                      keyName: 'in-form-period-${item.name}',
-                    ),
-                ],
-                selected: period,
-                onChanged: onPeriodChanged,
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context)!.inFormSeeHowPointsWork,
+                textAlign: TextAlign.end,
+                style: context.text(16, weight: FontWeight.w600, color: color),
               ),
             ),
-            const SizedBox(width: Spacing.sm),
-            Semantics(
-              button: true,
-              label: l10n.uiChoosePosition,
-              child: Material(
-                color: filtered ? colors.sky : colors.white,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  key: const ValueKey('in-form-position-filter'),
-                  customBorder: const CircleBorder(),
-                  onTap: () => _selectPosition(context),
-                  child: SizedBox.square(
-                    dimension: 44,
-                    child: Icon(
-                      Icons.tune,
-                      size: 18,
-                      color: filtered ? colors.white : colors.dirt,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            KopaIcon(KopaIcons.chevronRight, size: 16, color: color),
           ],
         ),
-        if (filtered) ...[
-          const SizedBox(height: Spacing.sm),
-          InputChip(
-            label: Text(
-              inFormPositionLabel(position),
-              style: styles.caption.copyWith(
-                color: colors.dirt,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            backgroundColor: colors.lightSky,
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-            onPressed: () => _selectPosition(context),
-            onDeleted: () => onPositionChanged(null),
-            deleteIconColor: colors.dirt,
-          ),
-        ],
-      ],
+      ),
     );
   }
+}
 
-  static IconData _periodIcon(InFormPeriod period) => switch (period) {
-        InFormPeriod.rollingThreeMonths => Icons.date_range_outlined,
-        InFormPeriod.currentSeason => Icons.emoji_events_outlined,
-        InFormPeriod.allTime => Icons.all_inclusive_rounded,
-      };
+class _FilterButton extends StatelessWidget {
+  final bool active;
+  final VoidCallback onPressed;
 
-  Future<void> _selectPosition(BuildContext context) async {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final selected = await showModalBottomSheet<String?>(
-      context: context,
-      backgroundColor: colors.offWhite,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.md,
-            0,
-            Spacing.md,
-            Spacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppLocalizations.of(context)!.uiChoosePosition,
-                  style: styles.sectionHeader),
-              const SizedBox(height: Spacing.md),
+  const _FilterButton({required this.active, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return IconButton(
+      key: const ValueKey('in-form-filter'),
+      tooltip: AppLocalizations.of(context)!.inFormFilter,
+      isSelected: active,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: active ? colors.dirt : colors.surface,
+        fixedSize: const Size.square(44),
+        minimumSize: const Size.square(44),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(),
+      ),
+      icon: KopaIcon(
+        KopaIcons.filters,
+        size: 20,
+        color: active ? colors.white : colors.dirt,
+      ),
+    );
+  }
+}
+
+/// A filter that narrows the table, with a cross to take it off again.
+class _ActiveFilter extends StatelessWidget {
+  final String label;
+  final VoidCallback onRemoved;
+
+  const _ActiveFilter({required this.label, required this.onRemoved});
+
+  @override
+  Widget build(BuildContext context) => InputChip(
+        label: Text(
+          label,
+          style: context.text(14, weight: FontWeight.w700),
+        ),
+        backgroundColor: context.colors.surface,
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        onPressed: onRemoved,
+        onDeleted: onRemoved,
+        deleteIcon: KopaIcon(
+          KopaIcons.close,
+          size: 14,
+          color: context.colors.dirt,
+        ),
+      );
+}
+
+/// A position (null for all of them), or a season.
+typedef _FilterChoice = ({String? position, SeasonDetails? season});
+
+class _FilterSheet extends StatelessWidget {
+  final InFormState state;
+
+  const _FilterSheet({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final season = state.period == InFormPeriod.currentSeason
+        ? state.selectedSeason
+        : null;
+
+    Widget pill(String label, bool selected, _FilterChoice choice) =>
+        InFormChoicePill(
+          label: label,
+          selected: selected,
+          onTap: () => Navigator.of(context).pop(choice),
+        );
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.uiChoosePosition, style: context.styles.sectionHeader),
+            const SizedBox(height: Spacing.itemGap),
+            Wrap(
+              spacing: Spacing.sm,
+              runSpacing: Spacing.sm,
+              children: [
+                pill(
+                  l10n.uiAllPositions,
+                  state.position == null,
+                  (position: null, season: null),
+                ),
+                for (final position in inFormPositions)
+                  pill(
+                    inFormPositionLabel(position),
+                    state.position == position,
+                    (position: position, season: null),
+                  ),
+              ],
+            ),
+            if (state.seasons.length > 1) ...[
+              const SizedBox(height: Spacing.lg),
+              Text(
+                l10n.matchSeasonPickerTitle,
+                style: context.styles.sectionHeader,
+              ),
+              const SizedBox(height: Spacing.itemGap),
               Wrap(
                 spacing: Spacing.sm,
                 runSpacing: Spacing.sm,
                 children: [
-                  InFormPill(
-                    label: AppLocalizations.of(context)!.uiAllPositions,
-                    selected: position == null,
-                    onTap: () => Navigator.pop(context, '__all__'),
-                  ),
-                  ...inFormPositions.map(
-                    (item) => InFormPill(
-                      label: inFormPositionLabel(item),
-                      selected: position == item,
-                      onTap: () => Navigator.pop(context, item),
+                  for (final item in state.seasons)
+                    pill(
+                      item.name,
+                      item.id == season?.id,
+                      (position: null, season: item),
                     ),
-                  ),
                 ],
               ),
             ],
-          ),
+          ],
         ),
       ),
     );
-    if (selected == null) return;
-    onPositionChanged(selected == '__all__' ? null : selected);
   }
 }
 
@@ -467,56 +684,37 @@ class _PositionPrompt extends StatelessWidget {
   final bool saving;
   final ValueChanged<String> onSelected;
 
-  const _PositionPrompt({
-    required this.saving,
-    required this.onSelected,
-  });
+  const _PositionPrompt({required this.saving, required this.onSelected});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-
-    return InFormPanel(
-      color: colors.lightSky,
-      child: Row(
+    final l10n = AppLocalizations.of(context)!;
+    return KopaCard(
+      color: context.colors.lightSky65,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InFormMascot(
-            asset: 'assets/illustrations/kopa_thumb.svg',
-            size: 54,
-            color: colors.sky,
+          Text(
+            l10n.uiWhichPositionDoYouPlay,
+            style: context.text(16, weight: FontWeight.w700),
           ),
-          const SizedBox(width: Spacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppLocalizations.of(context)!.uiWhichPositionDoYouPlay,
-                    style: styles.bodyBold),
-                const SizedBox(height: Spacing.xs),
-                Text(
-                  AppLocalizations.of(context)!
-                      .uiYourPositionGivesThePointRules,
-                  style: styles.caption,
+          const SizedBox(height: Spacing.xs),
+          Text(
+            l10n.uiYourPositionGivesThePointRules,
+            style: context.text(14, height: 1.4),
+          ),
+          const SizedBox(height: Spacing.itemGap),
+          Wrap(
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
+            children: [
+              for (final position in inFormPositions)
+                InFormChoicePill(
+                  label: inFormPositionLabel(position),
+                  selected: false,
+                  onTap: saving ? () {} : () => onSelected(position),
                 ),
-                const SizedBox(height: Spacing.md),
-                Wrap(
-                  spacing: Spacing.sm,
-                  runSpacing: Spacing.sm,
-                  children: inFormPositions
-                      .map(
-                        (position) => InFormPill(
-                          label: inFormPositionLabel(position),
-                          selected: false,
-                          onTap: saving ? () {} : () => onSelected(position),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -524,14 +722,15 @@ class _PositionPrompt extends StatelessWidget {
   }
 }
 
-/// The league table from the concept: rank, movement since the latest
-/// round, points in the latest round, distance to first place and total.
+/// The league table: place, points, points in the latest round, and the
+/// distance to first place.
 class InFormLeagueTable extends StatelessWidget {
   final List<InFormLeaderboardRow> rows;
   final int? currentUserId;
   final ValueChanged<InFormLeaderboardRow> onPlayerTap;
 
   const InFormLeagueTable({
+    super.key,
     required this.rows,
     required this.currentUserId,
     required this.onPlayerTap,
@@ -539,77 +738,70 @@ class InFormLeagueTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
+    final colors = context.colors;
+    final l10n = AppLocalizations.of(context)!;
+    final names = [for (final row in rows) row.userName];
 
-    return InFormPanel(
-      padding: EdgeInsets.zero,
+    return KopaCard(
+      padding: const EdgeInsets.only(bottom: 4),
+      clip: true,
       child: Column(
         children: [
-          const _LeagueTableHeader(),
-          Divider(height: 1, color: colors.divider),
-          for (var index = 0; index < rows.length; index++) ...[
-            _LeagueTableRow(
-              row: rows[index],
-              isCurrentUser: rows[index].userId == currentUserId,
-              onTap: () => onPlayerTap(rows[index]),
+          Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: colors.track)),
             ),
-            if (index < rows.length - 1)
-              Divider(
-                height: 1,
-                indent: Spacing.md,
-                endIndent: Spacing.md,
-                color: colors.divider,
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-const double _rankColumnWidth = 30;
-
-class _LeagueTableHeader extends StatelessWidget {
-  const _LeagueTableHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final l10n = AppLocalizations.of(context)!;
-    final style = styles.caption.copyWith(
-      color: colors.textSecondary,
-      fontWeight: FontWeight.w700,
-      fontSize: 11,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.md,
-        Spacing.itemGap,
-        Spacing.md,
-        Spacing.sm,
-      ),
-      child: Row(
-        children: [
-          SizedBox(width: _rankColumnWidth, child: Text('#', style: style)),
-          const SizedBox(width: Spacing.sm),
-          Expanded(child: Text(l10n.inFormColumnPlayer, style: style)),
-          // Explains the green and red numbers under each total.
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(
-                text: '+ ${l10n.inFormLegendLatest}',
-                style: style.copyWith(color: colors.grass),
-              ),
-              const TextSpan(text: '  '),
-              TextSpan(
-                text: '− ${l10n.inFormLegendToFirst}',
-                style: style.copyWith(color: colors.error),
-              ),
-            ]),
+            child: Row(
+              spacing: Spacing.sm,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.inFormColumnPlayer,
+                    style: context.text(14, weight: FontWeight.w600),
+                  ),
+                ),
+                // Explains the two small numbers under each total.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * .55,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        '+ ${l10n.inFormLegendLatest}',
+                        style: context.text(
+                          14,
+                          weight: FontWeight.w600,
+                          color: colors.successForeground,
+                        ),
+                      ),
+                      Text(
+                        '− ${l10n.inFormLegendToFirst}',
+                        style: context.text(
+                          14,
+                          weight: FontWeight.w600,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
+          for (final row in rows)
+            _LeagueTableRow(
+              row: row,
+              name: row.userId == currentUserId
+                  ? l10n.statisticsYou
+                  : shortNameAmong(row.userName, names),
+              isCurrentUser: row.userId == currentUserId,
+              onTap: () => onPlayerTap(row),
+            ),
         ],
       ),
     );
@@ -618,206 +810,128 @@ class _LeagueTableHeader extends StatelessWidget {
 
 class _LeagueTableRow extends StatelessWidget {
   final InFormLeaderboardRow row;
+  final String name;
   final bool isCurrentUser;
   final VoidCallback onTap;
 
   const _LeagueTableRow({
     required this.row,
+    required this.name,
     required this.isCurrentUser,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    final podiumColor = switch (row.rank) {
-      1 => colors.grass,
-      2 => colors.sky,
-      3 => colors.sunset,
-      _ => null,
+    final colors = context.colors;
+    final (background, foreground) = switch (row.rank) {
+      1 => (colors.grass, colors.white),
+      2 => (colors.infoForeground, colors.white),
+      3 => (colors.sunset, colors.dirt),
+      _ => (isCurrentUser ? colors.surface : colors.background, colors.dirt),
     };
-    final detailStyle = styles.caption.copyWith(fontWeight: FontWeight.w700);
-    final behindFirst = row.rank != 1 && row.pointsToFirst > 0;
+    final latestColor = row.latestRound > 0
+        ? colors.successForeground
+        : (row.latestRound < 0 ? colors.errorForeground : colors.textSecondary);
 
-    return InkWell(
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!
+          .inFormRowLabel(name, row.rank, inFormNumber(row.total)),
       onTap: onTap,
-      child: Container(
-        color: isCurrentUser ? colors.lightGrass.withValues(alpha: .28) : null,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.itemGap,
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: _rankColumnWidth,
-              child: _RankBadge(
-                rank: row.rank,
-                color: podiumColor ?? colors.offWhite,
-                foregroundColor:
-                    podiumColor != null ? AppColors.of(context).white : null,
-                size: 28,
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          row.userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: styles.bodyBold.copyWith(fontSize: 15),
-                        ),
-                      ),
-                      const SizedBox(width: Spacing.xs),
-                      InFormMovement(change: row.rankChange),
-                    ],
-                  ),
-                  if (row.position != null)
-                    Text(
-                      inFormPositionLabel(row.position),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.caption.copyWith(
-                        color: colors.textSecondary,
-                        fontSize: 11,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+      excludeSemantics: true,
+      child: Material(
+        color: isCurrentUser ? colors.tintGreen : colors.surface,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 62),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Row(
+              spacing: Spacing.itemGap,
               children: [
-                Text(
-                  inFormNumber(row.total),
-                  key: ValueKey('in-form-total-${row.userId}'),
-                  style: styles.bodyBold.copyWith(
-                    color: colors.dirt,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration:
+                      BoxDecoration(color: background, shape: BoxShape.circle),
+                  child: Text(
+                    '${row.rank}',
+                    textScaler: TextScaler.noScaling,
+                    style: context.text(
+                      16,
+                      weight: FontWeight.w800,
+                      height: 1,
+                      color: foreground,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text.rich(
-                  key: ValueKey('in-form-detail-${row.userId}'),
-                  TextSpan(children: [
-                    TextSpan(
-                      text: inFormSigned(row.latestRound),
-                      style: detailStyle.copyWith(
-                        color: row.latestRound < 0
-                            ? colors.textSecondary
-                            : colors.grass,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text(16, weight: FontWeight.w700),
+                      ),
+                      if (row.position != null)
+                        Text(
+                          inFormPositionLabel(row.position),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text(
+                            14,
+                            height: 1.35,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      inFormNumber(row.total),
+                      key: ValueKey('in-form-total-${row.userId}'),
+                      style: context.text(
+                        20,
+                        weight: FontWeight.w800,
+                        height: 1.2,
+                        spacing: -.4,
                       ),
                     ),
-                    if (behindFirst)
-                      TextSpan(
-                        text: '  -${inFormNumber(row.pointsToFirst)}',
-                        style: detailStyle.copyWith(color: colors.error),
+                    Text.rich(
+                      key: ValueKey('in-form-detail-${row.userId}'),
+                      TextSpan(children: [
+                        TextSpan(
+                          text: inFormSigned(row.latestRound),
+                          style: TextStyle(
+                            color: latestColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (row.rank != 1 && row.pointsToFirst > 0)
+                          TextSpan(
+                            text: '  −${inFormNumber(row.pointsToFirst)}',
+                          ),
+                      ]),
+                      style: context.text(
+                        14,
+                        height: 1.35,
+                        color: colors.textSecondary,
                       ),
-                  ]),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RankBadge extends StatelessWidget {
-  final int rank;
-  final Color color;
-  final Color? foregroundColor;
-  final double size;
-
-  const _RankBadge({
-    required this.rank,
-    required this.color,
-    this.foregroundColor,
-    this.size = 38,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Text(
-        '#$rank',
-        style: styles.caption.copyWith(
-          color: foregroundColor ?? colors.dirt,
-          fontWeight: FontWeight.w800,
-          fontSize: size < 34 ? 12 : null,
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadingPanel extends StatelessWidget {
-  const _LoadingPanel();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    return InFormPanel(
-      color: colors.surface,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.xl),
-        child: Center(
-          child: AppSpinner.large(color: colors.grass),
-        ),
-      ),
-    );
-  }
-}
-
-class _MessagePanel extends StatelessWidget {
-  final String text;
-  final Color color;
-  final String mascot;
-
-  const _MessagePanel({
-    required this.text,
-    required this.color,
-    required this.mascot,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>() ?? AppColors.light;
-    final styles =
-        Theme.of(context).extension<AppTextStyles>() ?? AppTextStyles.light;
-    return InFormPanel(
-      color: color,
-      child: Column(
-        children: [
-          InFormMascot(asset: mascot, size: 72, color: colors.dirt),
-          const SizedBox(height: Spacing.md),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: styles.body.copyWith(color: colors.dirt),
           ),
-        ],
+        ),
       ),
     );
   }
 }
-
-String _points(double value) => currentL10n.uiPoints(inFormNumber(value));

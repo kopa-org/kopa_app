@@ -1,0 +1,106 @@
+{
+  "screen": "statistics_players",
+  "role": "admin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Sæson Efterår #. Skift sæson",
+      "rect": [
+        206.0,
+        30.0,
+        149.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Personlig",
+      "rect": [
+        16.0,
+        92.0,
+        86.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Holdet",
+      "rect": [
+        102.0,
+        92.0,
+        86.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Spillere",
+      "rect": [
+        187.5,
+        92.0,
+        86.0,
+        52.0
+      ]
+    },
+    {
+      "label": "I form",
+      "rect": [
+        273.5,
+        92.0,
+        86.0,
+        52.0
+      ]
+    },
+    {
+      "label": "Mål",
+      "rect": [
+        16.0,
+        168.0,
+        56.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Assists",
+      "rect": [
+        76.0,
+        168.0,
+        80.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Kampe",
+      "rect": [
+        160.0,
+        168.0,
+        80.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Stemmer",
+      "rect": [
+        244.0,
+        168.0,
+        95.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Kampens spiller",
+      "rect": [
+        343.0,
+        168.0,
+        32.0,
+        44.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        583.0,
+        343.0,
+        64.0
+      ]
+    }
+  ]
+}

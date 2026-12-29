@@ -16,13 +16,15 @@ void main() {
       )));
       await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
       await tester.pumpAndSettle();
-      expect(find.byWidgetPredicate((widget) => widget is PopupMenuItem),
-          findsOneWidget);
       expect(find.byKey(const ValueKey('match-register-result-action')),
           findsNothing);
       expect(
           find.byKey(const ValueKey('create-external-player')), findsNothing);
       expect(find.byKey(const ValueKey('edit-training-action')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('match-edit-lineup-action')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('match-visibility-action')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('delete-match-action')));
       await tester.pumpAndSettle();
       expect(deletions, 1);
@@ -51,6 +53,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('every choice closes the menu and runs once', (tester) async {
+    final chosen = <String>[];
+    await tester.pumpWidget(_app(MatchActionsMenu(
+      isTraining: false,
+      onEdit: () => chosen.add('edit'),
+      onEditLineup: () => chosen.add('lineup'),
+      onToggleVisibility: () => chosen.add('visibility'),
+      visibilityLabel: 'Skjul hold',
+      onDelete: () => chosen.add('delete'),
+    )));
+    for (final key in [
+      'edit-training-action',
+      'match-edit-lineup-action',
+      'match-visibility-action',
+      'delete-match-action',
+    ]) {
+      await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Skjul hold'), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      expect(find.text('Skjul hold'), findsNothing);
+    }
+    expect(chosen, ['edit', 'lineup', 'visibility', 'delete']);
+  });
+
+  testWidgets('a tap outside closes the menu without doing anything',
+      (tester) async {
+    var deletions = 0;
+    await tester.pumpWidget(_app(MatchActionsMenu(
+      isTraining: false,
+      onDelete: () => deletions++,
+    )));
+    await tester.tap(find.byKey(const ValueKey('match-actions-menu')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(20, 500));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('delete-match-action')), findsNothing);
+    expect(deletions, 0);
+  });
 }
 
 Widget _app(Widget menu) => MaterialApp(

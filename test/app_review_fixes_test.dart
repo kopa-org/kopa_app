@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kopa/component/button/button.dart';
 import 'package:kopa/component/future_handler.dart';
+import 'package:kopa/cubits/fine_types_cubit.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/l10n/app_localizations_da.dart';
 import 'package:kopa/l10n/app_localizations_en.dart';
 import 'package:kopa/model/in_form.dart';
-import 'package:kopa/page/team_fines/create_fine_type_modal.dart';
+import 'package:kopa/page/team_fines/fine_types_page.dart';
 import 'package:kopa/theme/app_colors.dart';
 import 'package:kopa/theme/app_theme.dart';
 
@@ -58,27 +59,33 @@ void main() {
     expect(find.text('Prøv igen'), findsNothing);
   });
 
-  testWidgets('a new fine type is only checked once edited or saved',
+  testWidgets('a new fine type needs a name before it can be added',
       (tester) async {
-    await tester.pumpWidget(_app(
-      const CreateFineTypeModal(fineTypeDetailsList: []),
-    ));
+    final created = <(String, String)>[];
+    await tester.pumpWidget(_app(FineTypesPage(
+      createCubit: (onFailure) => FineTypesCubit(
+        onFailure: onFailure,
+        startAdding: true,
+        load: () async => const [],
+        create: (title, amount) async => created.add((title, amount)),
+      ),
+    )));
     await tester.pumpAndSettle();
-    final titleError = find.text(da.uiEnterATitleForTheFine);
-    final amountError = find.text(da.uiEnterTheDefaultAmountForThe);
-    expect(titleError, findsNothing);
-    expect(amountError, findsNothing);
+    final add = find.byKey(const ValueKey('add-fine-type'));
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(created, isEmpty);
 
-    // Editing one field doesn't flag the other.
-    await tester.enterText(find.byType(EditableText).first, 'For sent');
+    await tester.enterText(
+        find.byKey(const ValueKey('new-fine-type-title')), ' For sent ');
     await tester.pump();
-    expect(titleError, findsNothing);
-    expect(amountError, findsNothing);
-
-    await tester.tap(find.text(da.matchTasksCreateConfirm));
+    await tester.tap(find.byTooltip(da.finePriceMore));
     await tester.pump();
-    expect(titleError, findsNothing);
-    expect(amountError, findsOneWidget);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(created, [('For sent', '30')]);
+    // The form is put away again.
+    expect(find.byKey(const ValueKey('new-fine-type')), findsOneWidget);
   });
 
   test('one player in the squad is singular', () {
@@ -112,8 +119,8 @@ void main() {
     expect(da.fineBoxPlayerFineCount(1), '1 bøde');
     expect(da.fineBoxPlayerFineCount(2), '2 bøder');
     expect(da.fineBoxPlayerFineCount(0), '0 bøder');
-    expect(da.fineBoxUnpaidCount(1), '1 ubetalt');
-    expect(da.fineBoxUnpaidCount(3), '3 ubetalte');
+    expect(da.fineUnpaidCount(1), '1 ubetalt bøde');
+    expect(da.fineUnpaidCount(3), '3 ubetalte bøder');
     expect(en.fineBoxPlayerFineCount(1), '1 fine');
     expect(en.fineBoxPlayerFineCount(2), '2 fines');
   });

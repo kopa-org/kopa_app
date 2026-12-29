@@ -68,9 +68,7 @@ void main() {
     final loginText = find.byWidgetPredicate(
       (w) => w is Text && (w.data == 'Log in' || w.data == 'Log ind'),
     );
-    final navigationBar = find.byWidgetPredicate(
-      (w) => w is NavigationBar || w is BottomNavigationBar,
-    );
+    final navigationBar = find.byKey(const ValueKey('home-profile-button'));
     final loggedOut = await pumpUntil(tester, loginText);
     final loggedIn = !loggedOut && navigationBar.evaluate().isNotEmpty;
 
@@ -92,7 +90,7 @@ void main() {
 
       await tester.tap(loginText.first);
       expect(
-        await pumpUntil(tester, find.byType(TextFormField)),
+        await pumpUntil(tester, find.byKey(const ValueKey('login-email'))),
         isTrue,
         reason: 'Login form did not appear',
       );
@@ -101,11 +99,11 @@ void main() {
 
       expect(_email.isNotEmpty && _password.isNotEmpty, isTrue,
           reason: 'Pass KOPA_TEST_EMAIL and KOPA_TEST_PASSWORD');
-      await tester.enterText(find.byType(TextFormField).at(0), _email);
-      await tester.enterText(find.byType(TextFormField).at(1), _password);
+      await tester.enterText(find.byKey(const ValueKey('login-email')), _email);
+      await tester.enterText(
+          find.byKey(const ValueKey('login-password')), _password);
+      // Done on the keyboard logs in.
       await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pump();
-      await tester.tap(find.byType(ElevatedButton).first);
     }
 
     // Wait for the main shell (or onboarding) after login.
@@ -113,7 +111,7 @@ void main() {
     await pumpFor(tester, const Duration(seconds: 2));
     await shot('02_after_login');
     expect(
-      find.byType(TextFormField).evaluate().isEmpty,
+      find.byKey(const ValueKey('login-email')).evaluate().isEmpty,
       isTrue,
       reason: 'Still on the login form: login failed (check the test account)',
     );

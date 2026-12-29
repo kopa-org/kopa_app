@@ -1,0 +1,34 @@
+{
+  "screen": "fine_box_empty",
+  "role": "teamLeader",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "Administration",
+      "rect": [
+        311.0,
+        28.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        583.0,
+        269.0,
+        64.0
+      ]
+    },
+    {
+      "label": "Giv bøde",
+      "rect": [
+        295.0,
+        583.0,
+        64.0,
+        64.0
+      ]
+    }
+  ]
+}

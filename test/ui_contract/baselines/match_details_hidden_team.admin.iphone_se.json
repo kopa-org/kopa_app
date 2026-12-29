@@ -1,0 +1,79 @@
+{
+  "screen": "match_details_hidden_team",
+  "role": "admin",
+  "device": "iphone_se",
+  "tappables": [
+    {
+      "label": "# er med, se hvem",
+      "rect": [
+        16.0,
+        294.0,
+        138.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Du er udtaget. Ændr dit svar",
+      "rect": [
+        182.0,
+        296.0,
+        177.0,
+        44.0
+      ]
+    },
+    {
+      "label": "Ret hold",
+      "rect": [
+        32.0,
+        616.0,
+        116.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Vis for alle",
+      "rect": [
+        156.5,
+        616.0,
+        186.5,
+        48.0
+      ]
+    },
+    {
+      "label": "Tilbage",
+      "rect": [
+        16.0,
+        25.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Kampindstillinger",
+      "rect": [
+        311.0,
+        25.0,
+        48.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Fælledparken, bane #, åbn kort",
+      "rect": [
+        226.5,
+        196.0,
+        132.5,
+        68.0
+      ]
+    },
+    {
+      "label": "",
+      "rect": [
+        16.0,
+        583.0,
+        343.0,
+        64.0
+      ]
+    }
+  ]
+}

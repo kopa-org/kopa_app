@@ -4,63 +4,81 @@
   "device": "iphone_se",
   "tappables": [
     {
-      "label": "Sæson Efterår ####. Skift sæson",
+      "label": "Sæson Efterår #. Skift sæson",
       "rect": [
-        20.0,
-        69.0,
-        191.5,
+        206.0,
+        28.0,
+        149.0,
         44.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK <day> ##. <month> Tilmeldt Sejr Kopa FC # Frederiksberg BK #",
+      "label": "Åbn kamp: Kopa FC vs Frederiksberg BK Kopa FC Frederiksberg BK # # <day> #. <month> Sejr",
       "rect": [
         16.0,
-        129.0,
+        88.0,
         343.0,
-        113.0
+        100.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs Vanløse IF <day> ##. <month> Tilmeldt ##:## Kopa FC Vanløse IF",
+      "label": "Åbn kamp: Kopa FC vs Vanløse IF Kopa FC Vanløse IF <day> #. <month>",
       "rect": [
         16.0,
-        250.0,
+        196.0,
         343.0,
-        113.0
+        100.0
       ]
     },
     {
-      "label": "Åbn træning <day> ##. <month> ##:## Træning Fælledparken, bane #",
+      "label": "Indtast kampens resultat",
       "rect": [
-        16.0,
-        371.0,
-        343.0,
-        97.0
+        260.0,
+        234.0,
+        83.0,
+        48.0
       ]
     },
     {
-      "label": "Åbn kamp: Kopa FC vs B.## <day> ##. <month> Tilmeldt ##:## Kopa FC B.##",
+      "label": "Åbn træning",
       "rect": [
         16.0,
-        476.0,
+        335.0,
         343.0,
-        113.0
+        100.0
+      ]
+    },
+    {
+      "label": "Kommer du?",
+      "rect": [
+        226.0,
+        335.0,
+        125.0,
+        48.0
+      ]
+    },
+    {
+      "label": "Åbn kamp: Kopa FC vs B.# Kopa FC B.# #:# mød #:# <day> #. <month> Tilmeldt",
+      "rect": [
+        16.0,
+        443.0,
+        343.0,
+        100.0
       ]
     },
     {
       "label": "",
       "rect": [
-        10.0,
+        16.0,
         583.0,
-        283.0,
+        269.0,
         64.0
       ]
     },
     {
       "label": "Opret begivenhed",
       "rect": [
-        301.0,
+        295.0,
         583.0,
         64.0,
         64.0

@@ -33,26 +33,36 @@ class TabPageHeader extends StatelessWidget {
     final subtitle = this.subtitle;
     final bottom = this.bottom;
     final trailing = this.trailing;
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final heading = Semantics(
+      header: true,
+      // A one-word title would break in the middle when the text is large.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          maxLines: 1,
+          style: styles.pageTitle.copyWith(color: colors.dirt),
+        ),
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: styles.pageTitle.copyWith(color: colors.dirt),
-                  ),
-                ),
-              ),
-              if (trailing != null) trailing,
-            ],
-          ),
+          if (stacked) ...[
+            heading,
+            if (trailing != null) ...[const SizedBox(height: 10), trailing],
+          ] else
+            Row(
+              children: [
+                Expanded(child: heading),
+                if (trailing != null) trailing,
+              ],
+            ),
           if (subtitle != null) ...[
             const SizedBox(height: Spacing.xs),
             Text(

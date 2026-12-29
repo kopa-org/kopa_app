@@ -1,3 +1,4 @@
+import 'package:kopa/helpers/date_helper.dart';
 import 'package:kopa/l10n/current_l10n.dart';
 import 'package:kopa/model/match_event_details.dart';
 import 'package:kopa/model/match_poll_details.dart';
@@ -47,6 +48,9 @@ class MatchDetails {
 
   /// Signup limit; only set for first-come-first-served teams with a limit.
   final int? maxSignups;
+
+  /// When a leader last nudged the players who have not answered.
+  final DateTime? signupNudgedAt;
   final String formation;
   final bool lineupVisible;
   final double? latitude;
@@ -83,6 +87,7 @@ class MatchDetails {
     this.teamPlayerCount = 7,
     this.rsvpSelectionMode = firstComeFirstServed,
     this.maxSignups,
+    this.signupNudgedAt,
     this.formation = '2-3-1',
     this.lineupVisible = false,
     this.latitude,
@@ -124,6 +129,9 @@ class MatchDetails {
       rsvpSelectionMode:
           json['rsvp_selection_mode'] as String? ?? firstComeFirstServed,
       maxSignups: json['max_signups'] as int?,
+      signupNudgedAt: json['signup_nudged_at'] == null
+          ? null
+          : DateHelper.parseServerTimestamp(json['signup_nudged_at']),
       formation: json['formation'] ?? '2-3-1',
       lineupVisible: json['lineup_visible'] ?? false,
       latitude: (json['latitude'] as num?)?.toDouble(),
@@ -168,8 +176,9 @@ class MatchDetails {
 
   /// The coach decides who plays ("Holdlederen vælger" or "Træneren
   /// udtager"), so players are available and then selected, never simply
-  /// signed up.
-  bool get coachPicksTeam => usesTeamLeaderSelection || usesSquadSelection;
+  /// signed up. Nobody is picked for a training.
+  bool get coachPicksTeam =>
+      isMatch && (usesTeamLeaderSelection || usesSquadSelection);
 
   /// Attending players who are not selected are on a waitlist and move up
   /// automatically when a spot frees.

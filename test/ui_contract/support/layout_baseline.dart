@@ -19,7 +19,7 @@ class Tappable {
   factory Tappable.fromJson(Map<String, dynamic> json) {
     final r = (json['rect'] as List).cast<num>();
     return Tappable(
-      json['label'] as String,
+      (json['label'] as String).replaceAll(_numbers, '#'),
       Rect.fromLTWH(
           r[0].toDouble(), r[1].toDouble(), r[2].toDouble(), r[3].toDouble()),
     );
@@ -44,7 +44,7 @@ class Tappable {
 /// Every tappable control on screen right now, in reading order.
 ///
 /// Labels are normalized so a baseline doesn't change from day to day:
-/// digits become `#` and month and weekday names become `<month>` and
+/// numbers become `#` and month and weekday names become `<month>` and
 /// `<day>`, because fixtures put events relative to today.
 List<Tappable> visibleTappables(WidgetTester tester) {
   final view = tester.view;
@@ -94,9 +94,14 @@ final _weekdays = RegExp(
   caseSensitive: false,
 );
 
+/// A whole number, or a run of `#` in a baseline written one `#` per digit.
+/// The 2nd and the 26th must read the same, or the checks fail every time the
+/// fixtures cross into a new month.
+final _numbers = RegExp(r'[\d#]+');
+
 String normalizeLabel(String label) => label
     .replaceAll(RegExp(r'\s+'), ' ')
-    .replaceAll(RegExp(r'\d'), '#')
+    .replaceAll(_numbers, '#')
     .replaceAll(_months, '<month>')
     .replaceAll(_weekdays, '<day>')
     .trim();

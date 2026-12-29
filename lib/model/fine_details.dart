@@ -10,6 +10,9 @@ class FineDetails {
 
   /// The match the fine was given at, if the fine admin picked one.
   final FineMatch? match;
+
+  /// When the player was last reminded to pay it.
+  final DateTime? remindedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -20,6 +23,7 @@ class FineDetails {
     required this.hasBeenPaid,
     this.note,
     this.match,
+    this.remindedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -34,6 +38,9 @@ class FineDetails {
       match: json['match'] is Map<String, dynamic>
           ? FineMatch.fromJson(json['match'])
           : null,
+      remindedAt: json['reminded_at'] == null
+          ? null
+          : DateHelper.parseServerTimestamp(json['reminded_at']),
       createdAt: DateHelper.parseServerTimestamp(json['created_at']),
       updatedAt: DateHelper.parseServerTimestamp(json['updated_at']),
     );
