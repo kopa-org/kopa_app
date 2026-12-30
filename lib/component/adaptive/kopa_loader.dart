@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kopa/l10n/app_localizations.dart';
-import 'package:kopa/theme/app_colors.dart';
+import 'package:lottie/lottie.dart';
 
-/// Kopa's walking hand: shown while a whole page or card loads, and in the big
-/// buttons of the start flow. Rows and small buttons keep the platform's
-/// spinner (`AppSpinner`).
+/// Kopa's hand kicking its ball, the same animation as on the splash screen:
+/// shown while a whole page or card loads, and in the big buttons of the start
+/// flow. Rows and small buttons keep the platform's spinner (`AppSpinner`),
+/// because the drawing cannot be read that small.
 class KopaLoader extends StatefulWidget {
   final double height;
 
-  /// The colour inside the hand; match what is behind it.
-  final Color? fill;
+  /// The colour of the hand and the ball; the splash screen's green when null.
+  final Color? color;
 
-  /// The colour of the hand's outline; ink when null.
-  final Color? line;
-
-  const KopaLoader({super.key, this.height = 152, this.fill, this.line});
+  const KopaLoader({super.key, this.height = 100, this.color});
 
   @override
   State<KopaLoader> createState() => _KopaLoaderState();
@@ -23,18 +20,27 @@ class KopaLoader extends StatefulWidget {
 
 class _KopaLoaderState extends State<KopaLoader>
     with SingleTickerProviderStateMixin {
-  static const _frames = 16;
+  static const _canvas = Size(1000, 620);
+
+  /// The part of the canvas that the hand and the ball move in.
+  static const _drawing = Rect.fromLTWH(200, 78, 594, 436);
+
+  /// The hand is gone from frame 108 of 120, with the ball back at its foot.
+  /// Stopping just before makes the loop seamless.
+  static const _lastFrame = 107;
+  static const _loop = _lastFrame / 120;
 
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 640),
+    upperBound: _loop,
+    duration: const Duration(milliseconds: _lastFrame * 1000 ~/ 60),
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
+      _controller.value = 0;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
@@ -48,58 +54,36 @@ class _KopaLoaderState extends State<KopaLoader>
 
   @override
   Widget build(BuildContext context) {
-    final fill = widget.fill ?? AppColors.of(context).background;
-    // Every frame stays in the tree, so none flickers in as it loads.
-    final frames = [
-      for (var i = 0; i < _frames; i++)
-        SvgPicture.asset(
-          'assets/illustrations/walk/${i.toString().padLeft(2, '0')}.svg',
-          height: widget.height,
-          width: widget.height * 210 / 228,
-          colorMapper: _HandMapper(fill, widget.line),
-          excludeFromSemantics: true,
-        ),
-    ];
+    final scale = widget.height / _drawing.height;
+    final color = widget.color;
 
     return Semantics(
       label: AppLocalizations.of(context)?.uiLoading,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => IndexedStack(
-          index: (_controller.value * _frames).floor() % _frames,
-          children: frames,
+      child: SizedBox(
+        width: _drawing.width * scale,
+        height: widget.height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -_drawing.left * scale,
+              top: -_drawing.top * scale,
+              width: _canvas.width * scale,
+              height: _canvas.height * scale,
+              child: Lottie.asset(
+                'assets/lottie/Walk___Kick_Animation__Green_.json',
+                controller: _controller,
+                fit: BoxFit.fill,
+                delegates: color == null
+                    ? null
+                    : LottieDelegates(values: [
+                        ValueDelegate.color(const ['**'], value: color),
+                      ]),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-/// The frames are drawn with a white fill and an ink line, which become the
-/// wanted colours.
-@immutable
-class _HandMapper extends ColorMapper {
-  final Color fill;
-  final Color? line;
-
-  const _HandMapper(this.fill, this.line);
-
-  @override
-  Color substitute(
-    String? id,
-    String elementName,
-    String attributeName,
-    Color color,
-  ) =>
-      switch (attributeName) {
-        'fill' => fill,
-        'stroke' => line ?? color,
-        _ => color,
-      };
-
-  @override
-  bool operator ==(Object other) =>
-      other is _HandMapper && other.fill == fill && other.line == line;
-
-  @override
-  int get hashCode => Object.hash(fill, line);
 }

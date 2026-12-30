@@ -20,7 +20,8 @@ Rethink Sans typography, mint/green palette, Jord text, and supplied artwork.
   Primary is Kopa green/white; secondary is white/Jord. Loading and disabled actions
   cannot be activated. Buttons wrap long labels and have a 48px minimum height.
   `FullWidthButton` and `ButtonSmall` delegate to the same implementation.
-- Use `KopaIcons` for icons and `KopaLoader` (the walking hand) for loading.
+- Use `KopaIcons` for icons and `KopaLoader` (the hand kicking its ball, as on the
+  splash screen) for loading. Rows and small buttons use `AppSpinner`.
 - Who is coming, and the player's own answer, follow one set of rules:
   `MatchTeam` and `matchRsvpStatusFor`. Every screen goes through them, so no
   two screens can disagree.

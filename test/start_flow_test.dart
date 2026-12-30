@@ -580,7 +580,7 @@ void main() {
     });
   }
 
-  testWidgets('a working button shows the hand and cannot be pressed twice',
+  testWidgets('a working button shows the loader and cannot be pressed twice',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: StartButton(label: 'Send', loading: true, onPressed: () {}),

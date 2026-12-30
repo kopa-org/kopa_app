@@ -59,7 +59,7 @@ class _DepositModalState extends State<DepositModal> {
       backgroundColor: appColors.background,
       leading: CupertinoButton(
         padding: EdgeInsets.zero,
-        onPressed: () => Navigator.pop(context, false),
+        onPressed: () => Navigator.pop(context),
         child: Icon(CupertinoIcons.clear, color: appColors.textPrimary),
       ),
       trailing: [

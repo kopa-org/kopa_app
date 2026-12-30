@@ -105,7 +105,6 @@ flutter:
     - assets/icons/match/
     - assets/logos/
     - assets/illustrations/
-    - assets/illustrations/walk/
     - assets/lottie/
     - .env.local
     - .env.deploy

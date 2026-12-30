@@ -65,7 +65,7 @@ class StartButton extends StatelessWidget {
       child: loading
           ? Semantics(
               label: label,
-              child: KopaLoader(height: 41, fill: fill, line: text),
+              child: KopaLoader(height: 44, color: text),
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,

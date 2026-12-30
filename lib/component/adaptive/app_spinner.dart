@@ -5,8 +5,8 @@ import 'package:kopa/component/adaptive/platform.dart';
 /// The platform's own "working" spinner: the grey spokes on iOS, the
 /// circular arc on Android.
 ///
-/// The default size suits buttons, rows and navigation bars. Use
-/// [AppSpinner.large] when the spinner is the only thing on the page.
+/// It suits buttons, rows and navigation bars. A whole page or card that loads
+/// shows `KopaLoader` instead.
 class AppSpinner extends StatelessWidget {
   /// Radius of the iOS spinner.
   final double radius;
@@ -17,10 +17,6 @@ class AppSpinner extends StatelessWidget {
 
   const AppSpinner({super.key, this.radius = 10, this.color})
       : materialSize = radius * 2;
-
-  const AppSpinner.large({super.key, this.color})
-      : radius = 14,
-        materialSize = 36;
 
   @override
   Widget build(BuildContext context) {

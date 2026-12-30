@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:kopa/navigation/app_router.dart';
+import 'package:kopa/page/team_fines/deposit_modal.dart';
+import 'package:kopa/page/team_fines/withdraw_modal.dart';
 
 import 'ui_contract/support/app_harness.dart';
 import 'ui_contract/support/device_profiles.dart';
@@ -214,6 +216,29 @@ void main() {
       _writes.add('POST ${request.url.path}');
       return http.Response('{}', 500);
     });
+  });
+
+  flow('the deposit sheet can be closed without saving', TestRole.fineAdmin,
+      (tester) async {
+    await _openMenu(tester, 'deposit');
+    expect(find.byType(DepositModal), findsOneWidget);
+    await _tap(tester, find.byIcon(CupertinoIcons.clear));
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DepositModal), findsNothing);
+    expect(_writes, isEmpty);
+  });
+
+  flow('the withdraw sheet has no yellow underlines', TestRole.fineAdmin,
+      (tester) async {
+    await _openMenu(tester, 'withdraw');
+    final title = tester.widget<RichText>(find.descendant(
+      of: find.descendant(
+        of: find.byType(WithdrawModal),
+        matching: find.text(da.fineBoxWithdrawTitle),
+      ),
+      matching: find.byType(RichText),
+    ));
+    expect(title.text.style?.decoration, isNot(TextDecoration.underline));
   });
 
   flow('a new fine type from "Giv bøder" can be given right away',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:kopa/component/adaptive/app_spinner.dart';
 import 'package:kopa/component/adaptive/app_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:kopa/component/loading_indicator.dart';
 import 'package:kopa/component/scaffold/page_scaffold.dart';
 import 'package:kopa/l10n/app_localizations.dart';
 import 'package:kopa/repository/team_dbu_repository.dart';
@@ -247,7 +248,7 @@ class _DbuTeamSearchPageState extends State<DbuTeamSearchPage> {
     final l10n = AppLocalizations.of(context)!;
 
     if (_loading) {
-      return const Center(child: AppSpinner.large());
+      return const LoadingIndicator();
     }
     if (_failed) {
       return _Message(

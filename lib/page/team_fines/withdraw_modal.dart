@@ -84,86 +84,91 @@ class _WithdrawModalState extends State<WithdrawModal> {
       border: Border.all(color: appColors.divider),
     );
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 18,
-          bottom: 20 + MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.fineBoxWithdrawTitle,
-              style: appTextStyles.h5.copyWith(
-                color: appColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.fineBoxWithdrawIntro(widget.currentAmount.round()),
-              style: appTextStyles.body3.copyWith(
-                color: appColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            CupertinoTextField(
-              key: const ValueKey('withdraw-amount'),
-              controller: _amountController,
-              enabled: !_isSaving,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              onTapOutside: (_) =>
-                  FocusManager.instance.primaryFocus?.unfocus(),
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              placeholder: l10n.fineBoxWithdrawAmountHint,
-              suffix: Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: Text('kr.', style: appTextStyles.bodyBold),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: fieldDecoration,
-            ),
-            const SizedBox(height: 10),
-            CupertinoTextField(
-              key: const ValueKey('withdraw-note'),
-              controller: _noteController,
-              enabled: !_isSaving,
-              maxLength: 200,
-              textCapitalization: TextCapitalization.sentences,
-              placeholder: l10n.fineBoxWithdrawNoteHint,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: fieldDecoration,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
+    return Material(
+      color: appColors.background,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 18,
+            bottom: 20 + MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                _error!,
-                style: appTextStyles.caption2.copyWith(
-                  color: appColors.error,
-                  fontWeight: FontWeight.w800,
+                l10n.fineBoxWithdrawTitle,
+                style: appTextStyles.h5.copyWith(
+                  color: appColors.textPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.fineBoxWithdrawIntro(widget.currentAmount.round()),
+                style: appTextStyles.body3.copyWith(
+                  color: appColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              CupertinoTextField(
+                key: const ValueKey('withdraw-amount'),
+                controller: _amountController,
+                enabled: !_isSaving,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                placeholder: l10n.fineBoxWithdrawAmountHint,
+                suffix: Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Text('kr.', style: appTextStyles.bodyBold),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: fieldDecoration,
+              ),
+              const SizedBox(height: 10),
+              CupertinoTextField(
+                key: const ValueKey('withdraw-note'),
+                controller: _noteController,
+                enabled: !_isSaving,
+                maxLength: 200,
+                textCapitalization: TextCapitalization.sentences,
+                placeholder: l10n.fineBoxWithdrawNoteHint,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: fieldDecoration,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _error!,
+                  style: appTextStyles.caption2.copyWith(
+                    color: appColors.error,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Button(
+                key: const ValueKey('withdraw-save'),
+                icon: _isSaving
+                    ? CupertinoIcons.hourglass
+                    : CupertinoIcons.arrow_up_circle,
+                buttonText: l10n.fineBoxWithdrawSave,
+                loading: _isSaving,
+                width: double.infinity,
+                backgroundColor: appColors.primary,
+                foregroundColor: appColors.surface,
+                onPressed: _isSaving ? () {} : _save,
+              ),
             ],
-            const SizedBox(height: 18),
-            Button(
-              key: const ValueKey('withdraw-save'),
-              icon: _isSaving
-                  ? CupertinoIcons.hourglass
-                  : CupertinoIcons.arrow_up_circle,
-              buttonText: l10n.fineBoxWithdrawSave,
-              loading: _isSaving,
-              width: double.infinity,
-              backgroundColor: appColors.primary,
-              foregroundColor: appColors.surface,
-              onPressed: _isSaving ? () {} : _save,
-            ),
-          ],
+          ),
         ),
       ),
     );

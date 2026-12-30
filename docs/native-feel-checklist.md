@@ -20,7 +20,7 @@ control in one place.
 | Alert | `showAdaptiveDialog` + `AlertDialog.adaptive` + `AppDialogAction` |
 | Pick one of a few options in an alert | `showAppChoiceDialog` |
 | Action sheet / menu of actions | `showAppActionSheet` |
-| Spinner | `AppSpinner` / `AppSpinner.large` |
+| Spinner | `AppSpinner`; `KopaLoader` for a whole page or card |
 | "Saved" / "Could not save" message | `AppMessenger.of(context).show(...)` |
 | Date and time | `showAppDateTimePicker` |
 | Switch, pull-to-refresh | `Switch.adaptive`, `RefreshIndicator.adaptive` |
